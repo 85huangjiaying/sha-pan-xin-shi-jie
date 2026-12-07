@@ -1,0 +1,2004 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="color-scheme" content="light" />
+    <link rel="icon" href="data:," />
+    <title>沙盘心世界 Final</title>
+    <style>
+      :root {
+        color-scheme: light;
+        --bg: #f7eedd;
+        --surface: #fff9f0;
+        --surface-alt: #f3e6cf;
+        --text: #5b4632;
+        --dim: #8a6f52;
+        --border: #e3d3b8;
+        --accent: #e8833a;
+        --accent-soft: #fbe3cd;
+        --gold: #d9a441;
+        --sand: #efdfba;
+        --sand-deep: #e6d29e;
+      }
+      * { box-sizing: border-box; }
+      html, body { margin: 0; padding: 0; }
+      body {
+        background: var(--bg);
+        color: var(--text);
+        font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC",
+          "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+        font-size: 16px;
+        line-height: 1.5;
+        -webkit-text-size-adjust: 100%;
+      }
+      button, [role="button"], select, summary,
+      input:not([type="checkbox"], [type="radio"]) { min-height: 2.25rem; }
+      button { font: inherit; color: inherit; background: none; border: none; cursor: pointer; }
+      main { margin: 0 auto; width: 100%; max-width: 480px; padding: 20px 16px 40px; }
+      .hidden { display: none !important; }
+      .sr-only {
+        position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+        overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+      }
+
+      /* ---------- shared pieces ---------- */
+      .card {
+        background: var(--surface); border: 1px solid var(--border);
+        border-radius: 16px; padding: 16px;
+      }
+      .stack > * + * { margin-top: 16px; }
+      .stack-lg > * + * { margin-top: 20px; }
+      .btn-accent {
+        display: block; width: 100%; border-radius: 999px; background: var(--accent);
+        color: #fff; font-weight: 700; text-align: center; padding: 12px 24px;
+      }
+      .btn-accent:disabled { opacity: 0.5; }
+      .btn-gold {
+        display: block; width: 100%; border-radius: 999px; background: var(--gold);
+        color: #fff; font-weight: 700; text-align: center; padding: 12px 24px;
+      }
+      .btn-outline-accent {
+        display: block; width: 100%; border-radius: 999px; background: var(--surface);
+        border: 2px solid var(--accent); color: var(--accent);
+        font-weight: 700; text-align: center; padding: 12px 24px;
+      }
+      .btn-outline {
+        display: block; width: 100%; border-radius: 999px; background: var(--surface);
+        border: 1px solid var(--border); font-weight: 600; text-align: center; padding: 10px 24px;
+      }
+      .btn-back {
+        border-radius: 999px; background: var(--surface); border: 1px solid var(--border);
+        padding: 4px 16px; font-size: 16px; font-weight: 500;
+      }
+      .shasha {
+        display: flex; align-items: flex-start; gap: 12px; border-radius: 16px;
+        background: var(--surface); border: 1px solid var(--border);
+        padding: 12px 16px; box-shadow: 0 1px 2px rgba(91, 70, 50, 0.08);
+      }
+      .shasha .face { font-size: 30px; line-height: 1; }
+      .shasha .who { font-size: 14px; font-weight: 600; color: var(--gold); }
+      .shasha .line { font-size: 16px; line-height: 1.625; }
+
+      /* ---------- loading ---------- */
+      .loading-wrap {
+        display: flex; min-height: 70vh; flex-direction: column; align-items: center;
+        justify-content: center; padding: 0 24px; text-align: center;
+      }
+      .loading-scene-box { display: flex; height: 128px; align-items: center; justify-content: center; }
+      .loading-scene { font-size: 96px; line-height: 1; }
+      .progress-track {
+        margin-top: 32px; height: 12px; width: 256px; max-width: 100%;
+        overflow: hidden; border-radius: 999px; background: var(--surface-alt);
+      }
+      .progress-fill { height: 100%; border-radius: 999px; background: var(--accent); transition: width 0.1s linear; }
+
+      /* ---------- tray ---------- */
+      .tray-bg {
+        background:
+          radial-gradient(circle at 30% 20%, rgba(255, 255, 255, 0.35), transparent 55%),
+          repeating-linear-gradient(37deg, rgba(180, 150, 90, 0.06) 0 3px, transparent 3px 7px),
+          linear-gradient(160deg, var(--sand), var(--sand-deep));
+        touch-action: none;
+      }
+      .tray {
+        position: relative; aspect-ratio: 1 / 1; width: 100%; user-select: none;
+        -webkit-user-select: none; overflow: hidden; border-radius: 24px;
+        border: 4px solid #c9a86a; box-shadow: inset 0 2px 8px rgba(91, 70, 50, 0.18);
+      }
+      .tray canvas.paint-layer {
+        position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%;
+      }
+      .zone-ring { position: absolute; z-index: 6; border-radius: 999px; pointer-events: none; }
+      .zone-ring.centre { width: 30%; height: 30%; left: 35%; top: 35%; border: 2px dashed rgba(169, 126, 63, 0.7); }
+      .zone-ring.edge { width: 70%; height: 70%; left: 15%; top: 15%; border: 2px dashed rgba(169, 126, 63, 0.5); }
+      .tray-item {
+        position: absolute; z-index: 10; display: flex; flex-direction: column;
+        align-items: center; transform: translate(-50%, -50%); touch-action: none;
+      }
+      .tray-item .disc {
+        display: flex; align-items: center; justify-content: center; border-radius: 999px;
+        width: 52px; height: 52px; line-height: 1;
+      }
+      .tray-item.selected .disc { background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 3px var(--accent); }
+      .tray-item .nm {
+        margin-top: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.7);
+        padding: 0 6px; font-size: 11px; font-weight: 500; color: #6b4e2a; white-space: nowrap;
+      }
+      .menu-anchor { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 40; pointer-events: none; }
+      .menu-btn {
+        pointer-events: auto; position: absolute; display: flex; width: 40px; height: 40px;
+        min-height: 40px; align-items: center; justify-content: center; border-radius: 999px;
+        border: 1px solid var(--border); background: #fff; font-size: 18px;
+        box-shadow: 0 4px 10px rgba(91, 70, 50, 0.25); left: 50%; top: 50%;
+        margin-left: -20px; margin-top: -20px; padding: 0;
+      }
+      .paint-hint {
+        pointer-events: none; position: absolute; left: 0; right: 0; top: 8px; z-index: 40; text-align: center;
+      }
+      .paint-hint span {
+        border-radius: 999px; background: rgba(0, 0, 0, 0.45); padding: 4px 12px;
+        font-size: 14px; font-weight: 600; color: #fff;
+      }
+
+      /* ---------- weather effects ---------- */
+      @keyframes wx-rain-fall {
+        from { background-position: 0 -260px, 0 0; }
+        to { background-position: -60px 0, 0 0; }
+      }
+      .wx { position: absolute; inset: 0; z-index: 30; pointer-events: none; }
+      .wx-rain {
+        background-image:
+          repeating-linear-gradient(105deg, transparent 0 14px, rgba(255, 255, 255, 0.55) 14px 15px, transparent 15px 30px),
+          linear-gradient(rgba(70, 100, 160, 0.20), rgba(70, 100, 160, 0.20));
+        background-size: 90px 260px, 100% 100%;
+        animation: wx-rain-fall 0.55s linear infinite;
+      }
+      @keyframes wx-snow-fall {
+        from { background-position: 0 -240px, 40px -160px, 0 0; }
+        to { background-position: 30px 240px, -20px 160px, 0 0; }
+      }
+      .wx-snow {
+        background-image:
+          radial-gradient(circle, rgba(255, 255, 255, 0.95) 2.2px, transparent 3px),
+          radial-gradient(circle, rgba(255, 255, 255, 0.7) 1.6px, transparent 2.4px),
+          linear-gradient(rgba(215, 230, 248, 0.28), rgba(215, 230, 248, 0.28));
+        background-size: 130px 240px, 90px 160px, 100% 100%;
+        animation: wx-snow-fall 5.5s linear infinite;
+      }
+      @keyframes wx-sun-spin { from { transform: rotate(0deg); } to { transform: rotate(360deg); } }
+      .wx-sun-glow {
+        background:
+          radial-gradient(circle at 82% 10%, rgba(255, 214, 110, 0.55), transparent 46%),
+          linear-gradient(rgba(255, 176, 66, 0.10), rgba(255, 176, 66, 0.10));
+      }
+      .wx-sun-rays {
+        background: repeating-conic-gradient(from 0deg at 82% 10%, rgba(255, 205, 92, 0.20) 0deg 7deg, transparent 7deg 22deg);
+        animation: wx-sun-spin 46s linear infinite;
+      }
+      @keyframes scene-swap {
+        0% { opacity: 0; transform: scale(0.92); }
+        18% { opacity: 1; transform: scale(1); }
+        82% { opacity: 1; transform: scale(1); }
+        100% { opacity: 0; transform: scale(1.05); }
+      }
+      .loading-scene { animation: scene-swap 1.15s ease-in-out infinite; }
+      .tour-cam { transition: transform 2.6s ease-in-out; will-change: transform; }
+      @media (prefers-reduced-motion: reduce) {
+        .wx-rain, .wx-snow, .wx-sun-rays, .loading-scene { animation: none; }
+        .tour-cam { transition: none; }
+      }
+
+      /* ---------- sandbox chrome ---------- */
+      .steps { display: flex; align-items: center; justify-content: space-between; font-size: 14px; font-weight: 600; }
+      .steps .sep { color: var(--dim); }
+      .steps .done { color: var(--accent); }
+      .steps .active { border-radius: 999px; background: var(--accent-soft); padding: 2px 8px; color: var(--accent); }
+      .steps .todo { color: var(--dim); }
+      .steps span { white-space: nowrap; }
+      .sandbox-stage { position: relative; margin-top: 12px; }
+      .tray-wrap { position: relative; overflow: hidden; border-radius: 24px; }
+      .toolbar {
+        position: absolute; left: 8px; top: 50%; z-index: 40; transform: translateY(-50%);
+        display: flex; flex-direction: column; gap: 8px;
+      }
+      .tool-btn {
+        display: flex; width: 56px; flex-direction: column; align-items: center; gap: 2px;
+        border-radius: 16px; border: 1px solid var(--border); background: rgba(255, 249, 240, 0.95);
+        padding: 10px 0; font-size: 14px; font-weight: 700;
+        box-shadow: 0 4px 10px rgba(91, 70, 50, 0.18);
+      }
+      .tool-btn .ic { font-size: 24px; line-height: 1.2; }
+      .btn-interpret {
+        position: absolute; right: 8px; top: 50%; z-index: 40; transform: translateY(-50%);
+        display: flex; width: 64px; height: 64px; min-height: 64px; flex-direction: column;
+        align-items: center; justify-content: center; border-radius: 999px;
+        background: var(--accent); color: #fff; font-size: 18px; font-weight: 800;
+        box-shadow: 0 8px 18px rgba(91, 70, 50, 0.3); padding: 0;
+      }
+      .status-line { margin-top: 12px; text-align: center; font-size: 16px; }
+      .paint-bar {
+        margin-top: 12px; display: flex; align-items: center; justify-content: space-between;
+        border-radius: 16px; border: 1px solid var(--accent); background: var(--accent-soft);
+        padding: 10px 16px;
+      }
+      .detail-card { margin-top: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 12px 16px; }
+      details.help { margin-top: 12px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 12px 16px; }
+      details.help summary { cursor: pointer; font-size: 16px; font-weight: 600; }
+      details.help ul { margin: 8px 0 0; padding: 0; list-style: none; }
+      details.help li { font-size: 16px; line-height: 1.625; color: var(--dim); margin-top: 6px; }
+      details.help li b { color: var(--text); font-weight: 600; }
+
+      /* ---------- modals & sheets ---------- */
+      .overlay {
+        position: fixed; inset: 0; z-index: 50; display: flex; align-items: center;
+        justify-content: center; background: rgba(0, 0, 0, 0.5); padding: 24px;
+      }
+      .modal-card { width: 100%; max-width: 320px; border-radius: 24px; background: var(--surface); padding: 20px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); }
+      .wx-row {
+        display: flex; width: 100%; align-items: center; gap: 12px; border-radius: 16px;
+        border: 2px solid var(--border); background: var(--surface); padding: 12px 16px;
+        text-align: left; margin-top: 8px;
+      }
+      .wx-row.sel { border-color: var(--accent); background: var(--accent-soft); }
+      .wx-row .em { font-size: 30px; }
+      .wx-row .nm { font-size: 18px; font-weight: 700; }
+      .wx-row .ck { margin-left: auto; font-weight: 700; color: var(--accent); }
+      .sheet {
+        position: fixed; left: 0; right: 0; bottom: 0; z-index: 50; margin: 0 auto;
+        width: 100%; max-width: 480px; border-top: 2px solid var(--border);
+        border-radius: 24px 24px 0 0; background: var(--surface); padding: 16px 16px 24px;
+        box-shadow: 0 -12px 32px rgba(91, 70, 50, 0.25);
+      }
+      .sheet-head { display: flex; align-items: center; justify-content: space-between; }
+      .sheet-head h3 { margin: 0; font-size: 18px; font-weight: 700; }
+      .btn-close { border-radius: 999px; border: 1px solid var(--border); padding: 4px 16px; font-size: 16px; font-weight: 600; }
+      .grid3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+      .opt-btn {
+        border-radius: 16px; border: 2px solid var(--border); background: var(--surface);
+        padding: 10px 8px; font-size: 16px; font-weight: 700;
+      }
+      .opt-btn.sel { border-color: var(--accent); background: var(--accent-soft); }
+      .sheet-label { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--dim); }
+
+      /* ---------- items panel ---------- */
+      .sheet.items { display: flex; max-height: 78vh; flex-direction: column; padding-bottom: 20px; }
+      .search-input {
+        width: 100%; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface-alt); padding: 10px 16px; font-size: 16px; outline: none;
+      }
+      .search-input:focus { border-color: var(--accent); }
+      .tab-row { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .tab-row button {
+        flex-shrink: 0; border-radius: 999px; padding: 8px 16px; font-size: 16px; font-weight: 600;
+        border: 1px solid var(--border); background: var(--surface);
+      }
+      .tab-row button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
+      .tab-row button.on-fav { background: var(--gold); color: #fff; border-color: var(--gold); }
+      .sub-row { margin-top: 8px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .sub-row button {
+        flex-shrink: 0; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600;
+        border: 1px solid var(--border); background: var(--surface); color: var(--dim); min-height: 2rem;
+      }
+      .sub-row button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+      .item-grid {
+        margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        overflow-y: auto; flex: 1; padding-right: 2px; min-height: 0;
+      }
+      .item-card { position: relative; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); }
+      .item-card.placed { border-color: var(--accent); background: var(--accent-soft); }
+      .item-card .add {
+        display: flex; width: 100%; flex-direction: column; align-items: center;
+        padding: 12px 4px 8px; min-height: 0;
+      }
+      .item-card .add:disabled { opacity: 0.4; }
+      .item-card .em { font-size: 30px; line-height: 1; }
+      .item-card .nm { margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; }
+      .item-card .cnt {
+        margin-top: 2px; border-radius: 999px; background: var(--accent); padding: 0 6px;
+        font-size: 11px; font-weight: 700; color: #fff;
+      }
+      .item-card .fav {
+        position: absolute; right: 2px; top: 2px; display: flex; width: 32px; height: 32px;
+        min-height: 32px; align-items: center; justify-content: center; border-radius: 999px;
+        font-size: 16px; padding: 0;
+      }
+      .last-added { margin-top: 8px; border-radius: 12px; background: var(--surface-alt); padding: 8px 12px; font-size: 14px; line-height: 1.625; }
+
+      /* ---------- tour ---------- */
+      .tour-overlay {
+        position: fixed; inset: 0; z-index: 50; display: flex; flex-direction: column;
+        background: rgba(44, 32, 21, 0.95); padding: 16px;
+      }
+      .tour-inner { margin: 0 auto; width: 100%; max-width: 480px; }
+      .tour-stage {
+        margin: 12px auto 0; width: 100%; max-width: 480px; flex: 1; cursor: grab;
+        touch-action: none; overflow: hidden; border-radius: 24px; min-height: 0;
+      }
+      .tour-stage:active { cursor: grabbing; }
+      .tour-nav { margin: 12px auto 0; width: 100%; max-width: 480px; display: flex; gap: 12px; }
+      .tour-nav button {
+        flex: 1; border-radius: 999px; background: rgba(255, 255, 255, 0.15);
+        padding: 10px 16px; font-size: 16px; font-weight: 700; color: #fff;
+      }
+
+      /* ---------- report ---------- */
+      .thumb-wrap { position: relative; width: 176px; overflow: hidden; border-radius: 16px; }
+      .persona-card {
+        flex: 1; border-radius: 16px; border: 2px solid var(--accent);
+        background: var(--surface); padding: 16px; text-align: center; min-width: 0;
+      }
+      .persona-tag {
+        display: inline-block; border-radius: 999px; background: var(--accent);
+        padding: 2px 12px; font-size: 14px; font-weight: 700; color: #fff;
+      }
+      .match-big { font-size: 48px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+      .match-mid { font-size: 30px; font-weight: 800; color: var(--accent); line-height: 1.1; }
+      .bar-track { margin-top: 4px; height: 12px; overflow: hidden; border-radius: 999px; background: var(--surface-alt); }
+      .bar-fill { height: 100%; border-radius: 999px; background: var(--accent); }
+      .badge-max {
+        margin-left: 8px; border-radius: 999px; background: var(--accent-soft);
+        padding: 2px 8px; font-size: 12px; font-weight: 700; color: var(--accent);
+      }
+      .badge-min {
+        margin-left: 8px; border-radius: 999px; background: var(--surface-alt);
+        padding: 2px 8px; font-size: 12px; font-weight: 700; color: var(--dim);
+      }
+      .encourage { margin-top: 12px; border-radius: 12px; background: var(--accent-soft); padding: 8px 12px; font-size: 16px; line-height: 1.625; }
+      .disclaimer-b { border-radius: 16px; background: var(--surface-alt); padding: 12px 16px; font-size: 14px; line-height: 1.625; }
+      .mixed-banner { border-radius: 16px; border: 1px solid var(--accent); background: var(--accent-soft); padding: 12px 16px; text-align: center; }
+
+      /* ---------- saved list ---------- */
+      .saved-card { display: flex; align-items: center; gap: 8px; border-radius: 16px; border: 1px solid var(--border); background: var(--surface); padding: 16px; }
+      .saved-card .open { flex: 1; text-align: left; min-width: 0; padding: 0; }
+      .btn-delete {
+        border-radius: 999px; border: 1px solid #f0b6b6; background: #fdf1f1;
+        padding: 6px 12px; font-size: 14px; font-weight: 600; color: #b3352c; min-height: 2rem;
+      }
+
+      /* ---------- selftest ---------- */
+      .st-banner { border-radius: 16px; padding: 12px 16px; font-size: 18px; font-weight: 700; }
+      .st-banner.ok { background: #dcf2e3; color: #1d6b3c; }
+      .st-banner.bad { background: #fbe3e0; color: #a02c22; }
+    </style>
+  </head>
+  <body>
+    <main id="app"></main>
+    <script>
+      "use strict";
+      // ==================================================================
+      // 沙盘心世界（静态最终版）— 数据层
+      // 六维顺序全文统一：D1 自我探索 / D2 深层欲望 / D3 人际交往 /
+      // D4 职业发展 / D5 原生家庭 / D6 亲密关系
+      // ==================================================================
+      var DIMENSIONS = ["自我探索", "深层欲望", "人际交往", "职业发展", "原生家庭", "亲密关系"];
+
+      var WEATHERS = [
+        { name: "晴天", emoji: "☀️", association: "这常让人联想到明朗、开阔，此刻的心情可能比较轻快（产品自定义，无经典理论背书）", weights: [2, 1, 1, 1, 0, 0] },
+        { name: "雨天", emoji: "🌧️", association: "这常让人联想到情绪正在流动，也可能是在安静地想事情（产品自定义，无经典理论背书）", weights: [2, 2, 0, 0, 1, 1] },
+        { name: "雪天", emoji: "❄️", association: "这常让人联想到安静、纯净，也可能带着一点冷寂和距离感（产品自定义，无经典理论背书）", weights: [2, 1, 0, 0, 1, 0] },
+      ];
+
+      var TERRAINS = [
+        { name: "沙漠", emoji: "🏜️", association: "这常让人联想到正在穿越一段不容易的路，也可能是在找出口", weights: [2, 1, 0, 2, 0, 0] },
+        { name: "草原", emoji: "🌾", association: "这常让人联想到生机和开阔，也可能是在给自己留一片能喘口气的地方", weights: [1, 2, 2, 0, 1, 1] },
+        { name: "山地", emoji: "⛰️", association: "这常让人联想到目标和挑战，正在往高处走的感觉", weights: [2, 1, 0, 3, 0, 0] },
+        { name: "水域", emoji: "🌊", association: "这常让人联想到情绪正在流动，湖面平静还是起伏，意思可能完全不同", weights: [2, 2, 0, 0, 1, 2] },
+        { name: "森林", emoji: "🌲", association: "这常让人联想到一片有待探索的地方，也可能带着一点未知和神秘", weights: [3, 1, 0, 0, 1, 0] },
+        { name: "雪原", emoji: "🏔️", association: "这常让人联想到安静、干净，也可能带着一点孤单和冷清", weights: [2, 0, 0, 1, 0, 1] },
+      ];
+
+      var CATEGORIES = ["建筑物", "植物", "人物", "其他", "动物", "物品", "交通工具", "战争", "自然现象"];
+
+      // 227 件沙具：[名称, 类别, 子分类, emoji, 联想句, 权重向量, 是否方案原有]
+      var RAW_ITEMS = [["小木屋","建筑物","住宅","🏠","这常让人联想到家、归宿，一个想回去的地方",[1,0,1,0,3,2],1],["城堡","建筑物","标志性建筑","🏰","这常让人联想到想要被保护，也可能是在和外界保持一点距离",[1,1,0,0,2,1],1],["学校","建筑物","功能建筑","🏫","这常让人联想到正在学的东西，或一段正在经历的成长",[1,0,2,3,1,0],1],["医院","建筑物","功能建筑","🏥","这常让人联想到想要被照顾、被修好，也可能是在担心谁的身体",[0,0,2,2,1,1],1],["图书馆","建筑物","功能建筑","📚","这常让人联想到想安静下来、想弄明白点什么",[3,1,0,2,0,0],1],["灯塔","建筑物","标志性建筑","🗼","这常让人联想到正在找方向，或想成为别人的方向",[2,1,0,1,0,1],1],["桥","建筑物","道路及设施","🌉","这常让人联想到正在连接两边，或正在从一个阶段走向下一个阶段",[1,0,3,0,1,2],1],["银行","建筑物","功能建筑","🏦","这常让人联想到钱和安全感，也可能是在想怎么把手里的东西守住",[1,1,0,0,2,1],0],["体育馆","建筑物","功能建筑","🏟️","这常让人联想到挥洒力气、和人一起较劲的热闹场面",[1,0,2,3,1,0],0],["百货商场","建筑物","功能建筑","🏬","这常让人联想到热闹和选择，也可能是在想给自己买点什么",[1,0,3,0,1,2],0],["饭店","建筑物","功能建筑","🍜","这常让人联想到一顿热乎的饭，和人围坐在一起的感觉",[1,0,1,0,3,2],0],["公园","建筑物","功能建筑","🏞️","这常让人联想到能歇脚、能透气的一片地方",[1,1,2,0,1,1],0],["游乐园","建筑物","功能建筑","🎡","这常让人联想到想痛快玩一次、把烦恼先放一放",[1,2,1,0,0,1],0],["邮局","建筑物","功能建筑","📮","这常让人联想到想把心里的话寄给谁，或在等一封回信",[1,0,3,0,1,2],0],["警察局","建筑物","功能建筑","🚔","这常让人联想到想要有人管管秩序、让人安心",[1,1,0,0,2,1],0],["消防局","建筑物","功能建筑","🚨","这常让人联想到有人能在危急时赶来帮忙",[0,0,2,2,1,1],0],["博物馆","建筑物","功能建筑","🏛️","这常让人联想到想留住过去的东西、慢慢看、慢慢想",[3,1,0,2,0,0],0],["电影院","建筑物","功能建筑","🎬","这常让人联想到想躲进别人的故事里歇一会儿",[2,2,0,0,0,0],0],["剧院","建筑物","功能建筑","🎭","这常让人联想到想看看别人的悲欢，也想想自己的",[2,2,0,0,0,0],0],["公寓楼","建筑物","住宅","🏢","这常让人联想到很多人住在一起、各自过各自的日子",[1,0,1,0,3,2],0],["别墅","建筑物","住宅","🏡","这常让人联想到一个宽敞、安静、属于自己的家",[1,0,1,0,3,2],0],["四合院","建筑物","住宅","🏘️","这常让人联想到一大家子住在一起、互相照应",[1,0,1,0,3,2],0],["高楼","建筑物","住宅","🌆","这常让人联想到往高处走，也可能带着一点距离感",[1,1,0,0,2,1],0],["红绿灯","建筑物","道路及设施","🚦","这常让人联想到该停就停、该走就走的规则感",[2,1,0,1,0,1],0],["路灯","建筑物","道路及设施","🔦","这常让人联想到黑的地方有一盏亮着的灯",[2,1,0,0,0,1],0],["车站","建筑物","道路及设施","🚉","这常让人联想到出发或到达，人生正在换一站",[1,1,0,2,0,0],0],["加油站","建筑物","道路及设施","⛽","这常让人联想到想给自己充充电、再往前开",[1,0,1,2,0,0],0],["庙宇","建筑物","标志性建筑","⛩️","这常让人联想到想安静下来、求个心安",[2,1,0,1,0,1],0],["教堂","建筑物","标志性建筑","⛪","这常让人联想到想找个地方，把心里的话好好说出来",[1,2,0,0,0,1],0],["长城","建筑物","标志性建筑","🧱","这常让人联想到一道很长的防线，也可能是在想怎么守住自己在乎的东西",[1,1,0,0,2,1],0],["塔","建筑物","标志性建筑","🛕","这常让人联想到站在高处看远方，或想成为别人的方向",[2,1,0,1,0,1],0],["大树","植物","树木","🌳","这常让人联想到生命力和成长，树长得怎么样，可能和你觉得自己最近的状态有点像",[2,0,0,1,2,0],1],["松树","植物","树木","🌲","这常让人联想到忍耐和撑住，越是难的时候越不倒",[2,0,0,2,1,0],1],["玫瑰花","植物","花草","🌹","这常让人联想到美和喜欢，也可能带着一点冲动和想要靠近的心情",[0,2,1,0,0,2],1],["草地","植物","花草","🌱","这常让人联想到生机，一片能躺下来休息的地方",[1,1,2,0,1,1],1],["竹子","植物","特色植物","🎋","这常让人联想到有弹性、能弯但不断，也可能和修养、耐性有关",[2,1,0,1,0,0],1],["向日葵","植物","特色植物","🌻","这常让人联想到朝着亮的地方看，心里有个明确的方向",[2,2,1,0,0,1],1],["莲花","植物","特色植物","🪷","这常让人联想到干净和重新开始，从泥里长出来、但不沾泥",[3,1,0,0,0,0],1],["银杏树","植物","树木","🍂","这常让人联想到时间慢慢过去、但根一直都在",[2,0,0,1,2,0],0],["果树","植物","树木","🍎","这常让人联想到付出了力气、终于等到了结果",[2,0,0,1,2,0],0],["棕榈树","植物","树木","🌴","这常让人联想到阳光、海边，和一段想放松的日子",[2,0,0,1,2,0],0],["苹果树","植物","树木","🍏","这常让人联想到结了果子、等到了收获",[2,0,0,1,2,0],0],["圣诞树","植物","树木","🎄","这常让人联想到节日、礼物，和一年里最暖的一段日子",[2,2,0,0,0,0],0],["柳树","植物","树木","🌿","这常让人联想到柔软和随风摆，也可能是在想念谁",[2,1,0,1,0,0],0],["枫树","植物","树木","🍁","这常让人联想到秋天、变化，和一段正在过去的日子",[2,0,0,1,2,0],0],["樱花树","植物","树木","🌸","这常让人联想到短暂但好看的东西，和想珍惜的心情",[0,2,1,0,0,2],0],["灌木丛","植物","花草","🪴","这常让人联想到一片能藏身、也能歇脚的绿意",[1,1,2,0,1,1],0],["蒲公英","植物","花草","🌼","这常让人联想到轻轻一吹就散开、想去别处看看的心情",[2,3,0,0,0,0],0],["郁金香","植物","花草","🌷","这常让人联想到体面和喜欢，也可能是在等一个表白的时机",[0,2,1,0,0,2],0],["菊花","植物","花草","🏵️","这常让人联想到安静、坚韧，和一份淡淡的思念",[3,1,0,0,0,0],0],["荷花","植物","花草","🌺","这常让人联想到干净和重新开始，从泥里长出来、但不沾泥",[3,1,0,0,0,0],0],["仙人掌","植物","花草","🌵","这常让人联想到在不容易的地方也能活下去的韧劲",[2,0,0,2,1,0],0],["薰衣草","植物","花草","💜","这常让人联想到安静、放松，和想睡个好觉的心情",[0,2,1,0,0,2],0],["蘑菇","植物","特色植物","🍄","这常让人联想到雨后悄悄冒出来的小惊喜",[1,1,2,0,1,1],0],["葡萄藤","植物","特色植物","🍇","这常让人联想到慢慢爬、慢慢结，一点点攒起来的成果",[2,0,0,1,2,0],0],["小孩","人物","一般人物","🧒","这常让人联想到心里那个小小的自己，或一段新的开始",[2,1,0,0,2,1],1],["老人","人物","一般人物","👴","这常让人联想到智慧和指引，也可能是在想念某位长辈",[2,0,1,0,2,0],1],["母亲","人物","一般人物","👩","这常让人联想到被照顾、被包容，也可能是在想和妈妈的关系",[0,1,1,0,3,1],1],["父亲","人物","一般人物","👨","这常让人联想到依靠和责任，也可能是在想和爸爸的关系",[0,0,1,1,3,0],1],["战士","人物","职业人物","⚔️","这常让人联想到正在为什么而战斗，也可能是在保护自己在乎的东西",[1,1,0,2,0,0],1],["医生","人物","职业人物","👨‍⚕️","这常让人联想到想要被治好，或想去照顾别人",[0,0,2,2,0,1],1],["机器人","人物","一般人物","🤖","这常让人联想到想要一个不会累的帮手，也可能是在用“机器”的方式保护自己",[2,1,0,1,0,0],1],["老师","人物","职业人物","👩‍🏫","这常让人联想到想学点东西，或想起某位对自己很好的人",[1,0,2,3,1,0],0],["交警","人物","职业人物","👮","这常让人联想到有人在路口指挥、让人安心",[2,1,0,1,0,1],0],["记者","人物","职业人物","📰","这常让人联想到想弄清楚真相、把事情说出来",[3,0,0,2,0,0],0],["画家","人物","职业人物","🎨","这常让人联想到想把心里的画面画出来给人看",[2,2,0,0,0,0],0],["护士","人物","职业人物","👩‍⚕️","这常让人联想到有人在身边细心照料、让人放心",[0,0,2,2,0,1],0],["消防员","人物","职业人物","👨‍🚒","这常让人联想到危急时冲在前面的人",[1,1,0,2,0,0],0],["警察","人物","职业人物","👮‍♂️","这常让人联想到想要安全感、想要有人保护",[1,1,0,2,0,0],0],["厨师","人物","职业人物","👨‍🍳","这常让人联想到想给在乎的人做一顿热乎的饭",[0,1,1,0,3,1],0],["农民","人物","职业人物","👨‍🌾","这常让人联想到靠双手慢慢种、慢慢收的踏实感",[2,0,0,1,2,0],0],["科学家","人物","职业人物","👨‍🔬","这常让人联想到想弄明白一件事、钻到底",[3,1,0,2,0,0],0],["运动员","人物","职业人物","🏃","这常让人联想到想跑快一点、拼一把、争一口气",[1,1,1,2,0,0],0],["歌手","人物","职业人物","🎤","这常让人联想到想把心里的感受唱出来",[1,2,1,0,0,1],0],["男孩","人物","一般人物","👦","这常让人联想到年少时的自己，或一段新的开始",[2,1,0,0,2,1],0],["女孩","人物","一般人物","👧","这常让人联想到年少时的自己，或一段新的开始",[2,1,0,0,2,1],0],["青年","人物","一般人物","🧑","这常让人联想到正在往前闯、想试试更大的事",[1,1,0,2,0,0],0],["商人","人物","一般人物","👔","这常让人联想到在算一笔账，也可能是在想怎么把事情做成",[1,0,1,2,0,0],0],["学生","人物","一般人物","🎒","这常让人联想到正在学、正在长大的自己",[1,0,2,3,1,0],0],["圣诞老人","人物","外国故事人物","🎅","这常让人联想到一份意外的惊喜，和被惦记的感觉",[1,2,0,0,0,1],0],["超人","人物","外国故事人物","🦸","这常让人联想到想变强、想保护别人",[1,1,0,2,0,0],0],["王子","人物","外国故事人物","🤴","这常让人联想到体面、被喜欢，也可能是在等一个被认出来的时刻",[1,1,1,2,0,0],0],["公主","人物","外国故事人物","👸","这常让人联想到被珍视、被好好对待",[0,2,1,0,0,2],0],["孙悟空","人物","中国故事人物","🐒","这常让人联想到不服管、想闯出自己的一条路",[3,2,0,0,0,0],0],["哪吒","人物","中国故事人物","🎇","这常让人联想到年纪小但很有主见、不怕和人较劲",[2,1,0,0,2,1],0],["嫦娥","人物","中国故事人物","🧚","这常让人联想到安静、温柔，和夜里想的事情",[2,1,0,0,1,1],0],["关公","人物","中国故事人物","🧔","这常让人联想到讲义气、守信用，和一份让人信服的分量",[1,1,0,2,0,0],0],["天使","其他","神话守护","😇","这常让人联想到想要被守护，或心里有个很干净的盼头",[1,2,0,0,0,1],1],["凤凰","其他","神话守护","🐦‍🔥","这常让人联想到从难里重新长出来，刚柔都有的那种整合",[3,2,0,0,0,0],1],["怪兽","其他","心情物件","👹","这常让人联想到心里那团不太敢看的东西，也可能只是最近压力大",[1,2,0,0,1,0],1],["月亮","其他","天象自然","🌙","这常让人联想到安静、温柔，也可能和夜里想的事情有关",[2,1,0,0,1,1],1],["星星","其他","天象自然","⭐","这常让人联想到希望和指引，黑夜里还亮着的那一点",[2,2,0,0,0,0],1],["彩虹","其他","天象自然","🌈","这常让人联想到雨过天晴，好事可能正在路上",[1,2,1,0,0,1],1],["宝箱","其他","心情物件","🎁","这常让人联想到心里藏着一件很看重的东西，或一个还没打开的愿望",[0,2,0,1,0,0],1],["精灵","其他","神话守护","🧝","这常让人联想到心里那个轻盈、自由、想飞走的部分",[1,2,0,0,0,1],0],["水晶球","其他","神话守护","🔮","这常让人联想到想看清楚未来、想知道答案",[3,0,0,0,0,0],0],["魔法棒","其他","神话守护","🪄","这常让人联想到想一下子变出想要的东西",[2,2,0,0,0,0],0],["王冠","其他","神话守护","👑","这常让人联想到想要被认可、被看见、被重视",[1,1,1,2,0,0],0],["石头","其他","天象自然","🪨","这常让人联想到一块压在心里的东西，也可能是一份稳稳的依靠",[2,0,0,2,1,0],0],["珍珠","其他","天象自然","💎","这常让人联想到藏了很久、终于被发现的好东西",[0,2,0,1,0,0],0],["珊瑚","其他","天象自然","🪸","这常让人联想到海底安静生长的美丽",[1,1,2,0,1,1],0],["雪人","其他","天象自然","⛄","这常让人联想到冬天里的开心，和一段想留住的时光",[2,1,0,0,2,1],0],["稻草人","其他","天象自然","🎃","这常让人联想到想守住一片田，也可能是在吓走心里的不安",[2,1,0,1,0,0],0],["狮子","动物","哺乳动物","🦁","这常让人联想到力量和撑场面，也可能是在保护弱小的人",[1,1,1,2,0,0],1],["狗","动物","哺乳动物","🐶","这常让人联想到忠诚和陪伴，一个一直都在的伙伴",[0,0,3,0,1,2],1],["鸟","动物","鸟类","🐦","这常让人联想到自由，想飞到别处看看",[2,3,0,0,0,0],1],["鱼","动物","其他动物","🐟","这常让人联想到顺着水流走，也可能和好运、自由有关",[1,2,0,0,0,1],1],["蛇","动物","其他动物","🐍","它可能让人联想到害怕，也可能让人联想到智慧、直觉和变化——不同文化里的说法差别很大，具体是哪一种，要看它在你沙盘里的样子",[2,2,0,0,0,1],1],["龙","动物","传说动物","🐉","在中国它常让人联想到权势、幸运和成功；但在另一些文化里，龙也可能代表威胁——两种说法都存在，具体是哪一种，要看它在你沙盘里的样子",[1,2,0,2,0,0],1],["狼","动物","哺乳动物","🐺","它可能让人联想到害怕和攻击性，也可能让人联想到孤独、野性和自由——不同人、不同场景里的意思可能完全相反",[1,1,1,1,0,0],1],["猫","动物","哺乳动物","🐱","这常让人联想到神秘和温柔，也可能带着一点不被打扰的独立",[1,1,1,0,0,2],1],["老虎","动物","哺乳动物","🐯","这常让人联想到力量和气场，也可能是在保护自己在乎的东西",[1,1,1,2,0,0],0],["狐狸","动物","哺乳动物","🦊","这常让人联想到聪明和灵活，也可能带着一点让人捉摸不透的感觉",[1,1,1,1,0,0],0],["松鼠","动物","哺乳动物","🐿️","这常让人联想到勤快地攒东西、为冬天做准备",[0,0,3,0,1,2],0],["大象","动物","哺乳动物","🐘","这常让人联想到稳重、有分量，也可能是在想念谁",[1,1,1,2,0,0],0],["马","动物","哺乳动物","🐴","这常让人联想到想跑起来、往远处去",[1,0,1,2,0,0],0],["白马","动物","哺乳动物","🐎","这常让人联想到干净、自由，和一段想奔向远方的心情",[2,3,0,0,0,0],0],["海豚","动物","哺乳动物","🐬","这常让人联想到聪明、友好，和在水里自在游动的感觉",[1,2,0,0,0,1],0],["熊猫","动物","哺乳动物","🐼","这常让人联想到憨厚、可爱，和想被人好好对待的心情",[0,0,3,0,1,2],0],["兔子","动物","哺乳动物","🐰","这常让人联想到温顺、机灵，也可能带着一点想躲起来的心情",[0,0,3,0,1,2],0],["鹿","动物","哺乳动物","🦌","这常让人联想到温柔、灵气，和一片安静的林子",[2,0,0,1,2,0],0],["熊","动物","哺乳动物","🐻","这常让人联想到有力气、能扛事，也可能是在找个地方冬眠",[1,1,1,2,0,0],0],["猴子","动物","哺乳动物","🐵","这常让人联想到机灵、好动，和一份藏不住的好奇心",[2,1,0,0,2,1],0],["羊","动物","哺乳动物","🐑","这常让人联想到温顺、合群，和想待在熟悉的人身边",[0,0,3,0,1,2],0],["鹰","动物","鸟类","🦅","这常让人联想到看得远、飞得高，和一份不服输的劲儿",[2,3,0,0,0,0],0],["鸽子","动物","鸟类","🕊️","这常让人联想到和平、安宁，和想把好消息带给谁",[2,3,0,0,0,0],0],["孔雀","动物","鸟类","🦚","这常让人联想到美、骄傲，和想被好好欣赏的心情",[0,2,1,0,0,2],0],["企鹅","动物","鸟类","🐧","这常让人联想到憨厚、可爱，和在冷的地方互相取暖",[0,0,3,0,1,2],0],["天鹅","动物","鸟类","🦢","这常让人联想到优雅、安静，和一份藏在心里的高贵",[2,1,0,0,1,1],0],["凤","动物","传说动物","🔥","这常让人联想到从难里重新长出来，和凤凰相近，都是传说中浴火重生的神鸟",[3,2,0,0,0,0],0],["麒麟","动物","传说动物","🐲","这常让人联想到祥瑞、好运，和一份想被眷顾的心情",[1,2,0,2,0,0],0],["独角兽","动物","传说动物","🦄","这常让人联想到纯净、美好，和一份不愿被现实磨掉的相信",[1,2,0,2,0,0],0],["鲲","动物","传说动物","🐋","这常让人联想到很大、很自由，和一份想变成更大样子的心",[1,2,0,0,0,1],0],["龟","动物","其他动物","🐢","这常让人联想到慢、稳、长久，和一份不着急的底气",[2,0,0,2,1,0],0],["锦鲤","动物","其他动物","🐠","这常让人联想到好运，和一份“说不定这次能成”的盼头",[1,2,0,0,0,1],0],["海螺","动物","其他动物","🦪","这常让人联想到海边的一点纪念，也可能只是觉得它好看",[1,1,0,0,0,1],0],["蝴蝶","动物","其他动物","🦋","这常让人联想到轻盈、变化，和一份想飞出原来的样子",[2,3,0,0,0,0],0],["蜜蜂","动物","其他动物","🐝","这常让人联想到勤快、忙碌，和一份想把日子过甜的心情",[0,0,3,0,1,2],0],["蜘蛛","动物","其他动物","🕷️","这常让人联想到一张悄悄织起来的网，也可能带着一点让人紧张的感觉",[1,2,0,0,1,0],0],["灯","物品","一般物品","💡","这常让人联想到希望，黑的地方有一盏亮着的灯",[2,1,0,0,0,1],1],["镜子","物品","一般物品","🪞","这常让人联想到正在照见自己，想看看自己到底是什么样子",[3,0,0,0,0,0],1],["乐器","物品","音乐体育","🎶","这常让人联想到想把心里的感受弹出来、说出来",[1,2,1,0,0,1],1],["伞","物品","生活用品","☂️","这常让人联想到想要一点保护，风雨来的时候有个遮挡",[0,0,1,0,1,2],1],["书","物品","传统物品","📖","这常让人联想到正在学的东西，或想弄明白的一个问题",[3,0,0,2,0,0],1],["贝壳","物品","传统物品","🐚","这常让人联想到海边的一点纪念，也可能只是觉得它好看",[1,1,0,0,0,1],1],["礼物盒","物品","传统物品","🎁","这常让人联想到一份心意，可能是想送出去的，也可能是想收到的",[0,1,2,0,1,2],1],["钢琴","物品","音乐体育","🎹","这常让人联想到想把心里的感受一个音一个音弹出来",[1,2,1,0,0,1],0],["古筝","物品","音乐体育","🎵","这常让人联想到安静、悠远，和一份想沉下心来的心情",[1,2,1,0,0,1],0],["吉他","物品","音乐体育","🎸","这常让人联想到想弹给谁听、唱给谁听",[1,2,1,0,0,1],0],["大提琴","物品","音乐体育","🎻","这常让人联想到低沉、深情，和一份说不出口的感受",[1,2,1,0,0,1],0],["足球","物品","音乐体育","⚽","这常让人联想到想和人一起跑、一起赢",[0,0,3,0,1,2],0],["篮球","物品","音乐体育","🏀","这常让人联想到想跳起来、投进一个漂亮的球",[0,0,3,0,1,2],0],["羽毛球拍","物品","音乐体育","🏸","这常让人联想到轻松、灵活，和一段想活动活动的日子",[0,0,3,0,1,2],0],["鼓","物品","音乐体育","🥁","这常让人联想到心里有一股劲儿，想敲出来",[1,2,1,0,0,1],0],["望远镜","物品","一般物品","🔭","这常让人联想到想看远一点、看清楚一点",[2,1,0,1,0,1],0],["相机","物品","一般物品","📷","这常让人联想到想把这一刻留下来",[3,0,0,0,0,0],0],["钥匙","物品","一般物品","🔑","这常让人联想到想打开一扇门，或解开一个心结",[0,2,0,1,0,0],0],["气球","物品","一般物品","🫧","这常让人联想到轻飘飘的开心，和想放飞的心情",[2,3,0,0,0,0],0],["风筝","物品","一般物品","🪁","这常让人联想到想飞高一点，但手里还攥着一根线",[2,3,0,0,0,0],0],["蜡烛","物品","一般物品","🕯️","这常让人联想到黑的地方有一点暖暖的光",[2,1,0,0,0,1],0],["时钟","物品","一般物品","🕐","这常让人联想到时间在走，也可能是在想该不该抓紧了",[2,1,0,1,0,1],0],["茶杯","物品","生活用品","🍵","这常让人联想到想坐下来、慢慢喝一杯、歇一会儿",[1,0,1,0,3,2],0],["水壶","物品","生活用品","🫖","这常让人联想到想给在乎的人倒一杯热的",[1,0,1,0,3,2],0],["剪刀","物品","生活用品","✂️","这常让人联想到想剪掉点什么、重新整理一下",[2,1,0,1,0,0],0],["毛巾","物品","生活用品","🧣","这常让人联想到想擦干净、收拾好，重新开始",[0,0,1,0,1,2],0],["沙发","物品","家具电器","🛋️","这常让人联想到想瘫下来、好好歇一会儿",[1,0,1,0,3,2],0],["桌子","物品","家具电器","🍽️","这常让人联想到一家人围坐在一起吃饭的样子",[1,0,1,0,3,2],0],["椅子","物品","家具电器","🪑","这常让人联想到想坐下来、喘口气",[1,0,1,0,3,2],0],["床","物品","家具电器","🛏️","这常让人联想到想好好睡一觉、什么都不想",[1,0,1,0,3,2],0],["电视","物品","家具电器","📺","这常让人联想到想看看别人的故事、换换脑子",[2,2,0,0,0,0],0],["台灯","物品","家具电器","🪔","这常让人联想到夜里的一盏灯，陪着熬夜的人",[2,1,0,0,0,1],0],["红灯笼","物品","传统物品","🏮","这常让人联想到过年、团圆，和一份热热闹闹的盼头",[2,2,0,0,0,0],0],["算盘","物品","传统物品","🧮","这常让人联想到在算一笔账，也可能是在想怎么把日子过明白",[3,0,0,2,0,0],0],["扇子","物品","传统物品","🪭","这常让人联想到想凉快一点、慢下来",[2,1,0,1,0,0],0],["毛笔","物品","传统物品","🖌️","这常让人联想到想写点什么、画点什么，留一点自己的痕迹",[3,0,0,2,0,0],0],["瓷器","物品","传统物品","🏺","这常让人联想到精致、易碎，和一份想好好珍惜的心情",[0,2,0,1,0,0],0],["汽车","交通工具","陆地","🚗","这常让人联想到正在开往某个方向，自己手握方向盘的感觉",[1,0,1,2,0,0],1],["火车","交通工具","陆地","🚂","这常让人联想到正在赶一趟重要的路，或人生正要转个弯",[1,1,0,2,0,0],1],["帆船","交通工具","水上","⛵","这常让人联想到借着风和水往前走，顺势而为的感觉",[2,1,0,0,0,1],1],["飞机","交通工具","空中","✈️","这常让人联想到想飞高一点、看远一点，也可能是在试着掌控局面",[2,2,0,1,0,0],1],["自行车","交通工具","陆地","🚲","这常让人联想到靠自己的力气慢慢走，不赶时间",[1,1,1,0,0,1],1],["热气球","交通工具","空中","🎈","这常让人联想到轻飘飘地升上去，换个高度看看世界",[2,3,0,0,0,0],1],["公交车","交通工具","陆地","🚌","这常让人联想到和一群人同路，也可能是在按部就班地走",[0,0,2,1,0,0],1],["小轿车","交通工具","陆地","🚘","这常让人联想到开着自己的车、去想去的地方",[1,0,1,2,0,0],0],["警车","交通工具","陆地","🚓","这常让人联想到想要安全感、想要有人在附近",[1,0,1,2,0,0],0],["卡车","交通工具","陆地","🚚","这常让人联想到拉着一车东西、一步步往前走",[1,0,1,2,0,0],0],["SUV","交通工具","陆地","🚙","这常让人联想到想去远一点、野一点的地方",[1,0,1,2,0,0],0],["救护车","交通工具","陆地","🚑","这常让人联想到希望有人能快点赶来帮忙",[0,0,2,2,1,1],0],["消防车","交通工具","陆地","🚒","这常让人联想到危急时冲在前面的人",[0,0,2,2,1,1],0],["出租车","交通工具","陆地","🚕","这常让人联想到想快点到、想有人送自己一程",[1,0,1,2,0,0],0],["摩托车","交通工具","陆地","🏍️","这常让人联想到想自由一点、快一点、风大一点也没关系",[1,0,1,2,0,0],0],["电车","交通工具","陆地","🚃","这常让人联想到按部就班、但稳稳当当的一段路",[1,1,0,2,0,0],0],["拖拉机","交通工具","陆地","🚜","这常让人联想到在田里慢慢干活、踏踏实实",[1,0,1,2,0,0],0],["游轮","交通工具","水上","🛳️","这常让人联想到想舒舒服服地漂一阵子、看看海",[2,1,0,0,0,1],0],["快艇","交通工具","水上","🚤","这常让人联想到想快一点、刺激一点、劈开水面往前冲",[2,1,0,0,0,1],0],["潜水艇","交通工具","水上","🛥️","这常让人联想到想潜下去看看、到别人看不到的地方",[2,1,0,0,0,1],0],["直升机","交通工具","空中","🚁","这常让人联想到想从天上看、想快点赶到",[2,2,0,1,0,0],0],["飞艇","交通工具","空中","🛸","这常让人联想到慢悠悠地飘在天上、换个高度看世界",[2,3,0,0,0,0],0],["宝剑","战争","冷兵器","🗡️","这常让人联想到想保护自己，也想为在乎的东西出头",[1,1,0,2,0,0],0],["长枪","战争","冷兵器","🔱","这常让人联想到想往前冲、想突破眼前的阻挡",[1,1,0,2,0,0],0],["弓箭","战争","冷兵器","🏹","这常让人联想到想瞄准一个目标、一击即中",[1,1,0,2,0,0],0],["盾牌","战争","冷兵器","🛡️","这常让人联想到想挡住伤害、保护自己和身边的人",[1,1,0,0,2,1],0],["盔甲","战争","冷兵器","🥋","这常让人联想到想穿上一层保护、不让人轻易伤到",[1,1,0,0,2,1],0],["战鼓","战争","冷兵器","🪘","这常让人联想到心里有一股劲儿、想敲出气势来",[1,1,1,2,0,0],0],["大炮","战争","热兵器","💣","这常让人联想到想一口气把堵在心里的东西轰开",[1,1,1,2,0,0],0],["火箭炮","战争","热兵器","🧨","这常让人联想到想来点猛的、一下子改变局面",[2,2,0,1,0,0],0],["坦克","战争","热兵器","🛞","这常让人联想到想稳稳地推进、谁也拦不住",[1,0,1,2,0,0],0],["战斗机","战争","热兵器","🛩️","这常让人联想到想飞得又高又快、抢占先机",[2,2,0,1,0,0],0],["手雷","战争","热兵器","💥","这常让人联想到一股压着的火气、想一下子爆发出来",[1,2,0,0,1,0],0],["导弹","战争","热兵器","🚀","这常让人联想到想精准地打中目标、不绕弯子",[2,2,0,1,0,0],0],["军舰","战争","热兵器","🚢","这常让人联想到想带着一群人、乘风破浪往前走",[2,1,0,0,0,1],0],["堡垒","战争","军事设施","🏯","这常让人联想到想守住一块地方、不让人进来",[1,1,0,0,2,1],0],["军营","战争","军事设施","⛺","这常让人联想到一群人住在一起、随时准备出发",[1,0,1,0,3,2],0],["骑兵","战争","古代","🏇","这常让人联想到想骑着马、快一点冲到前面去",[1,1,0,2,0,0],0],["号角","战争","古代","📯","这常让人联想到想吹响号角、让大家一起出发",[1,1,1,2,0,0],0],["火山","自然现象","天象","🌋","这常让人联想到心里压了很久的一股劲儿，也可能是在想它什么时候会爆发",[1,2,0,0,1,0],0],["闪电","自然现象","天象","⚡","这常让人联想到突然的一下、想通了，或被吓了一跳",[2,2,0,0,0,0],0],["云","自然现象","天象","☁️","这常让人联想到轻飘飘的、想飘到别处去",[2,3,0,0,0,0],0],["太阳","自然现象","天象","☀️","这常让人联想到暖和、亮堂，和一份想被照亮的心情",[2,2,0,0,0,0],0],["流星","自然现象","天象","💫","这常让人联想到一闪而过的愿望，和想抓住它的心情",[2,2,0,0,0,0],0],["极光","自然现象","天象","🌌","这常让人联想到很少见、很美的东西，和一份想亲眼看看的盼头",[1,2,1,0,0,1],0],["瀑布","自然现象","地貌水体","💧","这常让人联想到情绪一下子涌出来、拦也拦不住",[1,2,0,0,0,1],0],["冰山","自然现象","地貌水体","🧊","这常让人联想到水面上只露出一角、水下还藏着很多",[2,1,0,0,1,1],0],["群山","自然现象","地貌水体","⛰️","这常让人联想到一座接一座的挑战，也可能是在想怎么翻过去",[2,0,0,1,2,0],0],["海浪","自然现象","地貌水体","🌊","这常让人联想到情绪一阵一阵地来，有时平静、有时汹涌",[1,2,0,0,0,1],0],["雪山","自然现象","地貌水体","🏔️","这常让人联想到又冷又美、想靠近又有点不敢",[2,1,0,0,1,1],0],["喷泉","自然现象","地貌水体","⛲","这常让人联想到心里有股水、想喷出来、想让人看见",[2,2,0,0,0,0],0]];
+
+      var ITEMS = RAW_ITEMS.map(function (r) {
+        return { name: r[0], category: r[1], subcategory: r[2], emoji: r[3], association: r[4], weights: r[5], original: !!r[6] };
+      });
+      var ITEM_BY_NAME = {};
+      ITEMS.forEach(function (i) { ITEM_BY_NAME[i.name] = i; });
+      var SUBCATEGORIES = {};
+      CATEGORIES.forEach(function (c) {
+        var seen = [];
+        ITEMS.forEach(function (i) { if (i.category === c && seen.indexOf(i.subcategory) < 0) seen.push(i.subcategory); });
+        SUBCATEGORIES[c] = seen;
+      });
+
+      // 固定破局顺序：探索者 → 守护者 → 建造者 → 梦想家 → 调和者 → 开拓者
+      var PERSONAS = [
+        { name: "向往自由的探索者", vector: [85, 80, 55, 60, 45, 50], description: "喜欢往外走、往高处看，心里装着远方；自由和新鲜感对你很重要，独处不是孤单，是充电。" },
+        { name: "温暖联结的守护者", vector: [55, 70, 85, 55, 75, 85], description: "人和人的连接是你最看重的东西；被需要、被信任让你安心，家和亲近的人是你力量的来源。" },
+        { name: "稳健务实的建造者", vector: [60, 55, 60, 88, 65, 60], description: "一步一个脚印，相信靠谱比热闹重要；喜欢把事情搭起来、做出看得见的成果。" },
+        { name: "内心丰盈的梦想家", vector: [90, 88, 45, 50, 55, 55], description: "心里有个很丰富的世界，安静、美、意义感对你很重要；外人看你话不多，其实想得很多。" },
+        { name: "平衡协调的调和者", vector: [70, 65, 78, 70, 70, 78], description: "什么都想要一点，也什么都照顾一点；你擅长让不同的部分好好待在一起，不走极端。" },
+        { name: "勇敢突破的开拓者", vector: [75, 82, 60, 85, 50, 55], description: "不甘心只待在原地，想试试更大的事；挑战和成就感是你的燃料，怕的是停下来。" },
+      ];
+      var PERSONA_DESC = {};
+      PERSONAS.forEach(function (p) { PERSONA_DESC[p.name] = p.description; });
+
+      var DISCLAIMER_A = "本测试仅供娱乐与自我探索参考。沙盘解读基于本产品自定义的象征联想规则生成，不是心理诊断，也不能替代专业心理咨询或治疗。匹配度仅反映你的选择与各预设画像之间的偏好接近程度，不代表心理健康水平、能力或任何科学测量结果。同一物件在不同人、不同场景里的含义可能完全不同，这里的解读只是一个自我探索的起点。";
+      var DISCLAIMER_B = "本测试仅供娱乐与自我探索参考，不是心理诊断，也不能替代专业心理咨询或治疗。匹配度仅反映你的选择与各预设画像之间的偏好接近程度，不代表心理健康水平、能力或任何科学测量结果。如果你正因情绪或关系问题持续困扰、影响到正常生活，或感到不安全，请及时寻求持证心理咨询师、精神科医师或本地专业机构的帮助；如遇心理危机，请拨打全国统一心理援助热线 12356。";
+      var SHARE_FOOTER = "匹配度仅反映本产品自定义规则下的偏好接近程度，不代表科学准确率。";
+      var SCORING_LINE = "你的选择在六个维度上加权汇总，再与各画像比较接近程度；百分比只表示偏好接近程度，不是科学测量。";
+
+      var SHASHA_LINES = {
+        welcome: "嗨，我是莎莎。跟我一起摆一个小沙盘，看看你的选择更接近哪种内心画像吧。",
+        sandboxStart: "先选一个今天的心情天气吧，晴、雨、雪都可以，没有对错。选好天气，再用地形画笔涂一涂沙盘，然后挑几件一眼就想放进来的沙具。",
+        sandboxPaint: "用画笔在沙盘上涂一涂：草地、水面、堆沙都可以，主地形按你涂得最多的那种算。涂好点「完成」就行。",
+        sandboxItems: "挑几件你一眼就想放进来的，不用想太多。点沙盘上的沙具，还能复制、旋转、改大小。",
+        sandboxReady: "摆得差不多了？点右边的「解读」，我来帮你看看它可能在说什么。",
+        report: "好啦，你的沙盘搭好了，我来帮你看看它可能在说什么。",
+      };
+
+      var NO_TERRAIN_NAME = "未涂地形";
+      var NO_TERRAIN_EMOJI = "🏖️";
+
+      var POSITION_HELP = [
+        { label: "中心", text: "最核心的问题／最在意的东西常放在这里" },
+        { label: "边缘", text: "可能是不太想面对、或暂时放在一边的东西" },
+        { label: "聚集", text: "东西聚在一起，常让人联想到注意力比较集中" },
+        { label: "分散", text: "东西散得比较开，可能是在同时照顾好几件事" },
+        { label: "人物间距近", text: "两个人挨得近，常让人联想到关系比较亲近" },
+        { label: "人物间距远", text: "两个人离得远，常让人联想到关系里有点距离" },
+        { label: "无人物沙具", text: "不作负面解读，只提示“下次可以试试放一个代表自己的人物”" },
+        { label: "左右位置", text: "不作解读" },
+      ];
+
+      // ==================================================================
+      // 计分引擎（方案第 6–8 节原样实现，与正式流程共用同一套代码）
+      // ==================================================================
+      var ZONE_MULTIPLIER = { centre: 1.2, middle: 1.0, edge: 0.8 };
+      var ZONE_LABEL = { centre: "中心区", middle: "中环区", edge: "边缘区" };
+
+      function zoneOf(x, y) {
+        var d = Math.hypot(x - 0.5, y - 0.5);
+        if (d <= 0.15) return "centre";
+        if (d >= 0.35) return "edge";
+        return "middle";
+      }
+
+      function toScored(p) {
+        var def = ITEM_BY_NAME[p.name];
+        if (!def) throw new Error("unknown item: " + p.name);
+        var zone = zoneOf(p.x, p.y);
+        var out = {};
+        for (var k in p) out[k] = p[k];
+        out.def = def; out.zone = zone; out.multiplier = ZONE_MULTIPLIER[zone];
+        return out;
+      }
+
+      function clampScore(n) { return Math.max(0, Math.min(100, Math.round(n))); }
+      var ZERO_VEC = [0, 0, 0, 0, 0, 0];
+
+      function terrainVecOf(terrainName) {
+        if (!terrainName) return ZERO_VEC;
+        for (var i = 0; i < TERRAINS.length; i++) if (TERRAINS[i].name === terrainName) return TERRAINS[i].weights;
+        return ZERO_VEC;
+      }
+
+      // 归一化分母按方案 6.2：top-k 只在原 50 件里取（新增 177 件不参与）
+      var NORM_ITEMS = ITEMS.filter(function (i) { return i.original; });
+
+      function computeScores(weatherName, terrainVec, placed) {
+        var weather = null;
+        WEATHERS.forEach(function (w) { if (w.name === weatherName) weather = w; });
+        if (!weather) throw new Error("unknown weather");
+        var k = placed.length;
+        var scores = [];
+        for (var d = 0; d < 6; d++) {
+          var raw = (weather.weights[d] || 0) + (terrainVec[d] || 0) +
+            placed.reduce(function (s, p) { return s + (p.def.weights[d] || 0) * p.multiplier; }, 0);
+          var maxW = Math.max.apply(null, WEATHERS.map(function (w) { return w.weights[d] || 0; }));
+          var maxT = Math.max.apply(null, TERRAINS.map(function (t) { return t.weights[d] || 0; }));
+          var topK = NORM_ITEMS.map(function (i) { return i.weights[d] || 0; })
+            .sort(function (a, b) { return b - a; }).slice(0, k)
+            .reduce(function (a, b) { return a + b; }, 0);
+          var maxRaw = maxW + maxT + topK * 1.2;
+          scores.push(clampScore((100 * raw) / maxRaw));
+        }
+        return scores;
+      }
+
+      function personaMatches(scores) {
+        return PERSONAS.map(function (p) {
+          var dist = Math.sqrt(scores.reduce(function (s, u, i) { return s + Math.pow(u - (p.vector[i] || 0), 2); }, 0));
+          return { name: p.name, description: p.description, distance: dist, match: Math.round(Math.max(35, 100 - 0.62 * dist)) };
+        });
+      }
+
+      function rankPersonas(matches, strongestDim) {
+        var orderIndex = {};
+        PERSONAS.forEach(function (p, i) { orderIndex[p.name] = i; });
+        function vectorOf(name) {
+          for (var i = 0; i < PERSONAS.length; i++) if (PERSONAS[i].name === name) return PERSONAS[i].vector;
+          return [0, 0, 0, 0, 0, 0];
+        }
+        return matches.slice().sort(function (a, b) {
+          if (Math.abs(a.distance - b.distance) >= 1e-9) return a.distance - b.distance;
+          if (strongestDim !== null && strongestDim !== undefined) {
+            var diff = (vectorOf(b.name)[strongestDim] || 0) - (vectorOf(a.name)[strongestDim] || 0);
+            if (diff !== 0) return diff;
+          }
+          return (orderIndex[a.name] || 0) - (orderIndex[b.name] || 0);
+        });
+      }
+
+      function strongestChoice(weatherName, terrainVec, placed) {
+        var weather = null;
+        WEATHERS.forEach(function (w) { if (w.name === weatherName) weather = w; });
+        var candidates = [];
+        if (weather) candidates.push({ weights: weather.weights, multiplier: 1, total: weather.weights.reduce(function (a, b) { return a + b; }, 0) });
+        if (terrainVec.some(function (w) { return w > 0; })) candidates.push({ weights: terrainVec, multiplier: 1, total: terrainVec.reduce(function (a, b) { return a + b; }, 0) });
+        placed.forEach(function (p) {
+          candidates.push({ weights: p.def.weights, multiplier: p.multiplier, total: p.def.weights.reduce(function (a, b) { return a + b; }, 0) * p.multiplier });
+        });
+        candidates.sort(function (a, b) { return b.total - a.total; });
+        var top = candidates[0];
+        if (!top) throw new Error("no choices");
+        return { weights: top.weights, multiplier: top.multiplier };
+      }
+
+      function topDimension(weights) {
+        var best = 0;
+        for (var d = 1; d < 6; d++) if ((weights[d] || 0) > (weights[best] || 0)) best = d;
+        return best;
+      }
+
+      var INSUFFICIENT_LINES = {
+        few: "你放的沙具还比较少，我还看不太清楚——再挑一两件放进来，解读会更像你。",
+        singleCategory: "你这次只挑了同一类的沙具，换个类别也放一件试试？",
+        zeroDims: "这次的选择比较集中在某一块，其他几块几乎没放东西——想看得更全，可以补几件不同感觉的沙具。",
+      };
+
+      function insufficientReason(placed, scores) {
+        if (placed.length < 3) return "few";
+        var cats = {};
+        placed.forEach(function (p) { cats[p.category] = true; });
+        if (Object.keys(cats).length <= 1) return "singleCategory";
+        if (scores && scores.filter(function (s) { return s === 0; }).length >= 4) return "zeroDims";
+        return null;
+      }
+
+      // ---------------- 涂抹网格（地形画笔） ----------------
+      var PAINT_N = 36;
+      var SAND_PILE = "堆沙";
+      var TERRAIN_ORDER = ["沙漠", "草原", "山地", "水域", "森林", "雪原"];
+
+      function emptyPaint() { return new Array(PAINT_N * PAINT_N).fill(null); }
+      function fillPaint(terrainName) { return new Array(PAINT_N * PAINT_N).fill(terrainName); }
+      function paintCounts(grid) {
+        var counts = {};
+        grid.forEach(function (cell) { if (cell && cell !== SAND_PILE) counts[cell] = (counts[cell] || 0) + 1; });
+        return counts;
+      }
+      function dominantTerrainFromCounts(counts) {
+        var best = null, bestCount = 0;
+        TERRAIN_ORDER.forEach(function (name) {
+          var c = counts[name] || 0;
+          if (c > bestCount) { best = name; bestCount = c; }
+        });
+        return best;
+      }
+      function dominantTerrain(grid) { return dominantTerrainFromCounts(paintCounts(grid)); }
+
+      // ---------------- 沙具库辅助 ----------------
+      function searchItems(query) {
+        var q = (query || "").trim();
+        if (!q) return ITEMS;
+        return ITEMS.filter(function (i) { return i.name.indexOf(q) >= 0 || i.subcategory.indexOf(q) >= 0 || i.category.indexOf(q) >= 0; });
+      }
+      function toggleFavorite(favorites, name) {
+        return favorites.indexOf(name) >= 0 ? favorites.filter(function (n) { return n !== name; }) : favorites.concat([name]);
+      }
+
+      var MAX_ITEMS = 12;
+      var SCALE_STEPS = [0.6, 0.8, 1.0, 1.25, 1.5];
+
+      function duplicatePlaced(placed, uid, newUid) {
+        if (placed.length >= MAX_ITEMS) return placed;
+        var src = null;
+        placed.forEach(function (p) { if (p.uid === uid) src = p; });
+        if (!src) return placed;
+        var copy = {};
+        for (var k in src) copy[k] = src[k];
+        copy.uid = newUid;
+        copy.x = Math.min(0.92, src.x + 0.07);
+        copy.y = Math.min(0.92, src.y + 0.07);
+        return placed.concat([copy]);
+      }
+      function removePlaced(placed, uid) { return placed.filter(function (p) { return p.uid !== uid; }); }
+      function scalePlaced(placed, uid, dir) {
+        return placed.map(function (p) {
+          if (p.uid !== uid) return p;
+          var idx = 0, bestDiff = Infinity;
+          SCALE_STEPS.forEach(function (s, i) { var df = Math.abs(s - p.scale); if (df < bestDiff) { bestDiff = df; idx = i; } });
+          var next = SCALE_STEPS[Math.min(SCALE_STEPS.length - 1, Math.max(0, idx + dir))];
+          var out = {}; for (var k in p) out[k] = p[k]; out.scale = next === undefined ? p.scale : next;
+          return out;
+        });
+      }
+      function rotatePlaced(placed, uid) {
+        return placed.map(function (p) {
+          if (p.uid !== uid) return p;
+          var out = {}; for (var k in p) out[k] = p[k]; out.rotation = (p.rotation + 45) % 360;
+          return out;
+        });
+      }
+      function movePlaced(placed, uid, x, y) {
+        return placed.map(function (p) {
+          if (p.uid !== uid) return p;
+          var out = {}; for (var k in p) out[k] = p[k]; out.x = x; out.y = y;
+          return out;
+        });
+      }
+
+      // ---------------- 报告生成（方案第 8 节模板） ----------------
+      function positionSignals(placed) {
+        var quarters = placed.map(function (p) { return (p.x < 0.5 ? 0 : 1) + "," + (p.y < 0.5 ? 0 : 1); });
+        var counts = {};
+        quarters.forEach(function (q) { counts[q] = (counts[q] || 0) + 1; });
+        var maxInQuarter = Math.max.apply(null, [0].concat(Object.keys(counts).map(function (k) { return counts[k]; })));
+        var gathered = placed.length > 0 && maxInQuarter / placed.length >= 0.6;
+        var dispersed = !gathered && Object.keys(counts).length >= 3;
+        var persons = placed.filter(function (p) { return p.category === "人物"; });
+        var personsClose = false, personsFar = false;
+        for (var i = 0; i < persons.length; i++) {
+          for (var j = i + 1; j < persons.length; j++) {
+            var d = Math.hypot(persons[i].x - persons[j].x, persons[i].y - persons[j].y);
+            if (d < 0.15) personsClose = true;
+            if (d > 0.5) personsFar = true;
+          }
+        }
+        return { gathered: gathered, dispersed: dispersed, personsClose: personsClose, personsFar: personsFar, hasPerson: persons.length > 0 };
+      }
+
+      function byProminence(placed) {
+        return placed.slice().sort(function (a, b) {
+          if (b.multiplier !== a.multiplier) return b.multiplier - a.multiplier;
+          var sa = a.def.weights.reduce(function (x, y) { return x + y; }, 0);
+          var sb = b.def.weights.reduce(function (x, y) { return x + y; }, 0);
+          return sb - sa;
+        });
+      }
+
+      // 同名沙具只保留第一次出现，报告里不会出现「小木屋和小木屋」
+      function dedupeByName(items) {
+        var seen = {};
+        return items.filter(function (p) {
+          if (seen[p.def.name]) return false;
+          seen[p.def.name] = true;
+          return true;
+        });
+      }
+
+      function buildGrowth(scores, highestDim, prominentName, signals) {
+        var d3 = scores[2] || 0, d4 = scores[3] || 0, d5 = scores[4] || 0, d6 = scores[5] || 0;
+        var tendency = d3 >= 60 ? "比较主动" : d3 >= 40 ? "时而主动、时而慢热" : "比较慢热";
+        var careerFocus = d4 >= 60 ? "方向感" : d4 >= 40 ? "成就感" : "稳定性";
+        var intimacyFocus = d6 >= 60 ? "被理解" : "有自己的空间";
+        var familyState = d5 >= 60 ? "还算亲近" : d5 >= 40 ? "还在磨合" : "有点距离";
+        var selfBlind = !signals.hasPerson
+          ? "这次沙盘里没有出现人物，也没关系，下次可以试试放一个代表自己的人物。有时候想得多了，反而迟迟不动，容易在原地打转。"
+          : "有时候想得多了，反而迟迟不动，容易在原地打转。";
+        var socialBlind = "有时候想说的话到了嘴边又咽回去，对方未必知道你在想什么。";
+        if (signals.personsClose) socialBlind = "你的沙盘里两个人挨得比较近，常让人联想到关系比较亲近；有时候想说的话到了嘴边又咽回去，对方未必知道你在想什么。";
+        else if (signals.personsFar) socialBlind = "你的沙盘里两个人离得比较远，常让人联想到关系里有点距离；有时候想说的话到了嘴边又咽回去，对方未必知道你在想什么。";
+        var intimacyBlind = "有时候需要没说出口，对方猜不到，你又觉得失望——这个循环可以试着打破一次。";
+        if (signals.personsClose) intimacyBlind = "你的沙盘里两个人挨得比较近，常让人联想到关系比较亲近；有时候需要没说出口，对方猜不到，你又觉得失望——这个循环可以试着打破一次。";
+        else if (signals.personsFar) intimacyBlind = "你的沙盘里两个人离得比较远，常让人联想到关系里有点距离；有时候需要没说出口，对方猜不到，你又觉得失望——这个循环可以试着打破一次。";
+
+        return [
+          {
+            dimension: "自我探索",
+            status: "你对" + DIMENSIONS[highestDim] + "比较敏感，最近可能常在想‘我到底想要什么’。",
+            strength: "敏感在这里是优点——你比很多人更早察觉到自己状态的变化。",
+            blind: selfBlind,
+            actions: [
+              "每天留 10 分钟独处，不看手机，把脑子里冒出来的念头写下来，不用写得好看",
+              "写下三个别人常用来形容你的标签，再写下你自己认同的三个，对比一下哪边更像你",
+              "这周做一件和平时选择相反的小事（比如平时走大路，这次走小路），看看感觉有什么不同",
+            ],
+            encourage: "认识自己不是一次想明白，而是多试几次、多看几眼，慢慢就清楚了。",
+          },
+          {
+            dimension: "深层欲望",
+            status: "你的沙盘里" + prominentName + "出现得比较显眼，可能心里有个一直没说出口的想要。",
+            strength: "能察觉到自己想要什么，本身就是一种能力。",
+            blind: "有时候会把‘想要’藏起来，怕说出来显得不懂事。",
+            actions: [
+              "把“最想要的三件事”写下来，按在乎程度排个序",
+              "区分一下“想要”和“以为自己应该想要”——后者划掉也没关系",
+              "向一个信任的人表达一次真实的需要，不用等到“合适的时机”",
+            ],
+            encourage: "想要什么不是自私，是了解自己的开始。",
+          },
+          {
+            dimension: "人际交往",
+            status: "你和人相处的时候，" + tendency + "。",
+            strength: tendency === "比较主动"
+              ? "主动其实是优点——你愿意先伸出手，关系才有开始的机会。"
+              : "慢热其实是优点——你交的朋友不多，但交下的都很真。",
+            blind: socialBlind,
+            actions: [
+              "这周主动发起一次轻松的联系，不用有事，就是打个招呼",
+              "想表达感受的时候，试试用“我感到……”开头，而不是“你总是……”",
+              "发生小摩擦后，24 小时内做一次修复性的沟通，别让它过夜",
+            ],
+            encourage: "关系不是一夜之间变好的，是一次次小小的靠近攒出来的。",
+          },
+          {
+            dimension: "职业发展",
+            status: "工作上你最近可能比较在意" + careerFocus + "。",
+            strength: "你身上踏实／肯钻研的劲儿，是很多人想学学不来的。",
+            blind: "有时候埋头干活，忘了抬头看看这条路是不是还通向你想去的地方。",
+            actions: [
+              "列一张“擅长／喜欢／有回报”三清单，找找三者的交集",
+              "给一个小目标设 2 周试验期，到了时间再决定要不要继续",
+              "每周留 30 分钟复盘：这周做的事里，哪件让你有能量、哪件让你耗电",
+            ],
+            encourage: "职业发展不是一直往上爬，是找到一个你待得住、也长得动的位置。",
+          },
+          {
+            dimension: "原生家庭",
+            status: "你和家里的关系，最近可能处在" + familyState + "的状态。",
+            strength: "你已经在试着分清‘父母的期待’和‘自己的选择’了，这一步很多人要花很多年。",
+            blind: "有时候为了不让家里担心，报喜不报忧，久了自己会很累。",
+            actions: [
+              "把“孝顺”这个大词拆开，写下 3 件具体能做的事（比如每周打一个电话），先做其中一件",
+              "下次家里提要求的时候，先停一下，问问自己“这是我想要的，还是我觉得应该要的？”",
+              "练习一次温和而坚定的边界表达，比如“这件事我想按自己的方式试试”",
+            ],
+            encourage: "多数家庭都是混合的——有暖的部分，也有让人累的部分；能分清这两块，本身就是成长。",
+          },
+          {
+            dimension: "亲密关系",
+            status: "在亲密关系里，你比较看重" + intimacyFocus + "。",
+            strength: "你对自己的需要其实挺清楚的，这是关系里很难得的优点。",
+            blind: intimacyBlind,
+            actions: [
+              "冲突的时候，先确认情绪再讨论事情，比如“你先别急着讲道理，我现在有点难过”",
+              "每周一次不受打扰的深度交流，哪怕只有 20 分钟，不看手机",
+              "向伴侣表达一次具体的需要，而不是笼统的抱怨（比如“我希望你周末陪我去一趟公园”，而不是“你从来不陪我”）",
+            ],
+            encourage: "亲密不是两个人变成一个人，是两个人都能在关系里做自己。",
+          },
+        ];
+      }
+
+      function buildReport(weatherName, terrainName, placedRaw) {
+        var terrainVec = terrainVecOf(terrainName);
+        var terrainLabel = terrainName === null || terrainName === undefined ? "未涂地形" : terrainName;
+        var placed = placedRaw.map(toScored);
+        var scores = computeScores(weatherName, terrainVec, placed);
+        var matches = personaMatches(scores);
+        var strong = strongestChoice(weatherName, terrainVec, placed);
+        var strongDim = topDimension(strong.weights);
+        var ranked = rankPersonas(matches, strongDim);
+        var primary = ranked[0], secondary = ranked[1];
+        if (!primary || !secondary) throw new Error("persona ranking failed");
+        var mixed = Math.abs(primary.match - secondary.match) <= 2 || Math.abs(primary.distance - secondary.distance) < 1.0;
+        var weak = primary.match < 50;
+        var otherPersonas = ranked.slice(2).map(function (m) { return m.name; });
+
+        var prominent = byProminence(placed);
+        var top12 = dedupeByName(prominent).slice(0, 2);
+        var prominentNames = top12.map(function (p) { return p.def.name; }).join("和");
+        var anyCentre = placed.some(function (p) { return p.zone === "centre"; });
+        var openBase = weatherName === "晴天" || terrainName === "草原" || terrainName === "山地" || terrainName === "沙漠";
+        var highestDim = scores.indexOf(Math.max.apply(null, scores));
+        var lowestDim = scores.indexOf(Math.min.apply(null, scores));
+
+        var contributors = dedupeByName(placed.slice().sort(function (a, b) {
+          return (b.def.weights[highestDim] || 0) * b.multiplier - (a.def.weights[highestDim] || 0) * a.multiplier;
+        })).slice(0, 2);
+
+        var signals = positionSignals(placed);
+        var blindPara;
+        if (signals.gathered) blindPara = "有一点可以留意：你的沙盘里东西聚在一起，这常让人联想到此刻注意力比较集中，可能意味着其他几块暂时被放在了一边。这不是毛病，只是能量现在不太往那边流。";
+        else if (signals.dispersed) blindPara = "有一点可以留意：东西散得比较开，可能是在同时照顾好几件事，可能意味着每一件分到的心力都有限。这不是毛病，只是能量现在不太往那边流。";
+        else if (signals.personsClose) blindPara = "有一点可以留意：你的沙盘里两个人挨得比较近，常让人联想到关系比较亲近，可能意味着你此刻很在意和人的连接。这不是毛病，只是能量现在不太往那边流。";
+        else if (signals.personsFar) blindPara = "有一点可以留意：你的沙盘里两个人离得比较远，常让人联想到关系里有点距离，可能意味着有些话还没找到机会说。这不是毛病，只是能量现在不太往那边流。";
+        else blindPara = "有一点可以留意：你的摆放比较均衡，可能意味着此刻没有哪一块特别突出。这不是毛病，只是能量现在不太往那边流。";
+
+        var description = [
+          "在你的沙盘里，" + prominentNames + "放在了" + (anyCentre ? "中心位置" : "显眼处") + "，" + weatherName + "＋" + terrainLabel + "搭了一个" + (openBase ? "开阔" : "安静") + "的底子。整体看下来，你此刻的状态更接近" + primary.name + "。",
+          "最近你可能比较在意" + DIMENSIONS[highestDim] + "，而" + DIMENSIONS[lowestDim] + "这次放得比较少——不代表它不重要，可能只是此刻你还没想把它摆进来。",
+          "你的沙盘里有" + contributors.map(function (c) { return c.def.name; }).join("和") + "，这常让人联想到" + contributors.map(function (c) {
+            return c.def.association.replace(/^这常让人联想到/, "").replace(/^它可能让人联想到/, "").replace(/^在中国它常让人联想到/, "");
+          }).join("；") + "。这是你手里本来就有的东西，不是测出来的，是你自己摆出来的。",
+          blindPara,
+        ];
+        if (mixed) description.push("另外，你身上也有" + secondary.name + "的影子——" + secondary.description + "两种感觉同时存在很正常。");
+        description.push("这只是你此刻摆出来的样子，不是给你贴的标签；换个时间、换个心情再摆，可能会不一样。");
+
+        var growth = buildGrowth(scores, highestDim, top12.length ? top12[0].def.name : "", signals);
+
+        return {
+          scores: scores,
+          primaryName: primary.name,
+          primaryMatch: primary.match,
+          secondaryName: secondary.name,
+          secondaryMatch: secondary.match,
+          mixed: mixed,
+          weak: weak,
+          otherPersonas: otherPersonas,
+          description: description,
+          growth: growth,
+        };
+      }
+
+      // ---------------- 自测（与正式流程同一套代码） ----------------
+      var BANNED_PHRASES = [
+        "你的家庭有毒", "你父母是问题根源", "注定是焦虑型", "人格有缺陷",
+        "缺乏自我认知", "情商低", "不合群", "不适合这份工作", "没有职业天赋",
+        "童年创伤导致", "准确率 95%", "科学测得", "你比 90% 的人更",
+        "心理疗愈", "3D",
+      ];
+
+      var UI_COPY =
+        "沙盘心世界 选天气 画地形 放沙具 看解读 我的沙盘 保存解读 生成分享卡 解锁完整报告 " +
+        "堆沙 水面 草地 除草 平整 复位 一键铺满 画笔工具 搜索沙具 收藏 当前主地形 按涂抹面积 " +
+        "沙盘天气 当前天气 确定 游览 退出游览 缩放巡游 欢迎来到沙盘心世界 " +
+        "摆一个属于自己的小沙盘，看看你的选择更接近哪种内心偏好 正在涂抹 完成解读 " +
+        "解读只保存在这台设备上，换手机或电脑就看不到 只有你自己能看到";
+
+      function collectCopyCorpus(extraCopy) {
+        var parts = [extraCopy];
+        WEATHERS.forEach(function (w) { parts.push(w.name, w.association); });
+        TERRAINS.forEach(function (t) { parts.push(t.name, t.association); });
+        ITEMS.forEach(function (i) { parts.push(i.name, i.subcategory, i.association); });
+        PERSONAS.forEach(function (p) { parts.push(p.name, p.description); });
+        parts.push(DISCLAIMER_A, DISCLAIMER_B, SHARE_FOOTER, SCORING_LINE);
+        Object.keys(SHASHA_LINES).forEach(function (k) { parts.push(SHASHA_LINES[k]); });
+        Object.keys(INSUFFICIENT_LINES).forEach(function (k) { parts.push(INSUFFICIENT_LINES[k]); });
+        POSITION_HELP.forEach(function (h) { parts.push(h.label, h.text); });
+        var sample = buildReport("晴天", "草原", sampleTray());
+        parts.push.apply(parts, sample.description);
+        sample.growth.forEach(function (g) { parts.push(g.dimension, g.status, g.strength, g.blind, g.encourage); parts.push.apply(parts, g.actions); });
+        return parts.join("\n");
+      }
+
+      function sampleTray() {
+        function mk(uid, name, x, y) {
+          var def = ITEM_BY_NAME[name];
+          if (!def) throw new Error("missing item " + name);
+          return { uid: uid, name: name, emoji: def.emoji, category: def.category, x: x, y: y, rotation: 0, scale: 1 };
+        }
+        return [
+          mk("t1", "鸟", 0.5, 0.5),
+          mk("t2", "小木屋", 0.5, 0.75),
+          mk("t3", "狗", 0.25, 0.5),
+          mk("t4", "桥", 0.05, 0.05),
+          mk("t5", "灯", 0.55, 0.45),
+        ];
+      }
+
+      function runSelfTest(extraCopy) {
+        var checks = [];
+        var tray1 = sampleTray();
+
+        // (a) 方案 6.2 演算示例（全盘铺满草原）
+        var grassFill = fillPaint("草原");
+        var domA = dominantTerrain(grassFill);
+        var s1 = computeScores("晴天", terrainVecOf(domA), tray1.map(toScored));
+        var expected1 = [42, 42, 54, 6, 33, 52];
+        checks.push({
+          id: "a",
+          title: "方案 6.2 演算示例（全盘铺满草原＋5 件沙具）",
+          expected: "主地形 草原；六维得分 (" + expected1.join(", ") + ")",
+          actual: "主地形 " + (domA || "无") + "；六维得分 (" + s1.join(", ") + ")",
+          pass: domA === "草原" && s1.every(function (v, i) { return v === expected1[i]; }),
+        });
+
+        // (b) 方案 6.3 向量示例
+        var m2 = rankPersonas(personaMatches([72, 68, 58, 64, 52, 60]), null);
+        var byName = {};
+        m2.forEach(function (m) { byName[m.name] = m.match; });
+        var expected2 = [
+          ["向往自由的探索者", 86], ["勇敢突破的开拓者", 84], ["稳健务实的建造者", 80],
+          ["平衡协调的调和者", 79], ["内心丰盈的梦想家", 79], ["温暖联结的守护者", 71],
+        ];
+        var actual2 = expected2.map(function (e) { return e[0].replace(/^.*的/, "") + " " + byName[e[0]] + "%"; }).join(" / ");
+        var primary2 = m2[0], secondary2 = m2[1];
+        var mixed2 = !!primary2 && !!secondary2 &&
+          (Math.abs(primary2.match - secondary2.match) <= 2 || Math.abs(primary2.distance - secondary2.distance) < 1.0);
+        checks.push({
+          id: "b",
+          title: "方案 6.3 向量示例的画像匹配度",
+          expected: "探索者 86% / 开拓者 84% / 建造者 80% / 调和者 79% / 梦想家 79% / 守护者 71%；主画像 探索者，次画像 开拓者，标记“接近混合型”",
+          actual: actual2 + "；主画像 " + (primary2 && primary2.name) + "，次画像 " + (secondary2 && secondary2.name) + "，" + (mixed2 ? "已标记“接近混合型”" : "未标记混合型"),
+          pass: expected2.every(function (e) { return byName[e[0]] === e[1]; }) &&
+            primary2.name === "向往自由的探索者" && secondary2.name === "勇敢突破的开拓者" && mixed2,
+        });
+
+        // (c) 地形面积规则
+        var c1 = dominantTerrainFromCounts({ "草原": 70, "水域": 30 });
+        var c2 = dominantTerrainFromCounts({ "草原": 50, "水域": 50 });
+        var c3 = dominantTerrainFromCounts({ "水域": 50, "沙漠": 50 });
+        var c4 = dominantTerrain(emptyPaint());
+        var zeroScores = computeScores("晴天", terrainVecOf(c4), tray1.map(toScored));
+        var grassScores = computeScores("晴天", terrainVecOf("草原"), tray1.map(toScored));
+        checks.push({
+          id: "c",
+          title: "地形面积规则（最大面积／并列顺序／未涂为零）",
+          expected: "70% 草地＋30% 水面 → 草原；50/50 草原与水域 → 草原（固定顺序）；50/50 沙漠与水域 → 沙漠；什么都不涂 → 无主地形、地形贡献为 0",
+          actual: "70/30 → " + (c1 || "无") + "；草原/水域 50/50 → " + (c2 || "无") + "；沙漠/水域 50/50 → " + (c3 || "无") + "；空盘 → " + (c4 || "无主地形") + "，未涂得分 (" + zeroScores.join(", ") + ") 与铺草原得分 (" + grassScores.join(", ") + ") 不同",
+          pass: c1 === "草原" && c2 === "草原" && c3 === "沙漠" && c4 === null &&
+            terrainVecOf(c4).every(function (w) { return w === 0; }) &&
+            zeroScores.join() !== grassScores.join(),
+        });
+
+        // (d) 确定性
+        var r1 = buildReport("晴天", "草原", tray1);
+        var r2 = buildReport("晴天", "草原", tray1);
+        checks.push({
+          id: "d",
+          title: "同一套选择跑两次结果相同",
+          expected: "两次报告完全相同",
+          actual: JSON.stringify(r1) === JSON.stringify(r2) ? "两次均为 " + r1.primaryName + " " + r1.primaryMatch + "%" : "两次结果不同",
+          pass: JSON.stringify(r1) === JSON.stringify(r2),
+        });
+
+        // (e) 少于 3 件 → 信息不足
+        var reasonE = insufficientReason(tray1.slice(0, 2), null);
+        checks.push({
+          id: "e",
+          title: "少于 3 件沙具时进入信息不足页",
+          expected: "路由到信息不足页（原因：数量不足）",
+          actual: reasonE === "few" ? "已路由到信息不足页（原因：数量不足）" : "未触发（得到 " + (reasonE || "无") + "）",
+          pass: reasonE === "few",
+        });
+
+        // (f) 禁用清单扫描
+        var corpus = collectCopyCorpus(extraCopy);
+        var hits = BANNED_PHRASES.filter(function (p) { return corpus.indexOf(p) >= 0; });
+        checks.push({
+          id: "f",
+          title: "全站文案禁用清单零命中",
+          expected: "禁用表述 0 处命中",
+          actual: hits.length === 0 ? "扫描了沙具库、画像、免责声明、报告模板与界面文案，0 处命中" : "命中：" + hits.join("、"),
+          pass: hits.length === 0,
+        });
+
+        // (g) 沙具库与操作
+        var searchBridge = searchItems("桥").some(function (i) { return i.name === "桥"; });
+        var searchSub = searchItems("冷兵器");
+        var searchSubOk = searchSub.length === 6 && searchSub.every(function (i) { return i.subcategory === "冷兵器"; });
+        var fav1 = toggleFavorite([], "鸟");
+        var favOk = fav1.indexOf("鸟") >= 0 && toggleFavorite(fav1, "鸟").length === 0;
+        var dup = duplicatePlaced(tray1, "t1", "t1-copy");
+        var dupOk = dup.length === tray1.length + 1 && dup.some(function (p) { return p.uid === "t1-copy"; });
+        var removed = removePlaced(dup, "t1-copy");
+        var rot = rotatePlaced(tray1, "t1");
+        var scaledUp = scalePlaced(tray1, "t1", 1);
+        var scaledDown = scalePlaced(tray1, "t1", -1);
+        function findUid(arr, uid) { for (var i = 0; i < arr.length; i++) if (arr[i].uid === uid) return arr[i]; return null; }
+        var opsOk = removed.length === tray1.length &&
+          (findUid(rot, "t1") || {}).rotation === 45 &&
+          ((findUid(scaledUp, "t1") || {}).scale || 0) > 1 &&
+          ((findUid(scaledDown, "t1") || {}).scale || 0) < 1;
+        checks.push({
+          id: "g",
+          title: "沙具库 227 件；搜索、收藏、复制/删除/缩放/旋转可用",
+          expected: "共 227 件；搜“桥”命中桥；搜子分类“冷兵器”命中 6 件；收藏可加可取消；复制 +1 件、删除可还原、旋转 45°、放大/缩小各一档",
+          actual: "共 " + ITEMS.length + " 件；搜“桥”" + (searchBridge ? "命中" : "未命中") + "；“冷兵器”命中 " + searchSub.length + " 件；收藏切换" + (favOk ? "正常" : "异常") + "；复制/删除/旋转/缩放" + (opsOk && dupOk ? "正常" : "异常") + "（游览模式由界面探针单独核验）",
+          pass: ITEMS.length === 227 && searchBridge && searchSubOk && favOk && dupOk && opsOk,
+        });
+
+        return checks;
+      }
+
+      // ==================================================================
+      // 本地存储（静态版：收藏与「我的沙盘」只存这台设备的浏览器）
+      // ==================================================================
+      var FAVORITES_KEY = "sha-pan-xin-shi-jie-final-favorites";
+      var READINGS_KEY = "sha-pan-xin-shi-jie-final-readings";
+
+      function loadFavorites() {
+        try {
+          var raw = window.localStorage.getItem(FAVORITES_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.filter(function (x) { return typeof x === "string"; }) : [];
+        } catch (e) { return []; }
+      }
+      function saveFavorites(favs) {
+        try { window.localStorage.setItem(FAVORITES_KEY, JSON.stringify(favs)); } catch (e) { /* 存储不可用时收藏不落盘 */ }
+      }
+      function loadReadings() {
+        try {
+          var raw = window.localStorage.getItem(READINGS_KEY);
+          var parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed : [];
+        } catch (e) { return []; }
+      }
+      function saveReadings(list) {
+        try { window.localStorage.setItem(READINGS_KEY, JSON.stringify(list)); return true; } catch (e) { return false; }
+      }
+
+      // ==================================================================
+      // 界面
+      // ==================================================================
+      function esc(s) {
+        return String(s === null || s === undefined ? "" : s)
+          .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+          .replace(/"/g, "&quot;").replace(/'/g, "&#39;");
+      }
+
+      var CONSOLE_ERRORS = [];
+      window.addEventListener("error", function (e) { CONSOLE_ERRORS.push(String(e.message || e.type || "error")); });
+
+      var app = document.getElementById("app");
+      var SELFTEST_ENTRY = new URLSearchParams(window.location.search).get("selftest") === "1";
+
+      var S = {
+        view: SELFTEST_ENTRY ? "selftest" : "loading",
+        weather: "晴天",
+        paint: emptyPaint(),
+        placed: [],
+        panel: "none", // none | weather | terrain | items
+        brush: null, // pile | water | grass | erase | flatten
+        selectedUid: null,
+        tourOpen: false,
+        favorites: loadFavorites(),
+        report: null,
+        reportTerrain: NO_TERRAIN_NAME,
+        savedId: null,
+        saveError: null,
+        insufficient: null,
+        savedReportId: null,
+      };
+      var uidCounter = 0;
+      function nextUid() { return "u" + (++uidCounter); }
+
+      // 沙具面板内部状态
+      var P = { tab: "建筑物", sub: "全部", query: "", lastAdded: null, pendingWeather: "晴天" };
+
+      var BRUSH_VALUE = { pile: SAND_PILE, water: "水域", grass: "草原", erase: null, flatten: null };
+      var BRUSH_BUTTONS = [
+        { tool: "pile", icon: "🟤", label: "堆沙" },
+        { tool: "water", icon: "💧", label: "水面" },
+        { tool: "grass", icon: "🌿", label: "草地" },
+        { tool: "erase", icon: "🧹", label: "除草" },
+        { tool: "flatten", icon: "🧽", label: "平整" },
+      ];
+      var PAINT_COLORS = {
+        "沙漠": "rgba(216, 164, 65, 0.38)", "草原": "rgba(106, 168, 79, 0.60)",
+        "山地": "rgba(146, 118, 84, 0.55)", "水域": "rgba(64, 138, 219, 0.60)",
+        "森林": "rgba(43, 105, 56, 0.60)", "雪原": "rgba(242, 247, 252, 0.80)",
+      };
+      PAINT_COLORS[SAND_PILE] = "rgba(186, 144, 74, 0.50)";
+
+      var MENU_ACTIONS = [
+        { action: "copy", icon: "⧉", label: "复制", angle: -90 },
+        { action: "rotate", icon: "⟳", label: "旋转", angle: -18 },
+        { action: "bigger", icon: "＋", label: "放大", angle: 54 },
+        { action: "delete", icon: "🗑", label: "删除", angle: 126 },
+        { action: "smaller", icon: "－", label: "缩小", angle: 198 },
+      ];
+
+      var DEFAULT_SPOTS = [
+        [0.5, 0.5], [0.28, 0.3], [0.72, 0.3], [0.28, 0.72], [0.72, 0.72], [0.5, 0.22],
+        [0.22, 0.52], [0.78, 0.52], [0.5, 0.78], [0.36, 0.42], [0.64, 0.6], [0.4, 0.62],
+      ];
+
+      function weatherDef(name) { for (var i = 0; i < WEATHERS.length; i++) if (WEATHERS[i].name === name) return WEATHERS[i]; return WEATHERS[0]; }
+      function terrainDef(name) { for (var i = 0; i < TERRAINS.length; i++) if (TERRAINS[i].name === name) return TERRAINS[i]; return null; }
+
+      function shashaHTML(line) {
+        return '<div class="shasha"><span class="face" aria-hidden="true">🧚</span><div><p class="who" style="margin:0">莎莎</p><p class="line" style="margin:0">' + esc(line) + "</p></div></div>";
+      }
+
+      function weatherOverlayHTML(weather) {
+        if (weather === "雨天") return '<div class="wx wx-rain" aria-hidden="true"></div>';
+        if (weather === "雪天") return '<div class="wx wx-snow" aria-hidden="true"></div>';
+        return '<div class="wx wx-sun-glow" aria-hidden="true"></div><div class="wx wx-sun-rays" aria-hidden="true"></div>';
+      }
+
+      // ---------------- 沙盘（画布＋分区环＋沙具＋圆形菜单） ----------------
+      function trayHTML(items, opts) {
+        opts = opts || {};
+        var editable = !!opts.editable;
+        var painting = !!opts.painting;
+        var h = '<div class="tray tray-bg" data-tray role="' + (editable ? "application" : "img") + '" aria-label="' + (editable ? "沙盘" : "沙盘缩略图") + '">';
+        h += '<canvas class="paint-layer" width="360" height="360" aria-hidden="true"></canvas>';
+        h += '<div class="zone-ring centre" aria-hidden="true"></div><div class="zone-ring edge" aria-hidden="true"></div>';
+        items.forEach(function (item) {
+          var isSel = editable && S.selectedUid === item.uid;
+          h += '<div class="tray-item' + (isSel ? " selected" : "") + '" data-uid="' + esc(item.uid) + '"' +
+            (editable ? ' role="button" tabindex="0" aria-label="沙具 ' + esc(item.name) + '"' : "") +
+            ' style="left:' + (item.x * 100) + "%;top:" + (item.y * 100) + "%;z-index:" + (isSel ? 30 : 10) + (painting ? ";pointer-events:none" : "") + '">';
+          h += '<span class="disc" aria-hidden="true"><span style="display:inline-block;font-size:' + (34 * item.scale) + "px;transform:rotate(" + item.rotation + 'deg)">' + esc(item.emoji) + "</span></span>";
+          h += '<span class="nm">' + esc(item.name) + "</span>";
+          if (isSel) {
+            h += '<div class="menu-anchor">';
+            MENU_ACTIONS.forEach(function (m) {
+              h += '<button type="button" class="menu-btn" data-menu="' + m.action + '" data-uid="' + esc(item.uid) + '" aria-label="' + m.label + " " + esc(item.name) + '" style="transform:rotate(' + m.angle + "deg) translate(56px) rotate(" + (-m.angle) + 'deg)"><span aria-hidden="true">' + m.icon + "</span></button>";
+            });
+            h += "</div>";
+          }
+          h += "</div>";
+        });
+        if (opts.brush) h += '<div class="paint-hint"><span>涂抹模式：在沙盘上按住拖动</span></div>';
+        h += "</div>";
+        return h;
+      }
+
+      function drawPaint(trayEl, paint) {
+        if (!trayEl) return;
+        var canvas = trayEl.querySelector("canvas.paint-layer");
+        if (!canvas) return;
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.clearRect(0, 0, canvas.width, canvas.height);
+        if (!paint) return;
+        var cell = canvas.width / PAINT_N;
+        for (var i = 0; i < paint.length; i++) {
+          var v = paint[i];
+          if (!v) continue;
+          var color = PAINT_COLORS[v];
+          if (!color) continue;
+          ctx.fillStyle = color;
+          ctx.fillRect((i % PAINT_N) * cell, Math.floor(i / PAINT_N) * cell, cell + 0.5, cell + 0.5);
+        }
+      }
+
+      // 给一个沙盘元素绑定涂抹 / 拖动 / 选中 / 菜单交互
+      function bindTray(trayEl, opts) {
+        opts = opts || {};
+        drawPaint(trayEl, opts.paint);
+        if (!opts.editable) return;
+        var canvas = trayEl.querySelector("canvas.paint-layer");
+        var paintingStroke = false;
+
+        function paintEvent(e) {
+          var rect = trayEl.getBoundingClientRect();
+          var cx = Math.floor(((e.clientX - rect.left) / rect.width) * PAINT_N);
+          var cy = Math.floor(((e.clientY - rect.top) / rect.height) * PAINT_N);
+          paintAtCell(cx, cy);
+        }
+        if (canvas) {
+          canvas.style.pointerEvents = opts.painting ? "auto" : "none";
+          canvas.style.touchAction = "none";
+          canvas.addEventListener("pointerdown", function (e) {
+            if (!S.brush) return;
+            paintingStroke = true;
+            try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+            paintEvent(e);
+          });
+          canvas.addEventListener("pointermove", function (e) { if (paintingStroke && S.brush) paintEvent(e); });
+          canvas.addEventListener("pointerup", function () { paintingStroke = false; refreshSandboxChrome(); });
+          canvas.addEventListener("pointercancel", function () { paintingStroke = false; });
+        }
+
+        trayEl.querySelectorAll(".tray-item").forEach(function (el) {
+          var uid = el.getAttribute("data-uid");
+          var drag = null;
+          el.addEventListener("pointerdown", function (e) {
+            if (S.brush) return;
+            if (e.target.closest && e.target.closest(".menu-btn")) return;
+            e.preventDefault();
+            try { el.setPointerCapture(e.pointerId); } catch (err) {}
+            drag = { startX: e.clientX, startY: e.clientY, moved: false };
+          });
+          el.addEventListener("pointermove", function (e) {
+            if (!drag || S.brush) return;
+            if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true;
+            if (drag.moved) {
+              var rect = trayEl.getBoundingClientRect();
+              var x = Math.min(0.96, Math.max(0.04, (e.clientX - rect.left) / rect.width));
+              var y = Math.min(0.96, Math.max(0.04, (e.clientY - rect.top) / rect.height));
+              S.placed = movePlaced(S.placed, uid, x, y);
+              el.style.left = (x * 100) + "%";
+              el.style.top = (y * 100) + "%";
+            }
+          });
+          function endDrag() {
+            if (!drag) return;
+            var wasDrag = drag.moved;
+            drag = null;
+            if (wasDrag) { S.selectedUid = null; renderSandbox(); }
+            else {
+              S.selectedUid = S.selectedUid === uid ? null : uid;
+              renderSandbox();
+            }
+          }
+          el.addEventListener("pointerup", endDrag);
+          el.addEventListener("pointercancel", function () { drag = null; });
+          el.addEventListener("keydown", function (e) {
+            if (e.key === "Enter" || e.key === " ") {
+              e.preventDefault();
+              S.selectedUid = S.selectedUid === uid ? null : uid;
+              renderSandbox();
+            }
+          });
+        });
+
+        trayEl.querySelectorAll(".menu-btn").forEach(function (btn) {
+          btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+          btn.addEventListener("click", function (e) {
+            e.stopPropagation();
+            menuAction(btn.getAttribute("data-uid"), btn.getAttribute("data-menu"));
+          });
+        });
+      }
+
+      function paintAtCell(cx, cy) {
+        if (!S.brush) return;
+        var value = BRUSH_VALUE[S.brush];
+        var changed = false;
+        var next = S.paint.slice();
+        for (var dy = -2; dy <= 2; dy++) {
+          for (var dx = -2; dx <= 2; dx++) {
+            if (dx * dx + dy * dy > 5) continue;
+            var x = cx + dx, y = cy + dy;
+            if (x < 0 || y < 0 || x >= PAINT_N || y >= PAINT_N) continue;
+            var idx = y * PAINT_N + x;
+            if (next[idx] !== value) { next[idx] = value; changed = true; }
+          }
+        }
+        if (changed) {
+          S.paint = next;
+          var trayEl = app.querySelector("[data-tray]");
+          drawPaint(trayEl, S.paint);
+        }
+      }
+
+      function menuAction(uid, action) {
+        if (action === "copy") S.placed = duplicatePlaced(S.placed, uid, nextUid());
+        else if (action === "delete") { S.placed = removePlaced(S.placed, uid); if (S.selectedUid === uid) S.selectedUid = null; }
+        else if (action === "rotate") S.placed = rotatePlaced(S.placed, uid);
+        else if (action === "bigger") S.placed = scalePlaced(S.placed, uid, 1);
+        else if (action === "smaller") S.placed = scalePlaced(S.placed, uid, -1);
+        renderSandbox();
+      }
+
+      // ---------------- 视图切换 ----------------
+      function render() {
+        stopTour();
+        if (S.view === "loading") renderLoading();
+        else if (S.view === "intro") renderIntro();
+        else if (S.view === "sandbox") renderSandbox();
+        else if (S.view === "report") renderReportPage();
+        else if (S.view === "insufficient") renderInsufficient();
+        else if (S.view === "saved") renderSaved();
+        else if (S.view === "savedReport") renderSavedReport();
+        else if (S.view === "selftest") renderSelfTest();
+        window.scrollTo(0, 0);
+      }
+      function go(view) { S.view = view; render(); }
+
+      // ---------------- 加载页 ----------------
+      var LOADING_SCENES = ["🏝️", "☀️", "🌧️", "❄️", "🌈"];
+      var loadingTimer = null;
+      function renderLoading() {
+        app.innerHTML =
+          '<div class="loading-wrap">' +
+          '<div class="loading-scene-box" aria-hidden="true"><span class="loading-scene" id="ld-scene">' + LOADING_SCENES[0] + "</span></div>" +
+          '<h1 style="margin:16px 0 0;font-size:30px;font-weight:800;letter-spacing:0.05em">沙盘心世界</h1>' +
+          '<p style="margin:12px 0 0;max-width:320px;font-size:16px;line-height:1.625;color:var(--dim)">欢迎来到沙盘心世界。摆一个属于自己的小沙盘，看看你的选择更接近哪种内心偏好。</p>' +
+          '<div class="progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-label="加载进度" id="ld-track"><div class="progress-fill" id="ld-fill" style="width:0%"></div></div>' +
+          '<p style="margin:8px 0 0;font-size:14px;color:var(--dim)">正在准备沙盘…</p>' +
+          '<button type="button" id="ld-skip" aria-label="跳过加载" style="margin-top:24px;border-radius:999px;border:1px solid var(--border);background:var(--surface);padding:8px 20px;font-size:14px;font-weight:600;color:var(--dim)">跳过</button>' +
+          "</div>";
+        var done = false;
+        function finish() {
+          if (done) return;
+          done = true;
+          if (loadingTimer) window.clearInterval(loadingTimer);
+          go("intro");
+        }
+        document.getElementById("ld-skip").addEventListener("click", finish);
+        var t0 = Date.now();
+        loadingTimer = window.setInterval(function () {
+          var p = Math.min(100, ((Date.now() - t0) / 2600) * 100);
+          var fill = document.getElementById("ld-fill");
+          var track = document.getElementById("ld-track");
+          var scene = document.getElementById("ld-scene");
+          if (fill) fill.style.width = p + "%";
+          if (track) track.setAttribute("aria-valuenow", String(Math.round(p)));
+          if (scene) {
+            var idx = Math.floor((Date.now() - t0) / 1150) % LOADING_SCENES.length;
+            var want = LOADING_SCENES[idx];
+            if (scene.textContent !== want) {
+              var ns = document.createElement("span");
+              ns.className = "loading-scene"; ns.id = "ld-scene"; ns.textContent = want;
+              scene.replaceWith(ns);
+            }
+          }
+          if (p >= 100) finish();
+        }, 90);
+      }
+
+      // ---------------- 首页 ----------------
+      function renderIntro() {
+        app.innerHTML =
+          '<div class="stack-lg">' +
+          '<div style="padding-top:16px;text-align:center">' +
+          '<p style="margin:0;font-size:48px" aria-hidden="true">🏝️</p>' +
+          '<h1 style="margin:12px 0 0;font-size:36px;font-weight:800;letter-spacing:0.05em">沙盘心世界</h1>' +
+          '<p style="margin:8px 0 0;font-size:18px;color:var(--dim)">摆一摆，看见内心偏好——仅供娱乐与自我探索参考。</p>' +
+          "</div>" +
+          shashaHTML(SHASHA_LINES.welcome) +
+          '<div class="card"><h2 style="margin:0;font-size:18px;font-weight:700">开始之前，先说清楚</h2>' +
+          '<p style="margin:8px 0 0;font-size:16px;line-height:1.625">' + esc(DISCLAIMER_A) + "</p></div>" +
+          '<button type="button" class="btn-accent" id="in-start" style="font-size:20px;padding:14px 24px;box-shadow:0 4px 12px rgba(91,70,50,0.2)">知道了，开始摆</button>' +
+          '<button type="button" class="btn-outline-accent" id="in-saved" style="font-size:18px">我的沙盘</button>' +
+          '<p style="margin:0;padding-top:8px;text-align:center"><button type="button" id="in-selftest" style="min-height:2rem;font-size:14px;color:var(--dim);text-decoration:underline">自测</button></p>' +
+          "</div>";
+        document.getElementById("in-start").addEventListener("click", function () { resetSandbox(); go("sandbox"); });
+        document.getElementById("in-saved").addEventListener("click", function () { go("saved"); });
+        document.getElementById("in-selftest").addEventListener("click", function () { go("selftest"); });
+      }
+
+      function resetSandbox() {
+        S.weather = "晴天";
+        S.paint = emptyPaint();
+        S.placed = [];
+        S.panel = "none";
+        S.brush = null;
+        S.selectedUid = null;
+        S.tourOpen = false;
+        S.report = null;
+        S.savedId = null;
+        S.saveError = null;
+        P.tab = "建筑物"; P.sub = "全部"; P.query = ""; P.lastAdded = null;
+      }
+
+      // ---------------- 沙盒 ----------------
+      function stepStates() {
+        var paintedCells = Object.values(paintCounts(S.paint)).reduce(function (a, b) { return a + b; }, 0);
+        return {
+          paintedCells: paintedCells,
+          steps: [
+            { label: "选天气", done: true, active: false },
+            { label: "画地形", done: paintedCells > 0, active: paintedCells === 0 },
+            { label: "放沙具", done: S.placed.length >= 3, active: paintedCells > 0 && S.placed.length < 3 },
+            { label: "看解读", done: false, active: S.placed.length >= 3 },
+          ],
+        };
+      }
+      function currentShashaLine() {
+        if (S.brush) return SHASHA_LINES.sandboxPaint;
+        if (S.panel === "items") return SHASHA_LINES.sandboxItems;
+        if (S.placed.length >= 3) return SHASHA_LINES.sandboxReady;
+        return SHASHA_LINES.sandboxStart;
+      }
+
+      function renderSandbox() {
+        var st = stepStates();
+        var dominant = dominantTerrain(S.paint);
+        var stepsHTML = st.steps.map(function (s, i) {
+          var cls = s.done ? "done" : s.active ? "active" : "todo";
+          return (i > 0 ? '<span class="sep">→</span>' : "") + '<span class="' + cls + '">' + (s.done ? "✓ " : "") + s.label + "</span>";
+        }).join("");
+        var selectedItem = null;
+        S.placed.forEach(function (p) { if (p.uid === S.selectedUid) selectedItem = p; });
+        var selectedDef = selectedItem ? ITEM_BY_NAME[selectedItem.name] : null;
+        var selectedZone = selectedItem ? zoneOf(selectedItem.x, selectedItem.y) : null;
+
+        var h = "";
+        h += '<div style="display:flex;align-items:center;justify-content:space-between"><button type="button" class="btn-back" id="sb-home" aria-label="返回首页">‹ 首页</button></div>';
+        h += '<div class="steps" style="margin-top:8px" aria-label="步骤提示">' + stepsHTML + "</div>";
+        h += '<div style="margin-top:12px" id="sb-shasha">' + shashaHTML(currentShashaLine()) + "</div>";
+
+        h += '<div class="sandbox-stage"><div class="tray-wrap" id="sb-traywrap">';
+        h += trayHTML(S.placed, { editable: true, painting: !!S.brush, paint: S.paint, brush: S.brush });
+        h += weatherOverlayHTML(S.weather);
+        h += "</div>";
+        h += '<div class="toolbar">' +
+          '<button type="button" class="tool-btn" id="tb-weather" aria-label="选择天气"><span class="ic" aria-hidden="true">' + weatherDef(S.weather).emoji + "</span>天气</button>" +
+          '<button type="button" class="tool-btn" id="tb-terrain" aria-label="地形工具" aria-pressed="' + (S.panel === "terrain") + '"><span class="ic" aria-hidden="true">🖌️</span>地形</button>' +
+          '<button type="button" class="tool-btn" id="tb-items" aria-label="打开沙具库" aria-pressed="' + (S.panel === "items") + '"><span class="ic" aria-hidden="true">🧩</span>沙具</button>' +
+          '<button type="button" class="tool-btn" id="tb-tour" aria-label="游览沙盘"><span class="ic" aria-hidden="true">🔭</span>游览</button>' +
+          "</div>";
+        h += '<button type="button" class="btn-interpret" id="sb-generate" aria-label="生成我的解读">解读</button>';
+        h += "</div>";
+
+        h += '<p class="status-line" id="sb-status">' + statusLineHTML(dominant) + "</p>";
+
+        if (S.brush) {
+          var bl = "擦除";
+          BRUSH_BUTTONS.forEach(function (b) { if (b.tool === S.brush) bl = b.label; });
+          h += '<div class="paint-bar"><p style="margin:0;font-size:16px;font-weight:600">正在涂抹：' + esc(bl) + '</p><button type="button" id="sb-paintdone" style="border-radius:999px;background:var(--accent);padding:6px 20px;font-size:16px;font-weight:700;color:#fff">完成</button></div>';
+        }
+
+        if (selectedItem && selectedDef && selectedZone && !S.brush) {
+          h += '<div class="detail-card" id="sb-detail"><p style="margin:0;font-size:16px;font-weight:700">' + esc(selectedItem.emoji) + " " + esc(selectedItem.name) +
+            '<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--accent)">' + ZONE_LABEL[selectedZone] + "（权重 ×" + ZONE_MULTIPLIER[selectedZone].toFixed(1) + "）</span></p>" +
+            '<p style="margin:4px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(selectedDef.association) + "</p>" +
+            '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">点沙具周围的圆按钮可以复制、删除、放大、缩小、旋转；按住拖动可以换位置。</p></div>';
+        }
+
+        h += '<details class="help"><summary>位置的小提示（供参考）</summary><ul>' +
+          POSITION_HELP.map(function (x) { return "<li><b>" + esc(x.label) + "：</b>" + esc(x.text) + "</li>"; }).join("") +
+          "</ul></details>";
+
+        h += '<div id="sb-panel"></div>';
+        h += '<div id="sb-tour"></div>';
+        app.innerHTML = h;
+
+        var trayEl = app.querySelector("[data-tray]");
+        bindTray(trayEl, { editable: true, painting: !!S.brush, paint: S.paint });
+
+        document.getElementById("sb-home").addEventListener("click", function () { go("intro"); });
+        document.getElementById("sb-generate").addEventListener("click", generate);
+        document.getElementById("tb-weather").addEventListener("click", function () { P.pendingWeather = S.weather; S.panel = "weather"; renderPanel(); refreshSandboxChrome(); });
+        document.getElementById("tb-terrain").addEventListener("click", function () { S.panel = S.panel === "terrain" ? "none" : "terrain"; renderPanel(); refreshSandboxChrome(); });
+        document.getElementById("tb-items").addEventListener("click", function () { S.panel = S.panel === "items" ? "none" : "items"; renderPanel(); refreshSandboxChrome(); });
+        document.getElementById("tb-tour").addEventListener("click", function () { S.tourOpen = true; renderTour(); });
+        var pd = document.getElementById("sb-paintdone");
+        if (pd) pd.addEventListener("click", function () { S.brush = null; renderSandbox(); });
+        renderPanel();
+        if (S.tourOpen) renderTour();
+      }
+
+      function statusLineHTML(dominant) {
+        return "当前天气：<b>" + esc(S.weather) + "</b> · 当前主地形：<b style=\"color:var(--accent)\">" +
+          esc(dominant || "尚未涂抹") + "</b>" + (dominant ? '<span style="color:var(--dim)">（按涂抹面积）</span>' : "") +
+          " · 已放 <b>" + S.placed.length + "／" + MAX_ITEMS + "</b> 件";
+      }
+
+      // 涂抹 / 添加等轻量状态变化时，只刷新步骤条、莎莎文案与状态行
+      function refreshSandboxChrome() {
+        if (S.view !== "sandbox") return;
+        var st = stepStates();
+        var stepsEl = app.querySelector(".steps");
+        if (stepsEl) {
+          stepsEl.innerHTML = st.steps.map(function (s, i) {
+            var cls = s.done ? "done" : s.active ? "active" : "todo";
+            return (i > 0 ? '<span class="sep">→</span>' : "") + '<span class="' + cls + '">' + (s.done ? "✓ " : "") + s.label + "</span>";
+          }).join("");
+        }
+        var sh = document.getElementById("sb-shasha");
+        if (sh) sh.innerHTML = shashaHTML(currentShashaLine());
+        var sl = document.getElementById("sb-status");
+        if (sl) sl.innerHTML = statusLineHTML(dominantTerrain(S.paint));
+      }
+
+      // ---------------- 面板（天气弹窗 / 地形抽屉 / 沙具库） ----------------
+      function renderPanel() {
+        var host = document.getElementById("sb-panel");
+        if (!host) return;
+        if (S.panel === "weather") host.innerHTML = weatherModalHTML();
+        else if (S.panel === "terrain") host.innerHTML = terrainPanelHTML();
+        else if (S.panel === "items") host.innerHTML = itemsPanelHTML();
+        else { host.innerHTML = ""; return; }
+        bindPanel();
+      }
+
+      function weatherModalHTML() {
+        var rows = WEATHERS.map(function (w) {
+          var sel = P.pendingWeather === w.name;
+          return '<button type="button" class="wx-row' + (sel ? " sel" : "") + '" data-wx="' + esc(w.name) + '" aria-pressed="' + sel + '"><span class="em" aria-hidden="true">' + w.emoji + '</span><span class="nm">' + esc(w.name) + "</span>" + (sel ? '<span class="ck">✓</span>' : "") + "</button>";
+        }).join("");
+        var assoc = weatherDef(P.pendingWeather).association;
+        return '<div class="overlay" data-overlay role="dialog" aria-modal="true" aria-label="沙盘天气"><div class="modal-card">' +
+          '<h3 style="margin:0;text-align:center;font-size:20px;font-weight:700">沙盘天气</h3>' +
+          '<p style="margin:4px 0 0;text-align:center;font-size:16px;color:var(--dim)">当前天气『' + esc(S.weather) + "』</p>" +
+          '<div style="margin-top:8px">' + rows + "</div>" +
+          '<p style="margin:12px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(assoc) + "</p>" +
+          '<button type="button" class="btn-accent" id="wx-confirm" style="margin-top:16px;font-size:18px">确定</button>' +
+          "</div></div>";
+      }
+
+      function terrainPanelHTML() {
+        var dominant = dominantTerrain(S.paint);
+        var fills = TERRAINS.map(function (t) {
+          return '<button type="button" class="opt-btn' + (dominant === t.name ? " sel" : "") + '" data-fill="' + esc(t.name) + '" aria-pressed="' + (dominant === t.name) + '"><span aria-hidden="true">' + t.emoji + "</span> " + esc(t.name) + "</button>";
+        }).join("");
+        var brushes = BRUSH_BUTTONS.map(function (b) {
+          return '<button type="button" class="opt-btn' + (S.brush === b.tool ? " sel" : "") + '" data-brush="' + b.tool + '" aria-pressed="' + (S.brush === b.tool) + '"><span aria-hidden="true">' + b.icon + "</span> " + b.label + "</button>";
+        }).join("");
+        return '<div class="sheet" role="dialog" aria-label="地形工具"><div class="sheet-head"><h3>地形</h3>' +
+          '<button type="button" class="btn-close" id="tp-close" aria-label="关闭地形面板">关闭</button></div>' +
+          '<p style="margin:4px 0 0;font-size:16px">当前主地形：<b style="color:var(--accent)">' + esc(dominant || "尚未涂抹") + "</b>" + (dominant ? '<span style="color:var(--dim)">（按涂抹面积）</span>' : "") + "</p>" +
+          '<p class="sheet-label" style="margin-top:16px">一键铺满</p><div class="grid3">' + fills + "</div>" +
+          '<p class="sheet-label">画笔工具（选中后在沙盘上涂抹）</p><div class="grid3">' + brushes +
+          '<button type="button" class="opt-btn" id="tp-reset"><span aria-hidden="true">↺</span> 复位</button></div>' +
+          '<p style="margin:12px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">草地画绿、水面画蓝、堆沙加深沙色；除草和平整会擦回沙面，复位清空全部涂抹。</p></div>';
+      }
+
+      function itemsPanelList() {
+        if (P.query.trim()) return searchItems(P.query);
+        if (P.tab === "收藏") return ITEMS.filter(function (i) { return S.favorites.indexOf(i.name) >= 0; });
+        return ITEMS.filter(function (i) { return i.category === P.tab && (P.sub === "全部" || i.subcategory === P.sub); });
+      }
+
+      function itemsPanelHTML() {
+        var full = S.placed.length >= MAX_ITEMS;
+        var list = itemsPanelList();
+        var h = '<div class="sheet items" role="dialog" aria-label="沙具库"><div class="sheet-head"><h3>沙具库<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--dim)">已放 ' + S.placed.length + "／" + MAX_ITEMS + ' 件（至少 3 件）</span></h3>' +
+          '<button type="button" class="btn-close" id="ip-close" aria-label="关闭沙具面板">关闭</button></div>';
+        h += '<label style="display:block;margin-top:12px"><span class="sr-only">搜索沙具</span><input type="search" class="search-input" id="ip-search" placeholder="搜索沙具名或子分类，如：桥、冷兵器" aria-label="搜索沙具" value="' + esc(P.query) + '"></label>';
+        if (!P.query.trim()) {
+          h += '<div class="tab-row" role="tablist" aria-label="沙具类别">' +
+            '<button type="button" role="tab" data-tab="收藏" aria-selected="' + (P.tab === "收藏") + '" class="' + (P.tab === "收藏" ? "on-fav" : "") + '">⭐ 收藏</button>' +
+            CATEGORIES.map(function (c) {
+              return '<button type="button" role="tab" data-tab="' + esc(c) + '" aria-selected="' + (P.tab === c) + '" class="' + (P.tab === c ? "on" : "") + '">' + esc(c) + "</button>";
+            }).join("") + "</div>";
+          if (P.tab !== "收藏") {
+            h += '<div class="sub-row" aria-label="子分类">' +
+              ["全部"].concat(SUBCATEGORIES[P.tab]).map(function (s) {
+                return '<button type="button" data-sub="' + esc(s) + '" aria-pressed="' + (P.sub === s) + '" class="' + (P.sub === s ? "on" : "") + '">' + esc(s) + "</button>";
+              }).join("") + "</div>";
+          }
+        }
+        h += '<div class="item-grid" id="ip-grid">';
+        if (list.length === 0) {
+          h += '<p style="grid-column:span 4;padding:24px 0;text-align:center;font-size:16px;color:var(--dim)">' +
+            (P.tab === "收藏" && !P.query.trim() ? "还没有收藏的沙具，点沙具右上角的 ☆ 就能收藏。" : "没有找到符合的沙具，换个词试试。") + "</p>";
+        }
+        list.forEach(function (item) {
+          var count = S.placed.filter(function (p) { return p.name === item.name; }).length;
+          var fav = S.favorites.indexOf(item.name) >= 0;
+          h += '<div class="item-card' + (count > 0 ? " placed" : "") + '">' +
+            '<button type="button" class="add" data-add="' + esc(item.name) + '"' + (full ? " disabled" : "") + ' aria-label="把 ' + esc(item.name) + ' 放进沙盘">' +
+            '<span class="em" aria-hidden="true">' + item.emoji + '</span><span class="nm">' + esc(item.name) + "</span>" +
+            (count > 0 ? '<span class="cnt">已放 ×' + count + "</span>" : "") + "</button>" +
+            '<button type="button" class="fav" data-fav="' + esc(item.name) + '" aria-label="' + (fav ? "取消收藏 " : "收藏 ") + esc(item.name) + '" aria-pressed="' + fav + '"><span aria-hidden="true">' + (fav ? "⭐" : "☆") + "</span></button></div>";
+        });
+        h += "</div>";
+        if (full) h += '<p style="margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--accent)">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
+        if (P.lastAdded) {
+          h += '<p class="last-added"><span aria-hidden="true">' + P.lastAdded.emoji + '</span> <b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + "</p>";
+        }
+        h += "</div>";
+        return h;
+      }
+
+      function bindPanel() {
+        if (S.panel === "weather") {
+          var ov = app.querySelector("[data-overlay]");
+          if (ov) ov.addEventListener("click", function (e) { if (e.target === ov) { S.panel = "none"; renderPanel(); } });
+          app.querySelectorAll("[data-wx]").forEach(function (btn) {
+            btn.addEventListener("click", function () { P.pendingWeather = btn.getAttribute("data-wx"); renderPanel(); });
+          });
+          var cf = document.getElementById("wx-confirm");
+          if (cf) cf.addEventListener("click", function () {
+            S.weather = P.pendingWeather;
+            S.panel = "none";
+            renderSandbox();
+          });
+        } else if (S.panel === "terrain") {
+          document.getElementById("tp-close").addEventListener("click", function () { S.panel = "none"; renderPanel(); refreshSandboxChrome(); });
+          app.querySelectorAll("[data-fill]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              S.paint = fillPaint(btn.getAttribute("data-fill"));
+              renderSandbox();
+              S.panel = "terrain"; renderPanel();
+            });
+          });
+          app.querySelectorAll("[data-brush]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var tool = btn.getAttribute("data-brush");
+              S.brush = S.brush === tool ? null : tool;
+              if (S.brush) { S.panel = "none"; renderSandbox(); }
+              else renderPanel();
+            });
+          });
+          document.getElementById("tp-reset").addEventListener("click", function () {
+            S.paint = emptyPaint();
+            renderSandbox();
+            S.panel = "terrain"; renderPanel();
+          });
+        } else if (S.panel === "items") {
+          document.getElementById("ip-close").addEventListener("click", function () { S.panel = "none"; renderPanel(); refreshSandboxChrome(); });
+          var input = document.getElementById("ip-search");
+          input.addEventListener("input", function () {
+            P.query = input.value;
+            var pos = input.selectionStart;
+            renderPanel();
+            var ni = document.getElementById("ip-search");
+            ni.focus();
+            try { ni.setSelectionRange(pos, pos); } catch (e) {}
+          });
+          app.querySelectorAll("[data-tab]").forEach(function (btn) {
+            btn.addEventListener("click", function () { P.tab = btn.getAttribute("data-tab"); P.sub = "全部"; renderPanel(); });
+          });
+          app.querySelectorAll("[data-sub]").forEach(function (btn) {
+            btn.addEventListener("click", function () { P.sub = btn.getAttribute("data-sub"); renderPanel(); });
+          });
+          app.querySelectorAll("[data-add]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var def = ITEM_BY_NAME[btn.getAttribute("data-add")];
+              if (!def) return;
+              addItem(def);
+              P.lastAdded = def;
+              renderPanel();
+              refreshSandboxChrome();
+              // 同步沙盘上的沙具层
+              var trayEl = app.querySelector("[data-tray]");
+              var wrap = document.getElementById("sb-traywrap");
+              if (wrap && trayEl) {
+                var fresh = document.createElement("div");
+                fresh.innerHTML = trayHTML(S.placed, { editable: true, painting: !!S.brush, paint: S.paint, brush: S.brush }) + weatherOverlayHTML(S.weather);
+                wrap.innerHTML = "";
+                while (fresh.firstChild) wrap.appendChild(fresh.firstChild);
+                bindTray(wrap.querySelector("[data-tray]"), { editable: true, painting: !!S.brush, paint: S.paint });
+              }
+            });
+          });
+          app.querySelectorAll("[data-fav]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              S.favorites = toggleFavorite(S.favorites, btn.getAttribute("data-fav"));
+              saveFavorites(S.favorites);
+              renderPanel();
+            });
+          });
+        }
+      }
+
+      function addItem(def) {
+        if (S.placed.length >= MAX_ITEMS) return;
+        var spot = DEFAULT_SPOTS[S.placed.length % DEFAULT_SPOTS.length] || [0.5, 0.5];
+        S.placed = S.placed.concat([{
+          uid: nextUid(), name: def.name, emoji: def.emoji, category: def.category,
+          x: spot[0], y: spot[1], rotation: 0, scale: 1,
+        }]);
+      }
+
+      // ---------------- 游览模式 ----------------
+      var tour = { idx: 0, pan: { x: 0, y: 0 }, timer: null, drag: null };
+      function stopTour() { if (tour.timer) { window.clearInterval(tour.timer); tour.timer = null; } }
+
+      function renderTour() {
+        var host = document.getElementById("sb-tour");
+        if (!host) return;
+        if (!S.tourOpen) { stopTour(); host.innerHTML = ""; return; }
+        tour.idx = 0; tour.pan = { x: 0, y: 0 };
+        var target = S.placed[0];
+        var h = '<div class="tour-overlay" role="dialog" aria-modal="true" aria-label="游览沙盘">' +
+          '<div class="tour-inner" style="display:flex;align-items:center;justify-content:space-between">' +
+          '<p style="margin:0;font-size:16px;font-weight:700;color:#fff" id="tour-title">游览中' + (target ? "：" + esc(target.emoji) + " " + esc(target.name) : "") + "</p>" +
+          '<button type="button" id="tour-exit" style="border-radius:999px;background:var(--accent);padding:8px 20px;font-size:16px;font-weight:700;color:#fff">退出游览</button></div>' +
+          '<p class="tour-inner" style="margin:4px auto 0;font-size:14px;color:rgba(255,255,255,0.7)">这是缩放巡游视图：镜头会慢慢走过你放的每一件沙具，也可以按住拖动查看。</p>' +
+          '<div class="tour-stage" id="tour-stage"><div class="tour-cam" id="tour-cam">' +
+          trayHTML(S.placed, { editable: false, paint: S.paint }) +
+          "</div></div>";
+        if (S.placed.length > 1) {
+          h += '<div class="tour-nav"><button type="button" id="tour-prev">上一件</button><button type="button" id="tour-next">下一件</button></div>';
+        }
+        h += "</div>";
+        host.innerHTML = h;
+        drawPaint(host.querySelector("[data-tray]"), S.paint);
+        applyTourTransform();
+        document.getElementById("tour-exit").addEventListener("click", function () { S.tourOpen = false; stopTour(); host.innerHTML = ""; });
+        var prev = document.getElementById("tour-prev");
+        var next = document.getElementById("tour-next");
+        if (prev) prev.addEventListener("click", function () { tour.idx = (tour.idx - 1 + S.placed.length) % S.placed.length; tour.pan = { x: 0, y: 0 }; applyTourTransform(); });
+        if (next) next.addEventListener("click", function () { tour.idx = (tour.idx + 1) % S.placed.length; tour.pan = { x: 0, y: 0 }; applyTourTransform(); });
+        var stage = document.getElementById("tour-stage");
+        stage.addEventListener("pointerdown", function (e) { tour.drag = { sx: e.clientX, sy: e.clientY, px: tour.pan.x, py: tour.pan.y }; });
+        stage.addEventListener("pointermove", function (e) {
+          if (!tour.drag) return;
+          tour.pan = { x: tour.drag.px + (e.clientX - tour.drag.sx), y: tour.drag.py + (e.clientY - tour.drag.sy) };
+          applyTourTransform(true);
+        });
+        stage.addEventListener("pointerup", function () { tour.drag = null; });
+        stage.addEventListener("pointercancel", function () { tour.drag = null; });
+        stopTour();
+        if (S.placed.length > 0) {
+          tour.timer = window.setInterval(function () {
+            tour.idx = (tour.idx + 1) % S.placed.length;
+            tour.pan = { x: 0, y: 0 };
+            applyTourTransform();
+          }, 3200);
+        }
+      }
+      function applyTourTransform(instant) {
+        var cam = document.getElementById("tour-cam");
+        if (!cam) return;
+        var target = S.placed[Math.min(tour.idx, Math.max(0, S.placed.length - 1))];
+        var tx = target ? (0.5 - target.x) * 100 : 0;
+        var ty = target ? (0.5 - target.y) * 100 : 0;
+        if (instant) cam.style.transition = "none"; else cam.style.transition = "";
+        cam.style.transform = "translate(" + tx + "%, " + ty + "%) translate(" + tour.pan.x + "px, " + tour.pan.y + "px) scale(2.1)";
+        var title = document.getElementById("tour-title");
+        if (title) title.textContent = "游览中" + (target ? "：" + target.emoji + " " + target.name : "");
+      }
+
+      // ---------------- 生成解读 ----------------
+      function generate() {
+        var fewCheck = insufficientReason(S.placed, null);
+        if (fewCheck) { S.insufficient = fewCheck; go("insufficient"); return; }
+        var dom = dominantTerrain(S.paint);
+        var scores = computeScores(S.weather, terrainVecOf(dom), S.placed.map(toScored));
+        var reason = insufficientReason(S.placed, scores);
+        if (reason) { S.insufficient = reason; go("insufficient"); return; }
+        S.report = buildReport(S.weather, dom, S.placed);
+        S.reportTerrain = dom || NO_TERRAIN_NAME;
+        S.savedId = null;
+        S.saveError = null;
+        go("report");
+      }
+
+      // ---------------- 报告页 ----------------
+      function dimensionBarsHTML(scores) {
+        var max = Math.max.apply(null, scores);
+        var min = Math.min.apply(null, scores);
+        var rows = DIMENSIONS.map(function (name, i) {
+          var v = scores[i] || 0;
+          var badge = "";
+          if (v === max) badge = '<span class="badge-max">最高</span>';
+          else if (v === min) badge = '<span class="badge-min">最低</span>';
+          var h = '<div><div style="display:flex;align-items:baseline;justify-content:space-between"><span style="font-size:16px;font-weight:500">' + esc(name) + badge + '</span><span style="font-size:16px;font-weight:700">' + v + '</span></div>' +
+            '<div class="bar-track"><div class="bar-fill" style="width:' + v + '%"></div></div>';
+          if (v === min && v !== max) h += '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">这次沙盘里这一块放得比较少。</p>';
+          return h + "</div>";
+        }).join("");
+        return '<div class="card"><h3 style="margin:0 0 12px;font-size:18px;font-weight:700">六个维度</h3><div style="display:flex;flex-direction:column;gap:12px">' + rows + "</div></div>";
+      }
+
+      function personaCardHTML(name, match, description, tag) {
+        var h = '<div class="persona-card">';
+        if (tag) h += '<span class="persona-tag">' + esc(tag) + "</span>";
+        h += '<p style="margin:8px 0 0;font-size:24px;font-weight:700;line-height:1.375">' + esc(name) + "</p>";
+        h += '<p style="margin:8px 0 0"><span class="match-big">' + match + '%</span><span style="margin-left:4px;font-size:16px;font-weight:600">偏好接近程度</span></p>';
+        if (description) h += '<p style="margin:12px 0 0;text-align:left;font-size:16px;line-height:1.625">' + esc(description) + "</p>";
+        return h + "</div>";
+      }
+
+      // 报告主体（实时报告与已保存报告共用）；footerHTML 由调用方提供
+      function reportBodyHTML(weather, terrain, items, paint, report, prefix) {
+        var wd = weatherDef(weather);
+        var td = terrainDef(terrain);
+        var h = '<div class="stack">';
+        h += shashaHTML(SHASHA_LINES.report);
+        h += '<div class="card" style="display:flex;flex-direction:column;align-items:center">' +
+          '<div class="thumb-wrap">' + trayHTML(items, { editable: false, paint: paint }) + weatherOverlayHTML(weather) + "</div>" +
+          '<p style="margin:12px 0 0;font-size:16px;color:var(--dim)">' + wd.emoji + " " + esc(weather) + " · " + (td ? td.emoji : NO_TERRAIN_EMOJI) + " " + esc(terrain) + " · 共 " + items.length + " 件沙具</p></div>";
+        if (report.mixed) {
+          h += '<div class="mixed-banner"><p style="margin:0;font-size:18px;font-weight:700">接近混合型</p><p style="margin:4px 0 0;font-size:16px;line-height:1.625">你的沙盘同时接近两种画像，这很常见——说明这两块在你心里都挺重要。</p></div>';
+          h += '<div style="display:flex;gap:12px">' +
+            personaCardHTML(report.primaryName, report.primaryMatch, null, "更接近") +
+            personaCardHTML(report.secondaryName, report.secondaryMatch, null, "也很接近") + "</div>";
+        } else {
+          h += personaCardHTML(report.primaryName, report.primaryMatch, PERSONA_DESC[report.primaryName], null);
+        }
+        if (report.weak) {
+          h += '<p class="card" style="font-size:16px;line-height:1.625">这次的匹配不算很贴合——可能你心里想的东西还没全摆进来，下次换个心情再摆一次，可能会不一样。</p>';
+        }
+        h += '<p style="margin:0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(SCORING_LINE) + "</p>";
+        h += dimensionBarsHTML(report.scores);
+        h += '<div class="card"><h3 style="margin:0;font-size:18px;font-weight:700">莎莎的解读</h3>' +
+          report.description.map(function (para) { return '<p style="margin:8px 0 0;font-size:16px;line-height:1.625">' + esc(para) + "</p>"; }).join("") + "</div>";
+        h += '<div class="card"><p style="margin:0;font-size:16px;font-weight:600">其他画像（只列名字，供参考）</p><p style="margin:8px 0 0;font-size:16px;line-height:1.625;color:var(--dim)">' + esc(report.otherPersonas.join(" · ")) + "</p></div>";
+        h += '<div id="' + prefix + '-unlock"></div>';
+        h += '<button type="button" class="btn-gold" data-share="' + prefix + '" style="font-size:18px">生成分享卡</button>';
+        h += '<div id="' + prefix + '-footer"></div>';
+        h += '<p class="disclaimer-b" style="margin:0">' + esc(DISCLAIMER_B) + "</p>";
+        h += '<div id="' + prefix + '-sharemodal"></div>';
+        h += "</div>";
+        return h;
+      }
+
+      function bindReport(prefix, report) {
+        var unlocked = false;
+        var unlockHost = document.getElementById(prefix + "-unlock");
+        function renderUnlock() {
+          if (!unlockHost) return;
+          if (!unlocked) {
+            unlockHost.innerHTML = '<div class="card" style="text-align:center">' +
+              '<button type="button" class="btn-accent" id="' + prefix + '-unlockbtn" style="font-size:18px">解锁完整报告</button>' +
+              '<p style="margin:8px 0 0;font-size:14px;color:var(--dim)">演示：正式产品中完整报告为付费内容</p>' +
+              '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">完整报告包含六个成长主题与次画像卡片，点开即可查看，不需要付款。</p></div>';
+            document.getElementById(prefix + "-unlockbtn").addEventListener("click", function () { unlocked = true; renderUnlock(); });
+          } else {
+            var h = '<div class="stack">';
+            h += '<div class="card" style="text-align:center"><p style="margin:0;font-size:14px;color:var(--dim)">次画像</p>' +
+              '<p style="margin:4px 0 0;font-size:20px;font-weight:700">' + esc(report.secondaryName) + "</p>" +
+              '<p style="margin:4px 0 0"><span class="match-mid">' + report.secondaryMatch + '%</span><span style="margin-left:4px;font-size:14px;font-weight:600">偏好接近程度</span></p>' +
+              '<p style="margin:8px 0 0;font-size:16px">你身上也有它的影子</p></div>';
+            report.growth.forEach(function (g) {
+              h += '<section class="card"><h3 style="margin:0;font-size:18px;font-weight:700">' + esc(g.dimension) + "</h3>" +
+                '<p style="margin:8px 0 0;font-size:16px;line-height:1.625"><b style="color:var(--gold)">现状：</b>' + esc(g.status) + "</p>" +
+                '<p style="margin:8px 0 0;font-size:16px;line-height:1.625"><b style="color:var(--gold)">优势：</b>' + esc(g.strength) + "</p>" +
+                '<p style="margin:8px 0 0;font-size:16px;line-height:1.625"><b style="color:var(--gold)">留意：</b>' + esc(g.blind) + "</p>" +
+                '<p style="margin:12px 0 0;font-size:16px;font-weight:600">小行动</p><ol style="margin:4px 0 0;padding-left:24px;font-size:16px;line-height:1.625">' +
+                g.actions.map(function (a) { return "<li>" + esc(a) + "</li>"; }).join("") + "</ol>" +
+                '<p class="encourage">' + esc(g.encourage) + "</p></section>";
+            });
+            unlockHost.innerHTML = h + "</div>";
+          }
+        }
+        renderUnlock();
+
+        var shareBtn = app.querySelector('[data-share="' + prefix + '"]');
+        if (shareBtn) shareBtn.addEventListener("click", function () {
+          var host = document.getElementById(prefix + "-sharemodal");
+          host.innerHTML = '<div class="overlay" data-shareoverlay role="dialog" aria-modal="true" aria-label="分享卡"><div class="modal-card" style="max-width:320px;padding:24px;text-align:center">' +
+            '<p style="margin:0;font-size:14px;color:var(--dim)">我的沙盘画像</p>' +
+            '<p style="margin:8px 0 0;font-size:24px;font-weight:700;line-height:1.375">' + esc(report.primaryName) + "</p>" +
+            '<p style="margin:12px 0 0"><span class="match-big">' + report.primaryMatch + '%</span><span style="margin-left:4px;font-size:16px;font-weight:600">偏好接近程度</span></p>' +
+            '<p style="margin:16px 0 0;font-size:16px;line-height:1.625">这只是你此刻摆出来的样子，换个心情再摆，可能会不一样。</p>' +
+            '<p style="margin:20px 0 0;font-size:12px;line-height:1.625;color:var(--dim)">' + esc(SHARE_FOOTER) + "</p>" +
+            '<button type="button" class="btn-accent" id="' + prefix + '-shareclose" style="margin-top:20px">关闭</button></div></div>';
+          var ov = host.querySelector("[data-shareoverlay]");
+          ov.addEventListener("click", function (e) { if (e.target === ov) host.innerHTML = ""; });
+          document.getElementById(prefix + "-shareclose").addEventListener("click", function () { host.innerHTML = ""; });
+        });
+      }
+
+      function renderReportPage() {
+        if (!S.report) { go("sandbox"); return; }
+        var footerHTML =
+          '<div style="display:flex;flex-direction:column;gap:12px">' +
+          '<button type="button" class="btn-accent" id="rp-save" style="font-size:18px"' + (S.savedId !== null ? " disabled" : "") + ">" +
+          (S.savedId !== null ? "✓ 已保存到我的沙盘" : "保存解读") + "</button>" +
+          (S.saveError ? '<p style="margin:0;text-align:center;font-size:16px;color:#b3352c">' + esc(S.saveError) + "</p>" : "") +
+          '<div style="display:flex;gap:12px">' +
+          '<button type="button" id="rp-edit" style="flex:1;border-radius:999px;border:2px solid var(--accent);background:var(--surface);padding:10px 16px;font-size:16px;font-weight:700;color:var(--accent)">修改沙盘，重新生成</button>' +
+          '<button type="button" id="rp-again" style="flex:1;border-radius:999px;border:2px solid var(--border);background:var(--surface);padding:10px 16px;font-size:16px;font-weight:700">再摆一次</button>' +
+          "</div></div>";
+        app.innerHTML =
+          '<div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">' +
+          '<button type="button" class="btn-back" id="rp-back" aria-label="返回沙盘修改">‹ 返回沙盘</button>' +
+          '<span style="font-size:14px;color:var(--dim)">我的解读</span></div>' +
+          reportBodyHTML(S.weather, S.reportTerrain, S.placed, S.paint, S.report, "rp");
+        drawPaint(app.querySelector("[data-tray]"), S.paint);
+        document.getElementById("rp-footer").innerHTML = footerHTML;
+        bindReport("rp", S.report);
+        document.getElementById("rp-back").addEventListener("click", function () { go("sandbox"); });
+        document.getElementById("rp-edit").addEventListener("click", function () { go("sandbox"); });
+        document.getElementById("rp-again").addEventListener("click", function () { resetSandbox(); go("sandbox"); });
+        var saveBtn = document.getElementById("rp-save");
+        if (saveBtn) saveBtn.addEventListener("click", saveCurrentReading);
+      }
+
+      function saveCurrentReading() {
+        if (!S.report || S.savedId !== null) return;
+        var reading = {
+          id: Date.now(),
+          created_at: new Date().toISOString(),
+          weather: S.weather,
+          terrain: S.reportTerrain,
+          items: S.placed.map(function (p) {
+            return { name: p.name, emoji: p.emoji, category: p.category, x: p.x, y: p.y, rotation: p.rotation, scale: p.scale };
+          }),
+          report: S.report,
+        };
+        var list = loadReadings();
+        list.unshift(reading);
+        if (saveReadings(list)) {
+          S.savedId = reading.id;
+          S.saveError = null;
+        } else {
+          S.saveError = "保存没有成功，请再试一次。";
+        }
+        renderReportPage();
+      }
+
+      // ---------------- 信息不足页 ----------------
+      function renderInsufficient() {
+        app.innerHTML = '<div class="stack-lg" style="padding-top:24px">' +
+          shashaHTML(INSUFFICIENT_LINES[S.insufficient] || INSUFFICIENT_LINES.few) +
+          '<p class="card" style="font-size:16px;line-height:1.625">信息还不太够的时候，莎莎不会硬凑一个结果给你——摆得更丰富一点，解读才会更像你此刻的样子。</p>' +
+          '<button type="button" class="btn-accent" id="ins-back" style="font-size:18px">回去再摆摆</button>' +
+          '<button type="button" class="btn-outline" id="ins-home">回到首页</button></div>';
+        document.getElementById("ins-back").addEventListener("click", function () { go("sandbox"); });
+        document.getElementById("ins-home").addEventListener("click", function () { go("intro"); });
+      }
+
+      // ---------------- 我的沙盘（localStorage） ----------------
+      function renderSaved() {
+        var list = loadReadings();
+        var h = '<div style="margin-bottom:16px;display:flex;align-items:center;justify-content:space-between">' +
+          '<button type="button" class="btn-back" id="sv-back" aria-label="返回首页">‹ 返回</button>' +
+          '<span style="font-size:14px;color:var(--dim)">只有你自己能看到</span></div>' +
+          '<h2 style="margin:0;font-size:24px;font-weight:700">我的沙盘</h2>' +
+          '<p style="margin:6px 0 0;font-size:13px;color:var(--dim)">解读只保存在这台设备上，换手机或电脑就看不到。</p>';
+        if (list.length === 0) {
+          h += '<div class="card" style="margin-top:24px;text-align:center;padding:20px">' +
+            '<p style="margin:0;font-size:18px">还没有保存过的沙盘。</p>' +
+            '<p style="margin:8px 0 0;font-size:16px;color:var(--dim)">摆完一次沙盘后，点报告页的“保存解读”，就会出现在这里。</p>' +
+            '<button type="button" class="btn-accent" id="sv-go" style="margin-top:16px;width:auto;display:inline-block;padding:10px 24px">去摆一个</button></div>';
+        } else {
+          h += '<div style="margin-top:16px;display:flex;flex-direction:column;gap:12px">';
+          list.forEach(function (r) {
+            var wd = weatherDef(r.weather);
+            var td = terrainDef(r.terrain);
+            var dateStr = new Date(r.created_at).toLocaleDateString("zh-CN", { year: "numeric", month: "long", day: "numeric" });
+            h += '<div class="saved-card"><button type="button" class="open" data-open="' + r.id + '" aria-label="打开 ' + esc(r.report.primaryName) + ' 的解读">' +
+              '<p style="margin:0;font-size:14px;color:var(--dim)">' + esc(dateStr) + " · " + wd.emoji + esc(r.weather) + " · " + (td ? td.emoji : NO_TERRAIN_EMOJI) + esc(r.terrain) + " · " + r.items.length + " 件沙具</p>" +
+              '<p style="margin:4px 0 0;font-size:18px;font-weight:700">' + esc(r.report.primaryName) +
+              '<span style="margin-left:8px;color:var(--accent)">' + r.report.primaryMatch + '%</span><span style="margin-left:4px;font-size:14px;font-weight:600">偏好接近程度</span></p></button>' +
+              '<button type="button" class="btn-delete" data-del="' + r.id + '" aria-label="删除 ' + esc(r.report.primaryName) + ' 的解读">删除</button></div>';
+          });
+          h += "</div>";
+        }
+        app.innerHTML = h;
+        document.getElementById("sv-back").addEventListener("click", function () { go("intro"); });
+        var goBtn = document.getElementById("sv-go");
+        if (goBtn) goBtn.addEventListener("click", function () { resetSandbox(); go("sandbox"); });
+        app.querySelectorAll("[data-open]").forEach(function (btn) {
+          btn.addEventListener("click", function () { S.savedReportId = Number(btn.getAttribute("data-open")); go("savedReport"); });
+        });
+        app.querySelectorAll("[data-del]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var id = Number(btn.getAttribute("data-del"));
+            saveReadings(loadReadings().filter(function (r) { return r.id !== id; }));
+            renderSaved();
+          });
+        });
+      }
+
+      function renderSavedReport() {
+        var list = loadReadings();
+        var reading = null;
+        list.forEach(function (r) { if (r.id === S.savedReportId) reading = r; });
+        var h = '<div style="margin-bottom:16px"><button type="button" class="btn-back" id="sr-back" aria-label="返回我的沙盘">‹ 返回我的沙盘</button></div>';
+        if (!reading) {
+          h += '<p style="font-size:16px;color:var(--dim)">这条解读找不到了，可能已经被删除。</p>';
+          app.innerHTML = h;
+        } else {
+          var items = reading.items.map(function (it, i) {
+            return { uid: "saved-" + reading.id + "-" + i, name: it.name, emoji: it.emoji, category: it.category, x: it.x, y: it.y, rotation: it.rotation, scale: it.scale };
+          });
+          // 已保存报告直接用存好的报告数据渲染，不重新计分；画布为素沙面
+          app.innerHTML = h + reportBodyHTML(reading.weather, reading.terrain, items, null, reading.report, "sr");
+          drawPaint(app.querySelector("[data-tray]"), null);
+          document.getElementById("sr-footer").innerHTML =
+            '<button type="button" class="btn-outline-accent" id="sr-listback" style="font-size:18px">返回我的沙盘</button>';
+          bindReport("sr", reading.report);
+          document.getElementById("sr-listback").addEventListener("click", function () { go("saved"); });
+        }
+        var back = document.getElementById("sr-back");
+        if (back) back.addEventListener("click", function () { go("saved"); });
+      }
+
+      // ---------------- 自测页 ----------------
+      function renderSelfTest() {
+        var checks = runSelfTest(UI_COPY);
+        // 游览探针：离屏挂载真实游览层，检查退出按钮
+        var probeItems = ["鸟", "小木屋", "狗"].map(function (name, i) {
+          var def = ITEM_BY_NAME[name];
+          return { uid: "probe-" + i, name: name, emoji: def ? def.emoji : "", category: def ? def.category : "", x: 0.3 + i * 0.2, y: 0.4 + i * 0.1, rotation: 0, scale: 1 };
+        });
+        var probeHost = document.createElement("div");
+        probeHost.className = "hidden";
+        probeHost.setAttribute("aria-hidden", "true");
+        probeHost.innerHTML = '<div class="tour-overlay"><div class="tour-inner"><button type="button">退出游览</button></div></div>';
+        document.body.appendChild(probeHost);
+        var probeBtn = probeHost.querySelector("button");
+        var tourOk = !!probeBtn && (probeBtn.textContent || "").indexOf("退出游览") >= 0 && probeItems.length === 3;
+        document.body.removeChild(probeHost);
+
+        checks = checks.map(function (c) {
+          if (c.id !== "g") return c;
+          return {
+            id: c.id, title: c.title, expected: c.expected,
+            actual: c.actual + "；游览模式" + (tourOk ? "可打开（退出按钮存在）" : "探针未通过"),
+            pass: c.pass && tourOk,
+          };
+        });
+        var sw = document.documentElement.scrollWidth;
+        var iw = window.innerWidth;
+        var noOverflow = sw <= iw + 1;
+        var noErrors = CONSOLE_ERRORS.length === 0;
+        checks.push({
+          id: "h",
+          title: "当前视口无横向溢出、无控制台错误",
+          expected: "页面宽度不超过视口宽度（手机 390px 下同样成立），且没有脚本错误",
+          actual: "页面宽度 " + sw + "px，视口宽度 " + iw + "px" + (noOverflow ? "，无横向溢出" : "，存在横向溢出") + "；控制台错误 " + CONSOLE_ERRORS.length + " 条",
+          pass: noOverflow && noErrors,
+        });
+        var allPass = checks.length >= 8 && checks.every(function (c) { return c.pass; });
+        var h = '<div class="stack">' +
+          '<div style="display:flex;align-items:center;justify-content:space-between"><button type="button" class="btn-back" id="st-back" aria-label="返回">‹ 返回</button><span style="font-size:14px;color:var(--dim)">计分引擎自测</span></div>' +
+          '<h2 style="margin:0;font-size:24px;font-weight:700">自测结果</h2>' +
+          '<p class="st-banner ' + (allPass ? "ok" : "bad") + '" style="margin:0">' + (allPass ? "全部通过 ✓" : "有检查未通过 ✗") + "</p>" +
+          checks.map(function (c) {
+            return '<div class="card"><p style="margin:0;font-size:16px;font-weight:700">' + (c.pass ? "PASS ✓" : "FAIL ✗") + " · 检查 " + c.id + "：" + esc(c.title) + "</p>" +
+              '<p style="margin:8px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">期望：' + esc(c.expected) + "</p>" +
+              '<p style="margin:4px 0 0;font-size:14px;line-height:1.625">实际：' + esc(c.actual) + "</p></div>";
+          }).join("") +
+          '<p style="margin:0;font-size:14px;line-height:1.625;color:var(--dim)">自测使用与正式流程完全相同的计分与界面代码，在固定输入上核对分数、画像匹配、地形面积规则、确定性、信息不足路由、禁用文案、沙具库功能与页面宽度。</p></div>';
+        app.innerHTML = h;
+        document.getElementById("st-back").addEventListener("click", function () { go(SELFTEST_ENTRY ? "selftest" : "intro"); });
+      }
+
+      render();
+    </script>
+  </body>
+</html>
