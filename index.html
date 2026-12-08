@@ -102,28 +102,34 @@
         touch-action: none;
       }
       .tray {
-        position: relative; aspect-ratio: 1 / 1; width: 100%; user-select: none;
+        position: relative; aspect-ratio: 4 / 3; width: 100%; user-select: none;
         -webkit-user-select: none; overflow: hidden; border-radius: 24px;
-        border: 4px solid #c9a86a; box-shadow: inset 0 2px 8px rgba(91, 70, 50, 0.18);
       }
-      .tray canvas.paint-layer {
-        position: absolute; inset: 0; z-index: 5; width: 100%; height: 100%;
+      .tray.fill { aspect-ratio: auto; height: 100%; border-radius: 0; }
+      .tray canvas.tray-canvas {
+        position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
       }
-      .zone-ring { position: absolute; z-index: 6; border-radius: 999px; pointer-events: none; }
-      .zone-ring.centre { width: 30%; height: 30%; left: 35%; top: 35%; border: 2px dashed rgba(169, 126, 63, 0.7); }
-      .zone-ring.edge { width: 70%; height: 70%; left: 15%; top: 15%; border: 2px dashed rgba(169, 126, 63, 0.5); }
-      .tray-item {
-        position: absolute; z-index: 10; display: flex; flex-direction: column;
-        align-items: center; transform: translate(-50%, -50%); touch-action: none;
+      .view-controls { position: absolute; right: 8px; bottom: 8px; z-index: 40; display: flex; gap: 6px; }
+      .view-controls button {
+        width: 40px; height: 40px; min-height: 40px; border-radius: 999px; padding: 0;
+        border: 1px solid var(--border); background: rgba(255, 249, 240, 0.95);
+        font-size: 18px; font-weight: 700; box-shadow: 0 4px 10px rgba(91, 70, 50, 0.18);
       }
-      .tray-item .disc {
-        display: flex; align-items: center; justify-content: center; border-radius: 999px;
-        width: 52px; height: 52px; line-height: 1;
+      .mute-btn {
+        position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 90;
+        width: 44px; height: 44px; min-height: 44px; border-radius: 999px; padding: 0;
+        border: 1px solid var(--border); background: rgba(255, 249, 240, 0.95);
+        font-size: 20px; box-shadow: 0 4px 10px rgba(91, 70, 50, 0.2);
       }
-      .tray-item.selected .disc { background: rgba(255, 255, 255, 0.5); box-shadow: 0 0 0 3px var(--accent); }
-      .tray-item .nm {
-        margin-top: 2px; border-radius: 999px; background: rgba(255, 255, 255, 0.7);
-        padding: 0 6px; font-size: 11px; font-weight: 500; color: #6b4e2a; white-space: nowrap;
+      .item-card canvas.thumb { width: 56px; height: 56px; display: block; }
+      .joystick {
+        position: absolute; left: 18px; bottom: 18px; z-index: 5; width: 104px; height: 104px;
+        border-radius: 999px; background: rgba(255, 255, 255, 0.14);
+        border: 2px solid rgba(255, 255, 255, 0.35); touch-action: none;
+      }
+      .joy-knob {
+        position: absolute; left: 50%; top: 50%; width: 46px; height: 46px; border-radius: 999px;
+        background: rgba(255, 255, 255, 0.55); transform: translate(-50%, -50%); pointer-events: none;
       }
       .menu-anchor { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 40; pointer-events: none; }
       .menu-btn {
@@ -262,27 +268,39 @@
       .sheet-label { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--dim); }
 
       /* ---------- items panel ---------- */
-      .sheet.items { display: flex; max-height: 78vh; flex-direction: column; padding-bottom: 20px; }
+      .sheet.items {
+        display: flex; max-height: 78vh; flex-direction: column;
+        padding: 24px 20px 28px;
+      }
+      .sheet.items .sheet-head { padding-bottom: 2px; }
       .search-input {
-        width: 100%; border-radius: 999px; border: 1px solid var(--border);
-        background: var(--surface-alt); padding: 10px 16px; font-size: 16px; outline: none;
+        width: 100%; min-height: 52px; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface-alt); padding: 14px 20px; font-size: 16px; line-height: 1.4; outline: none;
       }
       .search-input:focus { border-color: var(--accent); }
-      .tab-row { margin-top: 12px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .tab-row, .sub-row {
+        display: flex; overflow-x: auto; overflow-y: hidden;
+        scrollbar-width: none; -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+        mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
+      }
+      .tab-row::-webkit-scrollbar, .sub-row::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      .tab-row { margin-top: 18px; gap: 10px; padding: 2px 2px 4px; }
       .tab-row button {
-        flex-shrink: 0; border-radius: 999px; padding: 8px 16px; font-size: 16px; font-weight: 600;
+        flex-shrink: 0; min-height: 40px; border-radius: 999px; padding: 10px 20px; font-size: 17px; line-height: 1.25; font-weight: 600;
         border: 1px solid var(--border); background: var(--surface);
       }
       .tab-row button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
       .tab-row button.on-fav { background: var(--gold); color: #fff; border-color: var(--gold); }
-      .sub-row { margin-top: 8px; display: flex; gap: 8px; overflow-x: auto; padding-bottom: 4px; }
+      .sub-row { margin-top: 12px; gap: 10px; padding: 2px 2px 4px; }
       .sub-row button {
-        flex-shrink: 0; border-radius: 999px; padding: 6px 12px; font-size: 14px; font-weight: 600;
-        border: 1px solid var(--border); background: var(--surface); color: var(--dim); min-height: 2rem;
+        flex-shrink: 0; border-radius: 999px; padding: 9px 18px; font-size: 15px; line-height: 1.25; font-weight: 600;
+        border: 1px solid var(--border); background: var(--surface); color: var(--dim); min-height: 38px;
       }
       .sub-row button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
       .item-grid {
-        margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px;
+        margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
         overflow-y: auto; flex: 1; padding-right: 2px; min-height: 0;
       }
       .item-card { position: relative; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); }
@@ -303,7 +321,7 @@
         min-height: 32px; align-items: center; justify-content: center; border-radius: 999px;
         font-size: 16px; padding: 0;
       }
-      .last-added { margin-top: 8px; border-radius: 12px; background: var(--surface-alt); padding: 8px 12px; font-size: 14px; line-height: 1.625; }
+      .last-added { margin-top: 12px; border-radius: 12px; background: var(--surface-alt); padding: 10px 14px; font-size: 14px; line-height: 1.625; }
 
       /* ---------- tour ---------- */
       .tour-overlay {
@@ -912,6 +930,21 @@
             primary2.name === "向往自由的探索者" && secondary2.name === "勇敢突破的开拓者" && mixed2,
         });
 
+        // (c2) 同名沙具去重：两件小木屋＋一件鸟
+        function mkP(uid, name, x, y) {
+          var def = ITEM_BY_NAME[name];
+          return { uid: uid, name: name, emoji: def.emoji, category: def.category, x: x, y: y, rotation: 0, scale: 1 };
+        }
+        var dupReport = buildReport("晴天", "草原", [mkP("d1", "小木屋", 0.5, 0.5), mkP("d2", "小木屋", 0.3, 0.3), mkP("d3", "鸟", 0.7, 0.4)]);
+        var dupText = dupReport.description.join("\n");
+        checks.push({
+          id: "c2",
+          title: "同名沙具去重（两件小木屋＋一件鸟）",
+          expected: "报告里写“小木屋和鸟”，不出现“小木屋和小木屋”",
+          actual: dupText.indexOf("小木屋和鸟") >= 0 ? "报告首段出现了“小木屋和鸟”，且没有同名重复" : "报告文案：" + dupReport.description[0],
+          pass: dupText.indexOf("小木屋和鸟") >= 0 && dupText.indexOf("小木屋和小木屋") < 0,
+        });
+
         // (c) 地形面积规则
         var c1 = dominantTerrainFromCounts({ "草原": 70, "水域": 30 });
         var c2 = dominantTerrainFromCounts({ "草原": 50, "水域": 50 });
@@ -950,14 +983,16 @@
           pass: reasonE === "few",
         });
 
-        // (f) 禁用清单扫描
-        var corpus = collectCopyCorpus(extraCopy);
+        // (f) 禁用清单扫描：只扫描会显示给用户的可见文案（数据文案＋界面文案＋当前页面文字），不扫描源码
+        var visibleText = "";
+        try { visibleText = document.body ? (document.body.innerText || "") : ""; } catch (e) { visibleText = ""; }
+        var corpus = collectCopyCorpus(extraCopy) + "\n" + visibleText;
         var hits = BANNED_PHRASES.filter(function (p) { return corpus.indexOf(p) >= 0; });
         checks.push({
           id: "f",
-          title: "全站文案禁用清单零命中",
-          expected: "禁用表述 0 处命中",
-          actual: hits.length === 0 ? "扫描了沙具库、画像、免责声明、报告模板与界面文案，0 处命中" : "命中：" + hits.join("、"),
+          title: "全站可见文案禁用清单零命中",
+          expected: "禁用表述 0 处命中（只扫会显示出来的文案）",
+          actual: hits.length === 0 ? "扫描了沙具库、画像、免责声明、报告模板、界面文案与当前页面可见文字，0 处命中" : "命中：" + hits.join("、"),
           pass: hits.length === 0,
         });
 
@@ -1037,6 +1072,8 @@
         paint: emptyPaint(),
         placed: [],
         panel: "none", // none | weather | terrain | items
+        viewRot: 0,
+        viewZoom: 1,
         brush: null, // pile | water | grass | erase | flatten
         selectedUid: null,
         tourOpen: false,
@@ -1095,131 +1132,2051 @@
         return '<div class="wx wx-sun-glow" aria-hidden="true"></div><div class="wx wx-sun-rays" aria-hidden="true"></div>';
       }
 
-      // ---------------- 沙盘（画布＋分区环＋沙具＋圆形菜单） ----------------
+      // ==================================================================
+      // 沙具立体模型（Canvas 等距低多边形风，全部现场绘制，无外部资源）
+      // 画法约定：原点在沙具落地点，y 向下为正、向上为负，u 为模型单位尺寸
+      // ==================================================================
+      function shade(hex, f) {
+        var n = parseInt(String(hex).replace("#", ""), 16);
+        if (isNaN(n)) return hex;
+        var r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+        if (f >= 1) { r += (255 - r) * (f - 1); g += (255 - g) * (f - 1); b += (255 - b) * (f - 1); }
+        else { r *= f; g *= f; b *= f; }
+        return "rgb(" + Math.round(r) + "," + Math.round(g) + "," + Math.round(b) + ")";
+      }
+      function poly(ctx, pts, fill) {
+        if (!pts.length) return;
+        ctx.beginPath();
+        ctx.moveTo(pts[0][0], pts[0][1]);
+        for (var i = 1; i < pts.length; i++) ctx.lineTo(pts[i][0], pts[i][1]);
+        ctx.closePath();
+        ctx.fillStyle = fill;
+        ctx.fill();
+      }
+      function circ(ctx, x, y, r, fill) {
+        ctx.beginPath(); ctx.arc(x, y, Math.max(0.1, r), 0, Math.PI * 2);
+        ctx.fillStyle = fill; ctx.fill();
+      }
+      function ell(ctx, x, y, rx, ry, fill) {
+        ctx.beginPath(); ctx.ellipse(x, y, Math.max(0.1, rx), Math.max(0.1, ry), 0, 0, Math.PI * 2);
+        ctx.fillStyle = fill; ctx.fill();
+      }
+      function rect(ctx, x, y, w, h, fill) { ctx.fillStyle = fill; ctx.fillRect(x, y, w, h); }
+      function ln(ctx, x1, y1, x2, y2, w, color) {
+        ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2);
+        ctx.strokeStyle = color; ctx.lineWidth = w; ctx.lineCap = "round"; ctx.stroke();
+      }
+      function isoPt(x, y, z, u) { return [(x - y) * u * 0.52, (x + y) * u * 0.26 - z * u]; }
+      // 等距盒体：顶面亮、左前面中、右前面暗
+      function boxAt(ctx, u, x, y, z, w, d, h, base) {
+        var a = isoPt(x, y, z + h, u), b = isoPt(x + w, y, z + h, u),
+          c = isoPt(x + w, y + d, z + h, u), d2 = isoPt(x, y + d, z + h, u),
+          c0 = isoPt(x + w, y + d, z, u), d0 = isoPt(x, y + d, z, u), b0 = isoPt(x + w, y, z, u);
+        poly(ctx, [d2, c, c0, d0], shade(base, 0.92));
+        poly(ctx, [b, c, c0, b0], shade(base, 0.74));
+        poly(ctx, [a, b, c, d2], shade(base, 1.16));
+      }
+      function roofGable(ctx, u, x, y, z, w, d, h, rh, wall, roof) {
+        var a = isoPt(x, y, z + h, u), b = isoPt(x + w, y, z + h, u),
+          c = isoPt(x + w, y + d, z + h, u), d2 = isoPt(x, y + d, z + h, u),
+          r1 = isoPt(x, y + d / 2, z + h + rh, u), r2 = isoPt(x + w, y + d / 2, z + h + rh, u);
+        poly(ctx, [a, b, r2, r1], shade(roof, 0.8));
+        poly(ctx, [a, d2, r1], shade(wall, 1.04));
+        poly(ctx, [b, c, r2], shade(wall, 0.94));
+        poly(ctx, [d2, c, r2, r1], shade(roof, 1.08));
+      }
+      function roofPyr(ctx, u, x, y, z, w, d, h, rh, roof) {
+        var a = isoPt(x, y, z + h, u), b = isoPt(x + w, y, z + h, u),
+          c = isoPt(x + w, y + d, z + h, u), d2 = isoPt(x, y + d, z + h, u),
+          ap = isoPt(x + w / 2, y + d / 2, z + h + rh, u);
+        poly(ctx, [a, b, ap], shade(roof, 0.78));
+        poly(ctx, [b, c, ap], shade(roof, 0.92));
+        poly(ctx, [d2, c, ap], shade(roof, 1.1));
+      }
+      function coneRoof(ctx, cx, baseY, baseRx, topY, color) {
+        ell(ctx, cx, baseY, baseRx, baseRx * 0.42, shade(color, 0.85));
+        poly(ctx, [[cx - baseRx, baseY], [cx + baseRx, baseY], [cx, topY]], color);
+        poly(ctx, [[cx, topY], [cx + baseRx, baseY], [cx, baseY]], shade(color, 0.8));
+      }
+
+      var PAINTERS = {
+        house: function (ctx, u, s) {
+          var o = s.o || {}, w = o.w || 0.95, d = 0.68, h = o.h || 0.55, x = -w / 2, y = -d / 2;
+          if (o.steps) boxAt(ctx, u, x - 0.06, y + d - 0.02, 0, w + 0.12, 0.22, 0.05, "#cbb48a");
+          boxAt(ctx, u, x, y, 0, w, d, h, s.c1);
+          if (o.roof === "flat") { boxAt(ctx, u, x - 0.03, y - 0.03, h, w + 0.06, d + 0.06, 0.07, s.c2 || "#b08954"); }
+          else if (o.roof === "pyr") roofPyr(ctx, u, x, y, 0, w, d, h, o.rh || 0.3, s.c2 || "#8a4b2a");
+          else if (o.roof === "dome") {
+            var tp = isoPt(0, 0, h, u);
+            circ(ctx, tp[0], tp[1] - u * 0.10, u * w * 0.30, s.c2 || "#7fb3d5");
+            ell(ctx, tp[0], tp[1], u * w * 0.34, u * w * 0.15, shade(s.c2 || "#7fb3d5", 0.8));
+          } else roofGable(ctx, u, x, y, 0, w, d, h, o.rh || 0.3, s.c1, s.c2 || "#a0522d");
+          if (o.band) { var bp = isoPt(0, d / 2, h * 0.98, u); rect(ctx, bp[0] - u * w * 0.30, bp[1] - u * 0.05, u * w * 0.60, u * 0.09, o.band); }
+          if (o.cols) {
+            [-0.30, -0.10, 0.10, 0.30].forEach(function (fx) {
+              var cp = isoPt(fx * w, d / 2, 0, u);
+              rect(ctx, cp[0] - u * 0.022, cp[1] - u * h * 0.92, u * 0.045, u * h * 0.92, "#f7f2e2");
+            });
+          }
+          var wp = isoPt(-w * 0.22, d / 2, h * 0.52, u);
+          rect(ctx, wp[0] - u * 0.05, wp[1] - u * 0.07, u * 0.10, u * 0.13, "#ffe9a8");
+          var dp = isoPt(w * 0.16, d / 2, 0, u);
+          rect(ctx, dp[0] - u * 0.05, dp[1] - u * 0.26, u * 0.10, u * 0.26, shade(s.c1, 0.55));
+          if (o.cross) {
+            var xp = isoPt(0, d / 2, h * 0.6, u);
+            rect(ctx, xp[0] - u * 0.018, xp[1] - u * 0.11, u * 0.036, u * 0.22, "#d43d3d");
+            rect(ctx, xp[0] - u * 0.07, xp[1] - u * 0.075, u * 0.14, u * 0.036, "#d43d3d");
+          }
+        },
+        castle: function (ctx, u, s) {
+          boxAt(ctx, u, -0.52, -0.26, 0, 1.04, 0.52, 0.42, "#cfc8bd");
+          [[-0.40, 0.80], [0, 1.02], [0.40, 0.80]].forEach(function (t) {
+            boxAt(ctx, u, t[0] - 0.13, -0.15, 0, 0.26, 0.30, t[1] * 0.62, "#d9d2c4");
+            var tp = isoPt(t[0], 0, t[1] * 0.62, u);
+            coneRoof(ctx, tp[0], tp[1], u * 0.17, tp[1] - u * 0.30, "#c0392b");
+            ln(ctx, tp[0], tp[1] - u * 0.30, tp[0], tp[1] - u * 0.42, u * 0.016, "#8a6d3b");
+            poly(ctx, [[tp[0], tp[1] - u * 0.42], [tp[0] + u * 0.11, tp[1] - u * 0.385], [tp[0], tp[1] - u * 0.35]], "#e67e22");
+          });
+          var gp = isoPt(0, 0.26, 0, u);
+          poly(ctx, [[gp[0] - u * 0.08, gp[1]], [gp[0] - u * 0.08, gp[1] - u * 0.20], [gp[0], gp[1] - u * 0.27], [gp[0] + u * 0.08, gp[1] - u * 0.20], [gp[0] + u * 0.08, gp[1]]], "#6b4a2a");
+        },
+        lighthouse: function (ctx, u, s) {
+          var cols = ["#e74c3c", "#f7f2e2", "#e74c3c", "#f7f2e2"];
+          for (var i = 0; i < 4; i++) {
+            var w0 = 0.34 - i * 0.045, w1 = 0.34 - (i + 1) * 0.045, y0 = -i * u * 0.17, y1 = -(i + 1) * u * 0.17;
+            poly(ctx, [[-u * w0 / 2, y0], [-u * w1 / 2, y1], [u * w1 / 2, y1], [u * w0 / 2, y0]], i % 2 ? cols[1] : cols[0]);
+            poly(ctx, [[0, y1], [u * w1 / 2, y1], [u * w0 / 2, y0], [0, y0]], shade(i % 2 ? "#f7f2e2" : "#e74c3c", 0.82));
+          }
+          rect(ctx, -u * 0.10, -u * 0.80, u * 0.20, u * 0.12, "#5b6b7a");
+          circ(ctx, 0, -u * 0.74, u * 0.055, "#ffe066");
+          coneRoof(ctx, 0, -u * 0.80, u * 0.14, -u * 0.97, "#34495e");
+          ell(ctx, 0, 0, u * 0.30, u * 0.10, "#9db8c9");
+        },
+        temple: function (ctx, u, s) {
+          var c = s.c1 || "#b03a2e";
+          [-0.30, 0.30].forEach(function (fx) {
+            rect(ctx, fx * u - u * 0.045, -u * 0.62, u * 0.09, u * 0.62, c);
+            rect(ctx, fx * u - u * 0.045, -u * 0.62, u * 0.028, u * 0.62, shade(c, 1.2));
+          });
+          rect(ctx, -u * 0.52, -u * 0.78, u * 1.04, u * 0.10, shade(c, 1.05));
+          rect(ctx, -u * 0.44, -u * 0.58, u * 0.88, u * 0.07, shade(c, 0.9));
+          rect(ctx, -u * 0.52, -u * 0.78, u * 1.04, u * 0.03, shade(c, 1.3));
+        },
+        bridge: function (ctx, u, s) {
+          ctx.beginPath(); ctx.arc(0, u * 0.10, u * 0.52, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.strokeStyle = "#a0764a"; ctx.lineWidth = u * 0.09; ctx.stroke();
+          ctx.beginPath(); ctx.arc(0, u * 0.10, u * 0.52, Math.PI * 1.08, Math.PI * 1.92);
+          ctx.strokeStyle = "#c49a68"; ctx.lineWidth = u * 0.045; ctx.stroke();
+          [-0.34, 0.34].forEach(function (fx) { rect(ctx, fx * u - u * 0.035, -u * 0.34, u * 0.07, u * 0.44, "#8a6238"); });
+          ln(ctx, -u * 0.34, -u * 0.34, -u * 0.05, -u * 0.47, u * 0.014, "#6b4a2a");
+          ln(ctx, u * 0.34, -u * 0.34, u * 0.05, -u * 0.47, u * 0.014, "#6b4a2a");
+          ell(ctx, 0, u * 0.06, u * 0.55, u * 0.10, "rgba(64,138,219,0.35)");
+        },
+        ferris: function (ctx, u, s) {
+          ln(ctx, -u * 0.30, 0, 0, -u * 0.52, u * 0.045, "#8a8f98");
+          ln(ctx, u * 0.30, 0, 0, -u * 0.52, u * 0.045, "#8a8f98");
+          ctx.beginPath(); ctx.arc(0, -u * 0.52, u * 0.40, 0, Math.PI * 2);
+          ctx.strokeStyle = "#5b7fa6"; ctx.lineWidth = u * 0.03; ctx.stroke();
+          var cabCols = ["#e74c3c", "#f2b21b", "#3d9970", "#4a90d9", "#b07fd4", "#f2994a"];
+          for (var i = 0; i < 6; i++) {
+            var a = i * Math.PI / 3 + 0.4, px = Math.cos(a) * u * 0.40, py = -u * 0.52 + Math.sin(a) * u * 0.40;
+            ln(ctx, 0, -u * 0.52, px, py, u * 0.014, "#8a8f98");
+            circ(ctx, px, py, u * 0.055, cabCols[i]);
+          }
+          circ(ctx, 0, -u * 0.52, u * 0.05, "#34495e");
+        },
+        wall: function (ctx, u, s) {
+          boxAt(ctx, u, -0.68, -0.14, 0, 1.36, 0.28, 0.26, "#a89a83");
+          for (var i = 0; i < 6; i++) { var bp = isoPt(-0.60 + i * 0.22, 0, 0.26, u); rect(ctx, bp[0] - u * 0.035, bp[1] - u * 0.07, u * 0.07, u * 0.07, "#978a72"); }
+          boxAt(ctx, u, -0.14, -0.20, 0.26, 0.28, 0.40, 0.22, "#978a72");
+          roofPyr(ctx, u, -0.17, -0.23, 0.26, 0.34, 0.46, 0.22, 0.14, "#6b5a43");
+        },
+        pagoda: function (ctx, u, s) {
+          var lv = [[0.62, 0.30], [0.48, 0.55], [0.34, 0.78]];
+          lv.forEach(function (L, i) {
+            boxAt(ctx, u, -L[0] / 2, -L[0] * 0.36, L[1] - 0.22, L[0], L[0] * 0.72, 0.22, i % 2 ? "#8a4b2a" : "#a0522d");
+            roofPyr(ctx, u, -L[0] / 2 - 0.07, -L[0] * 0.36 - 0.05, L[1] - 0.22, L[0] + 0.14, L[0] * 0.72 + 0.10, 0.22, 0.13, "#4a4a52");
+          });
+          circ(ctx, 0, -u * 1.02, u * 0.03, "#d9a441");
+        },
+        park: function (ctx, u, s) {
+          PAINTERS.tree(ctx, u * 0.8, { k: "tree", c1: "#3e8e4f", o: {} });
+          ctx.save(); ctx.translate(u * 0.30, 0); ctx.scale(0.62, 0.62);
+          PAINTERS.tree(ctx, u, { k: "tree", c1: "#57a773", o: {} });
+          ctx.restore();
+          [-0.16, 0.16].forEach(function (fx) { rect(ctx, fx * u - u * 0.025, -u * 0.34, u * 0.05, u * 0.34, "#8a6238"); });
+          rect(ctx, -u * 0.26, -u * 0.42, u * 0.52, u * 0.09, "#a0764a");
+          rect(ctx, -u * 0.13, -u * 0.395, u * 0.26, u * 0.045, "#f7f2e2");
+        },
+        traffic: function (ctx, u, s) {
+          rect(ctx, -u * 0.02, -u * 0.78, u * 0.04, u * 0.78, "#4a4a52");
+          rect(ctx, -u * 0.09, -u * 1.06, u * 0.18, u * 0.34, "#2e2e35");
+          circ(ctx, 0, -u * 0.965, u * 0.038, "#e74c3c");
+          circ(ctx, 0, -u * 0.875, u * 0.038, "#f2b21b");
+          circ(ctx, 0, -u * 0.785, u * 0.038, "#3d9970");
+        },
+        lamp: function (ctx, u, s) {
+          ln(ctx, -u * 0.10, 0, -u * 0.10, -u * 0.82, u * 0.035, "#4a4a52");
+          ln(ctx, -u * 0.10, -u * 0.82, u * 0.14, -u * 0.82, u * 0.035, "#4a4a52");
+          circ(ctx, u * 0.16, -u * 0.78, u * 0.075, "rgba(255,214,110,0.4)");
+          circ(ctx, u * 0.16, -u * 0.78, u * 0.042, "#ffd66e");
+        },
+        gas: function (ctx, u, s) {
+          [-0.32, 0.32].forEach(function (fx) { rect(ctx, fx * u - u * 0.03, -u * 0.52, u * 0.06, u * 0.52, "#c0392b"); });
+          boxAt(ctx, u, -0.55, -0.24, 0.52, 1.10, 0.48, 0.09, "#f2f2f2");
+          boxAt(ctx, u, -0.10, -0.08, 0, 0.20, 0.16, 0.30, "#e74c3c");
+          var wp = isoPt(0, 0.08, 0.22, u);
+          rect(ctx, wp[0] - u * 0.045, wp[1] - u * 0.06, u * 0.09, u * 0.11, "#f7f2e2");
+        },
+        tree: function (ctx, u, s) {
+          var o = s.o || {};
+          poly(ctx, [[-u * 0.045, 0], [-u * 0.028, -u * 0.34], [u * 0.028, -u * 0.34], [u * 0.045, 0]], "#7a4a2a");
+          poly(ctx, [[0, 0], [u * 0.028, -u * 0.34], [u * 0.045, 0]], "#96622f");
+          var c = s.c1;
+          if (o.canopy === "blossom") c = "#e8a0bf";
+          circ(ctx, -u * 0.16, -u * 0.52, u * 0.21, shade(c, 0.92));
+          circ(ctx, u * 0.17, -u * 0.55, u * 0.20, shade(c, 1.05));
+          circ(ctx, 0, -u * 0.72, u * 0.24, shade(c, 1.14));
+          circ(ctx, -u * 0.05, -u * 0.44, u * 0.17, shade(c, 0.82));
+          if (o.fruit) { [[-0.12, -0.62], [0.10, -0.74], [0.02, -0.5], [-0.2, -0.45], [0.18, -0.58]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.032, o.fruit); }); }
+        },
+        pine: function (ctx, u, s) {
+          var o = s.o || {}, c = s.c1 || "#2e6b3e";
+          rect(ctx, -u * 0.03, -u * 0.22, u * 0.06, u * 0.22, "#7a4a2a");
+          [[0.34, 0.16], [0.27, 0.38], [0.19, 0.60]].forEach(function (t, i) {
+            poly(ctx, [[-u * t[0], -u * t[1]], [u * t[0], -u * t[1]], [0, -u * (t[1] + 0.30)]], shade(c, 1 - i * 0.1));
+            poly(ctx, [[0, -u * (t[1] + 0.30)], [u * t[0], -u * t[1]], [0, -u * t[1]]], shade(c, 0.78 - i * 0.05));
+          });
+          if (o.orn) { [[-0.14, -0.34], [0.12, -0.5], [-0.06, -0.66], [0.08, -0.3], [0, -0.44]].forEach(function (p, i) { circ(ctx, p[0] * u, p[1] * u, u * 0.026, ["#e74c3c", "#f2b21b", "#4a90d9"][i % 3]); }); circ(ctx, 0, -u * 0.93, u * 0.035, "#ffd66e"); }
+        },
+        palm: function (ctx, u, s) {
+          ctx.beginPath(); ctx.moveTo(0, 0); ctx.quadraticCurveTo(u * 0.06, -u * 0.4, u * 0.16, -u * 0.66);
+          ctx.strokeStyle = "#96622f"; ctx.lineWidth = u * 0.055; ctx.lineCap = "round"; ctx.stroke();
+          [[-0.42, -0.60], [-0.24, -0.76], [0.02, -0.82], [0.28, -0.74], [0.44, -0.56]].forEach(function (p) {
+            ctx.beginPath(); ctx.moveTo(u * 0.16, -u * 0.66); ctx.quadraticCurveTo(u * (0.16 + p[0]) * 0.9, u * (p[1] - 0.1), u * (0.16 + p[0]), u * p[1]);
+            ctx.strokeStyle = "#3e8e4f"; ctx.lineWidth = u * 0.035; ctx.stroke();
+          });
+          circ(ctx, u * 0.12, -u * 0.62, u * 0.04, "#7a4a2a");
+          circ(ctx, u * 0.21, -u * 0.60, u * 0.035, "#7a4a2a");
+        },
+        willow: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.04, 0], [-u * 0.02, -u * 0.4], [u * 0.03, -u * 0.4], [u * 0.05, 0]], "#7a4a2a");
+          ell(ctx, 0, -u * 0.52, u * 0.30, u * 0.17, shade(s.c1, 1.1));
+          [-0.24, -0.12, 0, 0.12, 0.24].forEach(function (fx, i) {
+            ctx.beginPath(); ctx.moveTo(fx * u, -u * 0.52);
+            ctx.quadraticCurveTo(fx * u * 1.25, -u * 0.2, fx * u * 1.1, u * (0.02 - (i % 2) * 0.05));
+            ctx.strokeStyle = shade(s.c1, 0.95); ctx.lineWidth = u * 0.028; ctx.lineCap = "round"; ctx.stroke();
+          });
+        },
+        bamboo: function (ctx, u, s) {
+          [-0.16, 0, 0.16].forEach(function (fx, i) {
+            var h = 0.78 - Math.abs(fx) * 0.5;
+            rect(ctx, fx * u - u * 0.022, -u * h, u * 0.044, u * h, i === 1 ? "#57a773" : "#3e8e4f");
+            [0.3, 0.55, 0.8].forEach(function (fy) { rect(ctx, fx * u - u * 0.026, -u * h * fy, u * 0.052, u * 0.012, "#2e6b3e"); });
+            ln(ctx, fx * u, -u * h, fx * u + u * 0.12, -u * (h + 0.07), u * 0.016, "#57a773");
+            ln(ctx, fx * u, -u * h * 0.8, fx * u - u * 0.11, -u * (h * 0.8 + 0.06), u * 0.016, "#57a773");
+          });
+        },
+        cactus: function (ctx, u, s) {
+          rect(ctx, -u * 0.07, -u * 0.66, u * 0.14, u * 0.66, "#3e8e4f");
+          ell(ctx, 0, -u * 0.66, u * 0.07, u * 0.05, "#57a773");
+          rect(ctx, -u * 0.20, -u * 0.44, u * 0.13, u * 0.09, "#3e8e4f");
+          rect(ctx, -u * 0.20, -u * 0.58, u * 0.09, u * 0.20, "#3e8e4f");
+          ell(ctx, -u * 0.155, -u * 0.58, u * 0.045, u * 0.035, "#57a773");
+          rect(ctx, u * 0.07, -u * 0.34, u * 0.12, u * 0.08, "#3e8e4f");
+          rect(ctx, u * 0.11, -u * 0.47, u * 0.08, u * 0.18, "#3e8e4f");
+          circ(ctx, 0, -u * 0.70, u * 0.035, "#e88bb0");
+        },
+        flower: function (ctx, u, s) {
+          var o = s.o || {};
+          ln(ctx, 0, 0, 0, -u * 0.34, u * 0.025, "#3e8e4f");
+          ln(ctx, 0, -u * 0.16, -u * 0.10, -u * 0.22, u * 0.02, "#3e8e4f");
+          ell(ctx, -u * 0.11, -u * 0.22, u * 0.045, u * 0.02, "#57a773");
+          if (o.puff) {
+            circ(ctx, 0, -u * 0.52, u * 0.15, "#f5f2ea");
+            [[-0.08, -0.6], [0.07, -0.63], [0, -0.44], [-0.1, -0.47], [0.1, -0.5]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.018, "#d9d2c0"); });
+            return;
+          }
+          if (o.tulip) {
+            poly(ctx, [[-u * 0.09, -u * 0.36], [-u * 0.09, -u * 0.56], [-u * 0.03, -u * 0.48], [0, -u * 0.58], [u * 0.03, -u * 0.48], [u * 0.09, -u * 0.56], [u * 0.09, -u * 0.36]], s.c1);
+            poly(ctx, [[0, -u * 0.36], [u * 0.09, -u * 0.56], [u * 0.09, -u * 0.36]], shade(s.c1, 0.8));
+            return;
+          }
+          var cy = o.big ? -u * 0.52 : -u * 0.48, pr = o.big ? u * 0.16 : u * 0.085;
+          for (var i = 0; i < (o.big ? 10 : 6); i++) {
+            var a = i * Math.PI / (o.big ? 5 : 3);
+            ell(ctx, Math.cos(a) * pr * 0.95, cy + Math.sin(a) * pr * 0.95, pr * 0.52, pr * 0.30, s.c1);
+          }
+          circ(ctx, 0, cy, pr * 0.62, o.center || "#f2b21b");
+          if (o.big) { [[-0.04, -0.02], [0.05, 0.03], [0, 0.06]].forEach(function (p) { circ(ctx, p[0] * u, cy + p[1] * u, u * 0.016, "#5b3a1a"); }); }
+        },
+        lotus: function (ctx, u, s) {
+          ell(ctx, 0, 0, u * 0.42, u * 0.13, "rgba(64,138,219,0.4)");
+          ell(ctx, -u * 0.18, -u * 0.02, u * 0.16, u * 0.055, "#3e8e4f");
+          ell(ctx, u * 0.20, -u * 0.01, u * 0.13, u * 0.045, "#57a773");
+          var c = s.c1 || "#e88bb0";
+          poly(ctx, [[-u * 0.13, -u * 0.06], [0, -u * 0.30], [u * 0.13, -u * 0.06]], shade(c, 0.9));
+          poly(ctx, [[-u * 0.20, -u * 0.05], [-u * 0.06, -u * 0.22], [-u * 0.02, -u * 0.05]], shade(c, 1.1));
+          poly(ctx, [[u * 0.20, -u * 0.05], [u * 0.06, -u * 0.22], [u * 0.02, -u * 0.05]], shade(c, 1.05));
+          circ(ctx, 0, -u * 0.10, u * 0.035, "#f2b21b");
+        },
+        grass: function (ctx, u, s) {
+          ell(ctx, 0, 0, u * 0.42, u * 0.13, "#6aa84f");
+          ell(ctx, -u * 0.1, -u * 0.02, u * 0.24, u * 0.08, "#7fb95e");
+          [-0.2, -0.08, 0.04, 0.16, 0.26].forEach(function (fx, i) {
+            ln(ctx, fx * u, -u * 0.03, fx * u + (i % 2 ? u * 0.03 : -u * 0.02), -u * (0.16 + (i % 3) * 0.04), u * 0.018, "#57a773");
+          });
+        },
+        bush: function (ctx, u, s) {
+          var c = s.c1 || "#3f7d3a";
+          circ(ctx, -u * 0.18, -u * 0.16, u * 0.20, shade(c, 0.9));
+          circ(ctx, u * 0.18, -u * 0.15, u * 0.19, shade(c, 1.02));
+          circ(ctx, 0, -u * 0.30, u * 0.23, shade(c, 1.12));
+          circ(ctx, u * 0.02, -u * 0.12, u * 0.18, shade(c, 0.8));
+          [[-0.14, -0.3], [0.12, -0.36], [0.02, -0.2]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.028, shade(c, 1.3)); });
+        },
+        mushroom: function (ctx, u, s) {
+          rect(ctx, -u * 0.055, -u * 0.22, u * 0.11, u * 0.22, "#f2e6cf");
+          ctx.beginPath(); ctx.arc(0, -u * 0.20, u * 0.21, Math.PI, 0); ctx.closePath();
+          ctx.fillStyle = s.c1 || "#c0392b"; ctx.fill();
+          poly(ctx, [[0, -u * 0.41], [u * 0.21, -u * 0.20], [0, -u * 0.20]], shade(s.c1 || "#c0392b", 0.8));
+          [[-0.09, -0.3], [0.06, -0.34], [0.12, -0.25]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.026, "#fff"); });
+        },
+        vine: function (ctx, u, s) {
+          ln(ctx, -u * 0.22, 0, -u * 0.22, -u * 0.62, u * 0.025, "#8a6238");
+          ln(ctx, u * 0.22, 0, u * 0.22, -u * 0.62, u * 0.025, "#8a6238");
+          ln(ctx, -u * 0.22, -u * 0.58, u * 0.22, -u * 0.58, u * 0.02, "#8a6238");
+          ctx.beginPath(); ctx.moveTo(-u * 0.22, -u * 0.1); ctx.quadraticCurveTo(0, -u * 0.7, u * 0.22, -u * 0.2);
+          ctx.strokeStyle = "#3e8e4f"; ctx.lineWidth = u * 0.022; ctx.stroke();
+          [[-0.1, -0.42], [0.08, -0.5], [0.0, -0.3]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.05, "#57a773"); });
+          [[-0.05, -0.34], [0.03, -0.28], [-0.01, -0.24], [0.07, -0.36]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.032, "#7d3c98"); });
+        },
+        lavender: function (ctx, u, s) {
+          [-0.16, -0.05, 0.06, 0.17].forEach(function (fx, i) {
+            ln(ctx, fx * u, 0, fx * u * 0.8, -u * 0.34, u * 0.016, "#57a773");
+            ell(ctx, fx * u * 0.8, -u * (0.44 + (i % 2) * 0.05), u * 0.038, u * 0.11, i % 2 ? "#8e6cc8" : "#7d5ba6");
+          });
+          ell(ctx, 0, -u * 0.02, u * 0.22, u * 0.05, "#57a773");
+        },
+        person: function (ctx, u, s) {
+          var o = s.o || {}, skin = "#f2c49b", suit = s.c1 || "#5b7fa6";
+          var k = o.small ? 0.72 : 1.0;
+          ctx.save(); ctx.scale(k, k); ctx.translate(0, o.small ? -u * 0.02 : 0);
+          if (o.cape) poly(ctx, [[-u * 0.05, -u * 0.52], [-u * 0.30, 0], [-u * 0.02, 0]], o.cape);
+          if (o.dress) {
+            poly(ctx, [[-u * 0.10, -u * 0.52], [u * 0.10, -u * 0.52], [u * 0.24, 0], [-u * 0.24, 0]], suit);
+            poly(ctx, [[0, -u * 0.52], [u * 0.10, -u * 0.52], [u * 0.24, 0], [0, 0]], shade(suit, 0.82));
+          } else {
+            rect(ctx, -u * 0.15, -u * 0.30, u * 0.12, u * 0.30, "#4a4a55");
+            rect(ctx, u * 0.03, -u * 0.30, u * 0.12, u * 0.30, "#3c3c46");
+            rect(ctx, -u * 0.17, -u * 0.62, u * 0.34, u * 0.34, suit);
+            rect(ctx, 0, -u * 0.62, u * 0.17, u * 0.34, shade(suit, 0.82));
+            if (o.tie) { poly(ctx, [[-u * 0.03, -u * 0.62], [u * 0.03, -u * 0.62], [0, -u * 0.40]], "#d43d3d"); }
+            if (o.cross) { rect(ctx, -u * 0.015, -u * 0.52, u * 0.03, u * 0.11, "#d43d3d"); rect(ctx, -u * 0.045, -u * 0.485, u * 0.09, u * 0.03, "#d43d3d"); }
+          }
+          ln(ctx, -u * 0.20, -u * 0.58, -u * 0.26, -u * 0.30, u * 0.055, shade(suit, 0.95));
+          ln(ctx, u * 0.20, -u * 0.58, u * 0.26, -u * 0.30, u * 0.055, shade(suit, 0.8));
+          if (o.cane) ln(ctx, u * 0.30, -u * 0.28, u * 0.34, 0, u * 0.025, "#8a6238");
+          if (o.tail) { ctx.beginPath(); ctx.moveTo(-u * 0.16, -u * 0.2); ctx.quadraticCurveTo(-u * 0.34, -u * 0.1, -u * 0.30, u * 0.02); ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = u * 0.035; ctx.lineCap = "round"; ctx.stroke(); }
+          circ(ctx, 0, -u * 0.76, u * 0.115, skin);
+          circ(ctx, u * 0.045, -u * 0.735, u * 0.10, shade(skin, 0.94));
+          if (o.monkey) { circ(ctx, -u * 0.115, -u * 0.78, u * 0.04, "#c98a4b"); circ(ctx, u * 0.115, -u * 0.78, u * 0.04, "#c98a4b"); }
+          var hair = o.hair || "#5b4632";
+          if (!o.hat && !o.buns) { ctx.beginPath(); ctx.arc(0, -u * 0.775, u * 0.115, Math.PI * 1.02, Math.PI * 1.98); ctx.closePath(); ctx.fillStyle = hair; ctx.fill(); }
+          if (o.beard) {
+            ctx.beginPath(); ctx.arc(0, -u * 0.72, u * 0.105, Math.PI * 0.1, Math.PI * 0.9); ctx.closePath();
+            ctx.fillStyle = o.beard; ctx.fill();
+            rect(ctx, -u * 0.05, -u * 0.72, u * 0.10, u * (o.beardLong ? 0.22 : 0.07), o.beard);
+          }
+          if (o.hat === "cap") { ctx.beginPath(); ctx.arc(0, -u * 0.79, u * 0.12, Math.PI, 0); ctx.closePath(); ctx.fillStyle = o.hatC || "#2e5f8a"; ctx.fill(); rect(ctx, -u * 0.02, -u * 0.80, u * 0.20, u * 0.03, o.hatC || "#2e5f8a"); }
+          if (o.hat === "helmet") { ctx.beginPath(); ctx.arc(0, -u * 0.78, u * 0.13, Math.PI, 0); ctx.closePath(); ctx.fillStyle = o.hatC || "#f2b21b"; ctx.fill(); rect(ctx, -u * 0.14, -u * 0.79, u * 0.28, u * 0.03, o.hatC || "#f2b21b"); }
+          if (o.hat === "chef") { rect(ctx, -u * 0.09, -u * 1.0, u * 0.18, u * 0.16, "#fff"); circ(ctx, -u * 0.06, -u * 1.0, u * 0.06, "#fff"); circ(ctx, u * 0.05, -u * 1.02, u * 0.065, "#fff"); }
+          if (o.hat === "straw") { ell(ctx, 0, -u * 0.83, u * 0.20, u * 0.05, "#e8cf8a"); ctx.beginPath(); ctx.arc(0, -u * 0.83, u * 0.10, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#dcb95e"; ctx.fill(); }
+          if (o.hat === "beret") { ell(ctx, u * 0.02, -u * 0.86, u * 0.13, u * 0.045, o.hatC || "#7a3b4d"); }
+          if (o.hat === "santa") { poly(ctx, [[-u * 0.11, -u * 0.84], [u * 0.11, -u * 0.84], [u * 0.02, -u * 1.04], [u * 0.16, -u * 0.92]], "#c0392b"); rect(ctx, -u * 0.12, -u * 0.87, u * 0.24, u * 0.045, "#fff"); circ(ctx, u * 0.16, -u * 0.92, u * 0.035, "#fff"); }
+          if (o.hat === "band") { rect(ctx, -u * 0.115, -u * 0.86, u * 0.23, u * 0.05, "#d9a441"); }
+          if (o.crown) { poly(ctx, [[-u * 0.11, -u * 0.86], [-u * 0.11, -u * 0.99], [-u * 0.05, -u * 0.91], [0, -u * 1.01], [u * 0.05, -u * 0.91], [u * 0.11, -u * 0.99], [u * 0.11, -u * 0.86]], "#f2c21b"); circ(ctx, 0, -u * 0.90, u * 0.02, "#d43d5f"); }
+          if (o.buns) { circ(ctx, -u * 0.10, -u * 0.86, u * 0.05, "#3a2e28"); circ(ctx, u * 0.10, -u * 0.86, u * 0.05, "#3a2e28"); circ(ctx, -u * 0.10, -u * 0.86, u * 0.02, "#d43d3d"); circ(ctx, u * 0.10, -u * 0.86, u * 0.02, "#d43d3d"); }
+          if (o.backpack) { rect(ctx, -u * 0.235, -u * 0.58, u * 0.06, u * 0.24, "#d9534f"); rect(ctx, u * 0.175, -u * 0.58, u * 0.06, u * 0.24, "#d9534f"); }
+          ctx.restore();
+        },
+        robot: function (ctx, u, s) {
+          rect(ctx, -u * 0.13, -u * 0.26, u * 0.10, u * 0.26, "#7d8894");
+          rect(ctx, u * 0.03, -u * 0.26, u * 0.10, u * 0.26, "#69737e");
+          boxAt(ctx, u, -0.20, -0.11, 0.26, 0.40, 0.22, 0.34, "#aeb9c4");
+          ln(ctx, -u * 0.24, -u * 0.52, -u * 0.32, -u * 0.24, u * 0.05, "#8b98a5");
+          ln(ctx, u * 0.24, -u * 0.52, u * 0.32, -u * 0.24, u * 0.05, "#7d8894");
+          boxAt(ctx, u, -0.15, -0.10, 0.62, 0.30, 0.20, 0.24, "#c3cedb");
+          circ(ctx, -u * 0.055, -u * 0.75, u * 0.028, "#34495e");
+          circ(ctx, u * 0.055, -u * 0.75, u * 0.028, "#34495e");
+          ln(ctx, 0, -u * 0.86, 0, -u * 0.97, u * 0.018, "#69737e");
+          circ(ctx, 0, -u * 0.99, u * 0.03, "#e74c3c");
+          rect(ctx, -u * 0.07, -u * 0.47, u * 0.14, u * 0.05, "#ffd66e");
+        },
+        angel: function (ctx, u, s) {
+          ell(ctx, -u * 0.22, -u * 0.52, u * 0.16, u * 0.07, "#eef2f7");
+          ell(ctx, u * 0.22, -u * 0.52, u * 0.16, u * 0.07, "#dfe7ef");
+          ctx.save(); ctx.translate(0, u * 0.06);
+          PAINTERS.person(ctx, u, { k: "person", c1: "#f4f6f8", o: { dress: true, hair: "#d9a441" } });
+          ctx.restore();
+          ctx.beginPath(); ctx.ellipse(0, -u * 0.97, u * 0.09, u * 0.028, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "#f2c21b"; ctx.lineWidth = u * 0.02; ctx.stroke();
+        },
+        fairy: function (ctx, u, s) {
+          ell(ctx, -u * 0.15, -u * 0.42, u * 0.11, u * 0.045, "rgba(190,225,250,0.85)");
+          ell(ctx, u * 0.15, -u * 0.42, u * 0.11, u * 0.045, "rgba(170,210,245,0.85)");
+          ctx.save(); ctx.scale(0.66, 0.66);
+          PAINTERS.person(ctx, u, { k: "person", c1: "#7fb069", o: { dress: true, hair: "#8a5a33" } });
+          ctx.restore();
+          ln(ctx, u * 0.2, -u * 0.3, u * 0.3, -u * 0.48, u * 0.016, "#d9a441");
+          circ(ctx, u * 0.31, -u * 0.50, u * 0.022, "#ffd66e");
+        },
+        monster: function (ctx, u, s) {
+          var c = s.c1 || "#7a5ba6";
+          poly(ctx, [[-u * 0.16, -u * 0.62], [-u * 0.24, -u * 0.80], [-u * 0.06, -u * 0.72]], "#e8e0cc");
+          poly(ctx, [[u * 0.16, -u * 0.62], [u * 0.24, -u * 0.80], [u * 0.06, -u * 0.72]], "#e8e0cc");
+          ell(ctx, 0, -u * 0.34, u * 0.30, u * 0.36, c);
+          ell(ctx, u * 0.08, -u * 0.30, u * 0.22, u * 0.30, shade(c, 0.85));
+          circ(ctx, -u * 0.09, -u * 0.44, u * 0.075, "#fff");
+          circ(ctx, u * 0.11, -u * 0.44, u * 0.075, "#fff");
+          circ(ctx, -u * 0.09, -u * 0.44, u * 0.035, "#2e2e35");
+          circ(ctx, u * 0.11, -u * 0.44, u * 0.035, "#2e2e35");
+          poly(ctx, [[-u * 0.10, -u * 0.22], [-u * 0.04, -u * 0.22], [-u * 0.07, -u * 0.15]], "#fff");
+          poly(ctx, [[u * 0.03, -u * 0.22], [u * 0.09, -u * 0.22], [u * 0.06, -u * 0.15]], "#fff");
+          ln(ctx, -u * 0.30, -u * 0.4, -u * 0.40, -u * 0.2, u * 0.05, shade(c, 0.9));
+          ln(ctx, u * 0.30, -u * 0.4, u * 0.40, -u * 0.2, u * 0.05, shade(c, 0.8));
+        },
+        quad: function (ctx, u, s) {
+          var o = s.o || {}, c = s.c1 || "#b07a45";
+          var big = o.big ? 1.12 : o.small ? 0.8 : 1.0;
+          ctx.save(); ctx.scale(big, big);
+          var legC = shade(c, 0.78), legC2 = shade(c, 0.62);
+          rect(ctx, -u * 0.26, -u * 0.30, u * 0.075, u * 0.30, legC2);
+          rect(ctx, u * 0.16, -u * 0.30, u * 0.075, u * 0.30, legC2);
+          rect(ctx, -u * 0.33, -u * 0.32, u * 0.085, u * 0.32, legC);
+          rect(ctx, u * 0.24, -u * 0.32, u * 0.085, u * 0.32, legC);
+          if (o.tail === "bushy") { ell(ctx, -u * 0.44, -u * 0.52, u * 0.13, u * 0.24, shade(c, 1.05)); ell(ctx, -u * 0.44, -u * 0.70, u * 0.10, u * 0.10, "#f7f2e2"); }
+          else if (o.tail === "up") { ctx.beginPath(); ctx.moveTo(-u * 0.36, -u * 0.52); ctx.quadraticCurveTo(-u * 0.5, -u * 0.8, -u * 0.4, -u * 0.92); ctx.strokeStyle = shade(c, 0.9); ctx.lineWidth = u * 0.045; ctx.lineCap = "round"; ctx.stroke(); }
+          else if (o.tail === "curl") { ctx.beginPath(); ctx.arc(-u * 0.42, -u * 0.62, u * 0.09, Math.PI * 0.5, Math.PI * 2.2); ctx.strokeStyle = shade(c, 0.85); ctx.lineWidth = u * 0.04; ctx.stroke(); }
+          else { ctx.beginPath(); ctx.moveTo(-u * 0.37, -u * 0.55); ctx.quadraticCurveTo(-u * 0.48, -u * 0.35, -u * 0.44, -u * 0.12); ctx.strokeStyle = o.maneC || shade(c, 0.8); ctx.lineWidth = u * 0.05; ctx.stroke(); }
+          ell(ctx, 0, -u * 0.50, u * 0.38, u * 0.21, c);
+          ell(ctx, u * 0.10, -u * 0.47, u * 0.28, u * 0.17, shade(c, 0.9));
+          if (o.wool) { [[-0.24, -0.58], [-0.08, -0.66], [0.10, -0.64], [0.24, -0.56], [0, -0.52]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.115, shade(c, 1.04)); }); }
+          if (o.stripes) { [-0.18, -0.02, 0.14].forEach(function (fx) { ctx.beginPath(); ctx.arc(fx * u, -u * 0.56, u * 0.09, Math.PI * 1.15, Math.PI * 1.85); ctx.strokeStyle = "rgba(40,30,20,0.55)"; ctx.lineWidth = u * 0.03; ctx.stroke(); }); }
+          if (o.mane === "horse") { poly(ctx, [[u * 0.26, -u * 0.78], [u * 0.40, -u * 0.52], [u * 0.30, -u * 0.50], [u * 0.18, -u * 0.72]], o.maneC || "#5b3a1a"); }
+          var hx = u * 0.40, hy = -u * 0.62;
+          if (o.trunk) {
+            ell(ctx, hx, hy, u * 0.17, u * 0.19, shade(c, 1.02));
+            ell(ctx, hx - u * 0.13, hy - u * 0.02, u * 0.10, u * 0.13, shade(c, 0.9));
+            ctx.beginPath(); ctx.moveTo(hx + u * 0.10, hy + u * 0.05); ctx.quadraticCurveTo(hx + u * 0.22, hy + u * 0.28, hx + u * 0.13, hy + u * 0.44);
+            ctx.strokeStyle = shade(c, 0.95); ctx.lineWidth = u * 0.07; ctx.lineCap = "round"; ctx.stroke();
+            poly(ctx, [[hx + u * 0.02, hy + u * 0.10], [hx + u * 0.09, hy + u * 0.10], [hx + u * 0.05, hy + u * 0.20]], "#f7f2e2");
+          } else {
+            ell(ctx, hx, hy, u * 0.155, u * 0.125, shade(c, 1.06));
+            ell(ctx, hx + u * 0.10, hy + u * 0.045, u * 0.085, u * 0.065, shade(c, 1.12));
+            if (o.longEars) { ell(ctx, hx - u * 0.05, hy - u * 0.24, u * 0.035, u * 0.13, shade(c, 1.02)); ell(ctx, hx + u * 0.04, hy - u * 0.25, u * 0.035, u * 0.13, shade(c, 1.08)); }
+            else {
+              poly(ctx, [[hx - u * 0.10, hy - u * 0.08], [hx - u * 0.13, hy - u * 0.20], [hx - u * 0.02, hy - u * 0.13]], shade(c, 0.92));
+              poly(ctx, [[hx + u * 0.03, hy - u * 0.11], [hx + u * 0.06, -u * 0.86], [hx + u * 0.12, hy - u * 0.08]], shade(c, 0.98));
+            }
+            circ(ctx, hx + u * 0.055, hy - u * 0.02, u * 0.018, "#2e2e35");
+          }
+          if (o.mane === "lion") { circ(ctx, hx - u * 0.02, hy, u * 0.21, "#a05a2c"); circ(ctx, hx, hy, u * 0.145, shade(c, 1.08)); circ(ctx, hx + u * 0.05, hy - u * 0.02, u * 0.018, "#2e2e35"); }
+          if (o.antlers) {
+            ln(ctx, hx - u * 0.02, hy - u * 0.10, hx - u * 0.10, hy - u * 0.30, u * 0.022, "#8a6238");
+            ln(ctx, hx - u * 0.10, hy - u * 0.22, hx - u * 0.18, hy - u * 0.28, u * 0.018, "#8a6238");
+            ln(ctx, hx + u * 0.06, hy - u * 0.11, hx + u * 0.10, hy - u * 0.32, u * 0.022, "#8a6238");
+            ln(ctx, hx + u * 0.10, hy - u * 0.24, hx + u * 0.19, hy - u * 0.29, u * 0.018, "#8a6238");
+          }
+          if (o.horn) { poly(ctx, [[hx + u * 0.02, hy - u * 0.10], [hx + u * 0.09, hy - u * 0.30], [hx + u * 0.12, hy - u * 0.09]], "#f2d06b"); }
+          if (o.panda) {
+            ell(ctx, 0, -u * 0.50, u * 0.38, u * 0.21, "#f7f5f0");
+            ell(ctx, hx, hy, u * 0.15, u * 0.12, "#f7f5f0");
+            circ(ctx, hx - u * 0.10, hy - u * 0.10, u * 0.045, "#2e2e35");
+            circ(ctx, hx + u * 0.10, hy - u * 0.10, u * 0.045, "#2e2e35");
+            ell(ctx, hx + u * 0.03, hy - u * 0.01, u * 0.045, u * 0.03, "#2e2e35");
+          }
+          if (o.face) { ell(ctx, hx + u * 0.02, hy + u * 0.01, u * 0.09, u * 0.075, "#e8c39a"); }
+          ctx.restore();
+        },
+        bird: function (ctx, u, s) {
+          var o = s.o || {}, c = s.c1 || "#4a90d9";
+          if (o.fan) {
+            for (var i = 0; i < 7; i++) {
+              var a = Math.PI * (1.08 + i * 0.14), fx = -u * 0.18 + Math.cos(a) * u * 0.30, fy = -u * 0.42 + Math.sin(a) * u * 0.30;
+              ell(ctx, fx, fy, u * 0.075, u * 0.13, i % 2 ? "#2e8a7a" : "#35a08a");
+              circ(ctx, fx, fy - u * 0.05, u * 0.028, "#f2c21b");
+            }
+          }
+          if (o.spread) {
+            poly(ctx, [[-u * 0.05, -u * 0.5], [-u * 0.52, -u * 0.78], [-u * 0.44, -u * 0.38]], shade(c, 0.9));
+            poly(ctx, [[u * 0.08, -u * 0.52], [u * 0.48, -u * 0.72], [u * 0.40, -u * 0.34]], shade(c, 0.8));
+          }
+          poly(ctx, [[-u * 0.16, -u * 0.34], [-u * 0.34, -u * 0.18], [-u * 0.12, -u * 0.20]], shade(c, 0.85));
+          if (o.phoenix) {
+            poly(ctx, [[-u * 0.14, -u * 0.30], [-u * 0.40, -u * 0.02], [-u * 0.20, -u * 0.16]], "#e67e22");
+            poly(ctx, [[-u * 0.10, -u * 0.28], [-u * 0.30, u * 0.04], [-u * 0.12, -u * 0.12]], "#d43d3d");
+          }
+          ell(ctx, 0, -u * 0.36, u * 0.21, u * 0.145, c);
+          ell(ctx, u * 0.05, -u * 0.33, u * 0.15, u * 0.10, shade(c, 0.9));
+          if (!o.spread) poly(ctx, [[-u * 0.02, -u * 0.44], [u * 0.14, -u * 0.30], [-u * 0.08, -u * 0.26]], shade(c, 0.78));
+          if (o.neck) {
+            ctx.beginPath(); ctx.moveTo(u * 0.10, -u * 0.40); ctx.quadraticCurveTo(u * 0.30, -u * 0.52, u * 0.22, -u * 0.72);
+            ctx.strokeStyle = c; ctx.lineWidth = u * 0.075; ctx.lineCap = "round"; ctx.stroke();
+            circ(ctx, u * 0.23, -u * 0.74, u * 0.065, c);
+            poly(ctx, [[u * 0.27, -u * 0.76], [u * 0.38, -u * 0.72], [u * 0.27, -u * 0.69]], "#e67e22");
+            circ(ctx, u * 0.21, -u * 0.755, u * 0.014, "#2e2e35");
+          } else {
+            circ(ctx, u * 0.17, -u * 0.50, u * 0.085, shade(c, 1.08));
+            poly(ctx, [[u * 0.23, -u * 0.52], [u * 0.36, -u * 0.47], [u * 0.23, -u * 0.44]], "#f2994a");
+            circ(ctx, u * 0.15, -u * 0.52, u * 0.016, "#2e2e35");
+            if (o.crest) { ln(ctx, u * 0.15, -u * 0.58, u * 0.12, -u * 0.68, u * 0.02, shade(c, 0.8)); circ(ctx, u * 0.12, -u * 0.69, u * 0.022, "#d43d3d"); }
+            if (o.phoenix) { ln(ctx, u * 0.17, -u * 0.58, u * 0.15, -u * 0.70, u * 0.018, "#d9a441"); ln(ctx, u * 0.20, -u * 0.57, u * 0.22, -u * 0.68, u * 0.018, "#d9a441"); }
+          }
+          ln(ctx, -u * 0.03, -u * 0.22, -u * 0.03, -u * 0.02, u * 0.016, "#e67e22");
+          ln(ctx, u * 0.06, -u * 0.22, u * 0.06, -u * 0.02, u * 0.016, "#e67e22");
+        },
+        penguin: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.36, u * 0.21, u * 0.36, "#2e3440");
+          ell(ctx, 0, -u * 0.30, u * 0.135, u * 0.26, "#f7f5f0");
+          ell(ctx, -u * 0.22, -u * 0.38, u * 0.05, u * 0.16, "#232833");
+          ell(ctx, u * 0.22, -u * 0.38, u * 0.05, u * 0.16, "#232833");
+          circ(ctx, -u * 0.05, -u * 0.60, u * 0.018, "#fff");
+          circ(ctx, u * 0.05, -u * 0.60, u * 0.018, "#fff");
+          poly(ctx, [[-u * 0.035, -u * 0.56], [u * 0.035, -u * 0.56], [0, -u * 0.50]], "#f2994a");
+          ell(ctx, -u * 0.07, -u * 0.01, u * 0.07, u * 0.025, "#f2994a");
+          ell(ctx, u * 0.07, -u * 0.01, u * 0.07, u * 0.025, "#f2994a");
+        },
+        fish: function (ctx, u, s) {
+          var c = s.c1 || "#f2994a";
+          ell(ctx, 0, -u * 0.16, u * 0.46, u * 0.10, "rgba(64,138,219,0.30)");
+          ell(ctx, 0, -u * 0.30, u * 0.27, u * 0.115, c);
+          ell(ctx, u * 0.06, -u * 0.27, u * 0.19, u * 0.08, shade(c, 0.88));
+          poly(ctx, [[-u * 0.24, -u * 0.30], [-u * 0.40, -u * 0.44], [-u * 0.40, -u * 0.16]], shade(c, 0.85));
+          poly(ctx, [[-u * 0.02, -u * 0.40], [u * 0.08, -u * 0.50], [u * 0.10, -u * 0.39]], shade(c, 0.9));
+          circ(ctx, u * 0.17, -u * 0.33, u * 0.022, "#2e2e35");
+          if (s.o && s.o.spots) { circ(ctx, -u * 0.05, -u * 0.34, u * 0.035, "#f7f2e2"); circ(ctx, u * 0.08, -u * 0.25, u * 0.028, "#f7f2e2"); }
+        },
+        dolphin: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.10, u * 0.46, u * 0.09, "rgba(64,138,219,0.30)");
+          ctx.beginPath(); ctx.arc(0, -u * 0.05, u * 0.34, Math.PI * 1.15, Math.PI * 1.95);
+          ctx.strokeStyle = "#7fa8c9"; ctx.lineWidth = u * 0.11; ctx.lineCap = "round"; ctx.stroke();
+          poly(ctx, [[-u * 0.30, -u * 0.30], [-u * 0.44, -u * 0.40], [-u * 0.42, -u * 0.22]], "#6b96bd");
+          poly(ctx, [[u * 0.02, -u * 0.40], [u * 0.10, -u * 0.50], [u * 0.14, -u * 0.38]], "#6b96bd");
+          poly(ctx, [[u * 0.30, -u * 0.30 - u * 0.58], [u * 0.44, -u * 0.30], [u * 0.31, -u * 0.22]], "#7fa8c9");
+          circ(ctx, u * 0.30, -u * 0.315, u * 0.016, "#2e2e35");
+        },
+        snake: function (ctx, u, s) {
+          ctx.beginPath(); ctx.moveTo(-u * 0.36, -u * 0.06);
+          ctx.bezierCurveTo(-u * 0.1, -u * 0.22, u * 0.05, u * 0.02, u * 0.14, -u * 0.14);
+          ctx.strokeStyle = s.c1 || "#4d9a4d"; ctx.lineWidth = u * 0.075; ctx.lineCap = "round"; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(u * 0.14, -u * 0.14); ctx.quadraticCurveTo(u * 0.24, -u * 0.26, u * 0.28, -u * 0.38);
+          ctx.strokeStyle = shade(s.c1 || "#4d9a4d", 1.08); ctx.lineWidth = u * 0.07; ctx.stroke();
+          ell(ctx, u * 0.29, -u * 0.41, u * 0.075, u * 0.055, shade(s.c1 || "#4d9a4d", 1.15));
+          ln(ctx, u * 0.35, -u * 0.42, u * 0.44, -u * 0.46, u * 0.014, "#d43d3d");
+          ln(ctx, u * 0.35, -u * 0.42, u * 0.43, -u * 0.37, u * 0.014, "#d43d3d");
+          circ(ctx, u * 0.27, -u * 0.43, u * 0.013, "#2e2e35");
+        },
+        dragon: function (ctx, u, s) {
+          var c = "#3d9970";
+          ctx.beginPath(); ctx.moveTo(-u * 0.38, -u * 0.10);
+          ctx.bezierCurveTo(-u * 0.15, -u * 0.34, u * 0.10, -u * 0.02, u * 0.22, -u * 0.30);
+          ctx.strokeStyle = c; ctx.lineWidth = u * 0.10; ctx.lineCap = "round"; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-u * 0.38, -u * 0.10);
+          ctx.bezierCurveTo(-u * 0.15, -u * 0.30, u * 0.10, u * 0.02, u * 0.22, -u * 0.26);
+          ctx.strokeStyle = "#e8c95a"; ctx.lineWidth = u * 0.035; ctx.stroke();
+          [[-0.30, -0.16], [0.0, -0.16], [0.16, -0.28]].forEach(function (p) { poly(ctx, [[p[0] * u, p[1] * u], [p[0] * u + u * 0.04, p[1] * u - u * 0.09], [p[0] * u + u * 0.08, p[1] * u]], "#d43d3d"); });
+          ell(ctx, u * 0.31, -u * 0.40, u * 0.10, u * 0.075, shade(c, 1.1));
+          poly(ctx, [[u * 0.24, -u * 0.45], [u * 0.20, -u * 0.58], [u * 0.29, -u * 0.48]], "#f2d06b");
+          poly(ctx, [[u * 0.36, -u * 0.46], [u * 0.38, -u * 0.58], [u * 0.41, -u * 0.45]], "#f2d06b");
+          ln(ctx, u * 0.38, -u * 0.40, u * 0.48, -u * 0.44, u * 0.014, "#f7f2e2");
+          ln(ctx, u * 0.38, -u * 0.36, u * 0.47, -u * 0.34, u * 0.014, "#f7f2e2");
+          circ(ctx, u * 0.29, -u * 0.43, u * 0.016, "#2e2e35");
+          poly(ctx, [[-u * 0.38, -u * 0.10], [-u * 0.50, -u * 0.20], [-u * 0.46, -u * 0.02]], "#d43d3d");
+        },
+        turtle: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.06, u * 0.40, u * 0.10, "rgba(64,138,219,0.25)");
+          ell(ctx, -u * 0.30, -u * 0.06, u * 0.10, u * 0.04, "#7a9a4d");
+          ell(ctx, u * 0.28, -u * 0.05, u * 0.10, u * 0.04, "#7a9a4d");
+          ctx.beginPath(); ctx.arc(0, -u * 0.08, u * 0.27, Math.PI, 0); ctx.closePath();
+          ctx.fillStyle = "#6b8a3d"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -u * 0.08, u * 0.27, Math.PI, 0); ctx.closePath();
+          ctx.fillStyle = "rgba(0,0,0,0.10)"; ctx.fill();
+          poly(ctx, [[-u * 0.14, -u * 0.30], [0, -u * 0.38], [u * 0.14, -u * 0.30], [0, -u * 0.20]], "#86a04e");
+          circ(ctx, u * 0.33, -u * 0.13, u * 0.055, "#86a04e");
+          circ(ctx, u * 0.345, -u * 0.145, u * 0.013, "#2e2e35");
+        },
+        shell: function (ctx, u, s) {
+          var c = s.c1 || "#e8a58b";
+          ctx.beginPath(); ctx.arc(0, -u * 0.10, u * 0.26, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath();
+          ctx.fillStyle = c; ctx.fill();
+          [-0.16, -0.05, 0.06, 0.17].forEach(function (fx) { ln(ctx, fx * u, -u * 0.34 + Math.abs(fx) * u * 0.4, fx * u * 0.4, -u * 0.08, u * 0.014, shade(c, 0.8)); });
+          ell(ctx, 0, -u * 0.08, u * 0.27, u * 0.05, shade(c, 0.85));
+          if (s.o && s.o.pearl) circ(ctx, 0, -u * 0.16, u * 0.05, "#fdfdf8");
+        },
+        butterfly: function (ctx, u, s) {
+          var c = s.c1 || "#b07fd4";
+          ell(ctx, -u * 0.16, -u * 0.42, u * 0.15, u * 0.10, shade(c, 1.05));
+          ell(ctx, u * 0.16, -u * 0.42, u * 0.15, u * 0.10, shade(c, 1.05));
+          ell(ctx, -u * 0.13, -u * 0.24, u * 0.11, u * 0.08, shade(c, 0.85));
+          ell(ctx, u * 0.13, -u * 0.24, u * 0.11, u * 0.08, shade(c, 0.85));
+          circ(ctx, -u * 0.16, -u * 0.42, u * 0.035, "#f2c21b");
+          circ(ctx, u * 0.16, -u * 0.42, u * 0.035, "#f2c21b");
+          ell(ctx, 0, -u * 0.32, u * 0.035, u * 0.14, "#3a2e3f");
+          ln(ctx, 0, -u * 0.45, -u * 0.08, -u * 0.56, u * 0.014, "#3a2e3f");
+          ln(ctx, 0, -u * 0.45, u * 0.08, -u * 0.56, u * 0.014, "#3a2e3f");
+        },
+        bee: function (ctx, u, s) {
+          ell(ctx, -u * 0.08, -u * 0.44, u * 0.11, u * 0.07, "rgba(220,238,250,0.9)");
+          ell(ctx, u * 0.10, -u * 0.46, u * 0.10, u * 0.06, "rgba(220,238,250,0.9)");
+          ell(ctx, 0, -u * 0.30, u * 0.20, u * 0.13, "#f2c21b");
+          [-0.08, 0.03].forEach(function (fx) { ctx.beginPath(); ctx.arc(fx * u, -u * 0.31, u * 0.075, Math.PI * 0.6, Math.PI * 1.4); ctx.strokeStyle = "#3a2e28"; ctx.lineWidth = u * 0.045; ctx.stroke(); });
+          poly(ctx, [[-u * 0.19, -u * 0.30], [-u * 0.27, -u * 0.26], [-u * 0.19, -u * 0.22]], "#3a2e28");
+          circ(ctx, u * 0.13, -u * 0.33, u * 0.018, "#2e2e35");
+        },
+        spider: function (ctx, u, s) {
+          [[-0.30, -0.06, -0.42, -0.22], [-0.32, -0.16, -0.46, -0.16], [-0.28, -0.26, -0.40, -0.36], [0.30, -0.06, 0.42, -0.22], [0.32, -0.16, 0.46, -0.16], [0.28, -0.26, 0.40, -0.36], [-0.2, -0.02, -0.3, 0.05], [0.2, -0.02, 0.3, 0.05]].forEach(function (L) {
+            ln(ctx, L[0] * u, L[1] * u, L[2] * u, L[3] * u, u * 0.022, "#3a3230");
+          });
+          circ(ctx, 0, -u * 0.16, u * 0.15, "#4a4038");
+          circ(ctx, u * 0.10, -u * 0.13, u * 0.085, "#5a4c42");
+          circ(ctx, u * 0.075, -u * 0.155, u * 0.016, "#e74c3c");
+          circ(ctx, u * 0.125, -u * 0.155, u * 0.016, "#e74c3c");
+        },
+        whale: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.08, u * 0.48, u * 0.10, "rgba(64,138,219,0.35)");
+          ell(ctx, 0, -u * 0.30, u * 0.38, u * 0.19, "#5b84ad");
+          ell(ctx, u * 0.04, -u * 0.22, u * 0.30, u * 0.11, "#8fb0cc");
+          poly(ctx, [[-u * 0.34, -u * 0.34], [-u * 0.50, -u * 0.48], [-u * 0.47, -u * 0.26], [-u * 0.36, -u * 0.22]], "#4a739c");
+          poly(ctx, [[u * 0.02, -u * 0.26], [u * 0.12, -u * 0.14], [u * 0.0, -u * 0.15]], "#4a739c");
+          circ(ctx, u * 0.24, -u * 0.34, u * 0.018, "#1f2c3a");
+          [-0.05, 0.02, 0.09].forEach(function (fx, i) { ln(ctx, fx * u, -u * 0.50, fx * u - u * 0.03, -u * (0.62 + i * 0.03), u * 0.016, "rgba(140,190,235,0.8)"); });
+        },
+        moon: function (ctx, u, s) {
+          ctx.beginPath();
+          ctx.arc(0, -u * 0.42, u * 0.30, Math.PI * 0.42, Math.PI * 1.58);
+          ctx.arc(u * 0.17, -u * 0.46, u * 0.24, Math.PI * 1.45, Math.PI * 0.55, true);
+          ctx.closePath(); ctx.fillStyle = "#f2d06b"; ctx.fill();
+          circ(ctx, u * 0.26, -u * 0.70, u * 0.028, "#ffd66e");
+          circ(ctx, -u * 0.28, -u * 0.62, u * 0.02, "#ffd66e");
+        },
+        star: function (ctx, u, s) {
+          var pts = [];
+          for (var i = 0; i < 10; i++) {
+            var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? u * 0.13 : u * 0.30;
+            pts.push([Math.cos(a) * r, -u * 0.42 + Math.sin(a) * r]);
+          }
+          poly(ctx, pts, "#f2c21b");
+          poly(ctx, pts.slice(0, 5), "#e8ae15");
+          circ(ctx, u * 0.3, -u * 0.66, u * 0.02, "#ffd66e");
+          circ(ctx, -u * 0.32, -u * 0.3, u * 0.016, "#ffd66e");
+        },
+        rainbow: function (ctx, u, s) {
+          var cols = ["#e74c3c", "#f2994a", "#f2c21b", "#3d9970", "#4a90d9"];
+          cols.forEach(function (c, i) {
+            ctx.beginPath(); ctx.arc(0, -u * 0.06, u * (0.42 - i * 0.055), Math.PI, 0);
+            ctx.strokeStyle = c; ctx.lineWidth = u * 0.05; ctx.stroke();
+          });
+          ell(ctx, -u * 0.42, -u * 0.04, u * 0.14, u * 0.07, "#f7f5f0");
+          ell(ctx, u * 0.42, -u * 0.04, u * 0.14, u * 0.07, "#eef0ea");
+        },
+        chest: function (ctx, u, s) {
+          boxAt(ctx, u, -0.30, -0.16, 0, 0.60, 0.32, 0.24, "#8a5a33");
+          var tp = isoPt(0, 0, 0.24, u);
+          ctx.beginPath(); ctx.arc(tp[0], tp[1], u * 0.185, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#a06a3a"; ctx.fill();
+          rect(ctx, tp[0] - u * 0.035, tp[1] - u * 0.02, u * 0.07, u * 0.10, "#f2c21b");
+          circ(ctx, tp[0], tp[1] + u * 0.03, u * 0.016, "#8a6d1a");
+        },
+        crystal: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.16, 0], [u * 0.16, 0], [u * 0.08, -u * 0.12], [-u * 0.08, -u * 0.12]], "#7a4a2a");
+          circ(ctx, 0, -u * 0.34, u * 0.21, "rgba(165,205,240,0.85)");
+          circ(ctx, 0, -u * 0.34, u * 0.21, "rgba(140,185,235,0.35)");
+          ell(ctx, -u * 0.07, -u * 0.42, u * 0.06, u * 0.045, "rgba(255,255,255,0.75)");
+          circ(ctx, u * 0.26, -u * 0.52, u * 0.016, "#bcd9f5");
+          circ(ctx, -u * 0.28, -u * 0.3, u * 0.013, "#bcd9f5");
+        },
+        wand: function (ctx, u, s) {
+          ln(ctx, -u * 0.16, 0, u * 0.10, -u * 0.52, u * 0.028, "#8a5a33");
+          var pts = [];
+          for (var i = 0; i < 10; i++) {
+            var a = -Math.PI / 2 + i * Math.PI / 5, r = i % 2 ? u * 0.05 : u * 0.115;
+            pts.push([u * 0.13 + Math.cos(a) * r, -u * 0.60 + Math.sin(a) * r]);
+          }
+          poly(ctx, pts, "#f2c21b");
+          circ(ctx, -u * 0.24, -u * 0.44, u * 0.016, "#ffd66e");
+          circ(ctx, u * 0.28, -u * 0.36, u * 0.013, "#ffd66e");
+        },
+        crown: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.26, -u * 0.06], [-u * 0.26, -u * 0.34], [-u * 0.13, -u * 0.18], [0, -u * 0.40], [u * 0.13, -u * 0.18], [u * 0.26, -u * 0.34], [u * 0.26, -u * 0.06]], "#f2c21b");
+          poly(ctx, [[0, -u * 0.40], [u * 0.13, -u * 0.18], [u * 0.26, -u * 0.34], [u * 0.26, -u * 0.06], [0, -u * 0.06]], "#e0aa12");
+          rect(ctx, -u * 0.26, -u * 0.10, u * 0.52, u * 0.045, "#d9a40f");
+          circ(ctx, 0, -u * 0.20, u * 0.032, "#d43d5f");
+          circ(ctx, -u * 0.16, -u * 0.19, u * 0.024, "#4a90d9");
+          circ(ctx, u * 0.16, -u * 0.19, u * 0.024, "#3d9970");
+        },
+        rock: function (ctx, u, s) {
+          var c = s.c1 || "#9a958c";
+          poly(ctx, [[-u * 0.34, 0], [-u * 0.30, -u * 0.22], [-u * 0.08, -u * 0.36], [u * 0.16, -u * 0.30], [u * 0.32, -u * 0.12], [u * 0.34, 0]], c);
+          poly(ctx, [[-u * 0.08, -u * 0.36], [u * 0.16, -u * 0.30], [u * 0.05, -u * 0.08], [-u * 0.16, -u * 0.14]], shade(c, 1.14));
+          poly(ctx, [[u * 0.16, -u * 0.30], [u * 0.32, -u * 0.12], [u * 0.34, 0], [u * 0.05, -u * 0.08]], shade(c, 0.82));
+        },
+        pearl: function (ctx, u, s) {
+          ctx.beginPath(); ctx.arc(0, -u * 0.06, u * 0.30, Math.PI * 1.02, Math.PI * 1.55); ctx.closePath(); ctx.fillStyle = "#e8b4c4"; ctx.fill();
+          ctx.beginPath(); ctx.arc(0, -u * 0.06, u * 0.30, Math.PI * 1.45, Math.PI * 1.98); ctx.closePath(); ctx.fillStyle = "#d99ab2"; ctx.fill();
+          ell(ctx, 0, -u * 0.05, u * 0.31, u * 0.07, "#c98aa2");
+          circ(ctx, 0, -u * 0.17, u * 0.085, "#fdfdf8");
+          ell(ctx, -u * 0.03, -u * 0.20, u * 0.028, u * 0.02, "#fff");
+        },
+        coral: function (ctx, u, s) {
+          var c = s.c1 || "#e2725b";
+          ln(ctx, 0, 0, 0, -u * 0.34, u * 0.05, c);
+          ln(ctx, 0, -u * 0.2, -u * 0.16, -u * 0.42, u * 0.04, shade(c, 1.05));
+          ln(ctx, 0, -u * 0.26, u * 0.15, -u * 0.48, u * 0.04, shade(c, 1.1));
+          ln(ctx, -u * 0.16, -u * 0.42, -u * 0.24, -u * 0.52, u * 0.03, c);
+          ln(ctx, u * 0.15, -u * 0.48, u * 0.24, -u * 0.56, u * 0.03, shade(c, 0.95));
+          ln(ctx, 0, -u * 0.1, -u * 0.2, -u * 0.24, u * 0.032, shade(c, 0.95));
+          circ(ctx, -u * 0.24, -u * 0.53, u * 0.026, shade(c, 1.2));
+          circ(ctx, u * 0.24, -u * 0.57, u * 0.026, shade(c, 1.2));
+          circ(ctx, 0, -u * 0.36, u * 0.028, shade(c, 1.2));
+        },
+        snowman: function (ctx, u, s) {
+          circ(ctx, 0, -u * 0.16, u * 0.20, "#f7fafc");
+          circ(ctx, u * 0.05, -u * 0.13, u * 0.16, "#e8eef4");
+          circ(ctx, 0, -u * 0.47, u * 0.135, "#f7fafc");
+          poly(ctx, [[u * 0.10, -u * 0.46], [u * 0.26, -u * 0.42], [u * 0.10, -u * 0.41]], "#f2994a");
+          circ(ctx, -u * 0.045, -u * 0.49, u * 0.014, "#2e2e35");
+          circ(ctx, u * 0.045, -u * 0.49, u * 0.014, "#2e2e35");
+          rect(ctx, -u * 0.13, -u * 0.63, u * 0.26, u * 0.05, "#3a3f4a");
+          rect(ctx, -u * 0.08, -u * 0.74, u * 0.16, u * 0.11, "#3a3f4a");
+          ln(ctx, -u * 0.12, -u * 0.34, u * 0.12, -u * 0.34, u * 0.045, "#d43d3d");
+          ln(ctx, u * 0.08, -u * 0.34, u * 0.10, -u * 0.24, u * 0.04, "#d43d3d");
+          ln(ctx, -u * 0.16, -u * 0.3, -u * 0.3, -u * 0.42, u * 0.02, "#8a6238");
+          ln(ctx, u * 0.16, -u * 0.3, u * 0.3, -u * 0.42, u * 0.02, "#8a6238");
+        },
+        scarecrow: function (ctx, u, s) {
+          ln(ctx, 0, 0, 0, -u * 0.72, u * 0.035, "#8a6238");
+          ln(ctx, -u * 0.28, -u * 0.52, u * 0.28, -u * 0.52, u * 0.03, "#8a6238");
+          poly(ctx, [[-u * 0.13, -u * 0.56], [u * 0.13, -u * 0.56], [u * 0.10, -u * 0.18], [-u * 0.10, -u * 0.18]], "#c96f4a");
+          poly(ctx, [[0, -u * 0.56], [u * 0.13, -u * 0.56], [u * 0.10, -u * 0.18], [0, -u * 0.18]], "#b25a36");
+          circ(ctx, 0, -u * 0.68, u * 0.095, "#e8c39a");
+          ell(ctx, 0, -u * 0.755, u * 0.19, u * 0.045, "#e8cf8a");
+          ctx.beginPath(); ctx.arc(0, -u * 0.755, u * 0.095, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#dcb95e"; ctx.fill();
+          ln(ctx, -u * 0.28, -u * 0.52, -u * 0.33, -u * 0.44, u * 0.022, "#e8cf8a");
+          ln(ctx, u * 0.28, -u * 0.52, u * 0.33, -u * 0.44, u * 0.022, "#e8cf8a");
+        },
+        lampI: function (ctx, u, s) {
+          ell(ctx, 0, 0, u * 0.14, u * 0.04, "#8a6d3b");
+          ln(ctx, 0, 0, 0, -u * 0.30, u * 0.03, "#8a6d3b");
+          circ(ctx, 0, -u * 0.44, u * 0.16, "rgba(255,214,110,0.35)");
+          circ(ctx, 0, -u * 0.44, u * 0.105, "#ffd66e");
+          ell(ctx, -u * 0.035, -u * 0.48, u * 0.035, u * 0.05, "#fff3c4");
+          rect(ctx, -u * 0.03, -u * 0.335, u * 0.06, u * 0.035, "#b08954");
+        },
+        mirror: function (ctx, u, s) {
+          ln(ctx, -u * 0.10, 0, 0, -u * 0.14, u * 0.03, "#8a6d3b");
+          ln(ctx, u * 0.10, 0, 0, -u * 0.14, u * 0.03, "#8a6d3b");
+          ell(ctx, 0, -u * 0.42, u * 0.17, u * 0.28, "#c9a86a");
+          ell(ctx, 0, -u * 0.42, u * 0.135, u * 0.235, "#bcd9ea");
+          ln(ctx, -u * 0.06, -u * 0.55, u * 0.02, -u * 0.30, u * 0.02, "rgba(255,255,255,0.7)");
+        },
+        guitar: function (ctx, u, s) {
+          var c = s.c1 || "#a05a2c";
+          ctx.save(); ctx.rotate(-0.5);
+          circ(ctx, 0, -u * 0.18, u * 0.17, c);
+          circ(ctx, u * 0.02, -u * 0.36, u * 0.125, shade(c, 1.06));
+          circ(ctx, u * 0.01, -u * 0.30, u * 0.055, "#3a2415");
+          rect(ctx, u * 0.05, -u * 0.78, u * 0.055, u * 0.36, "#7a4a2a");
+          rect(ctx, u * 0.035, -u * 0.86, u * 0.085, u * 0.09, "#5b3a1a");
+          ctx.restore();
+        },
+        cello: function (ctx, u, s) {
+          var c = "#8a4b26";
+          circ(ctx, 0, -u * 0.16, u * 0.19, c);
+          circ(ctx, 0, -u * 0.38, u * 0.135, shade(c, 1.08));
+          rect(ctx, -u * 0.022, -u * 0.82, u * 0.044, u * 0.36, "#4a2c14");
+          circ(ctx, 0, -u * 0.85, u * 0.035, "#4a2c14");
+          ln(ctx, -u * 0.05, -u * 0.42, -u * 0.05, -u * 0.14, u * 0.012, "#e8e0cc");
+          ln(ctx, u * 0.05, -u * 0.42, u * 0.05, -u * 0.14, u * 0.012, "#e8e0cc");
+          ln(ctx, -u * 0.3, -u * 0.7, u * 0.16, -u * 0.34, u * 0.014, "#d9c9a8");
+        },
+        piano: function (ctx, u, s) {
+          boxAt(ctx, u, -0.42, -0.20, 0.10, 0.62, 0.40, 0.24, "#2e2e35");
+          poly(ctx, [[-u * 0.24, -u * 0.36], [u * 0.30, -u * 0.52], [u * 0.38, -u * 0.30], [u * 0.05, -u * 0.30]], "#3c3c46");
+          var kp = isoPt(0.22, 0.20, 0.30, u);
+          rect(ctx, kp[0] - u * 0.02, kp[1] - u * 0.035, u * 0.30, u * 0.055, "#f7f5f0");
+          rect(ctx, -u * 0.30, -u * 0.10, u * 0.07, u * 0.12, "#232329");
+          rect(ctx, u * 0.10, -u * 0.10, u * 0.07, u * 0.12, "#232329");
+        },
+        zither: function (ctx, u, s) {
+          boxAt(ctx, u, -0.52, -0.10, 0.06, 1.04, 0.20, 0.07, "#8a4b26");
+          var tp = isoPt(0, 0, 0.13, u);
+          [-0.03, 0, 0.03].forEach(function (dy) { ln(ctx, tp[0] - u * 0.42, tp[1] + dy * u, tp[0] + u * 0.42, tp[1] + dy * u * 0.6, u * 0.008, "#e8e0cc"); });
+          rect(ctx, -u * 0.4, -u * 0.05, u * 0.06, u * 0.06, "#5b3a1a");
+          rect(ctx, u * 0.34, -u * 0.08, u * 0.06, u * 0.08, "#5b3a1a");
+        },
+        umbrella: function (ctx, u, s) {
+          var c = s.c1 || "#d43d5f";
+          ctx.beginPath(); ctx.arc(0, -u * 0.34, u * 0.34, Math.PI, 0); ctx.closePath(); ctx.fillStyle = c; ctx.fill();
+          poly(ctx, [[0, -u * 0.68], [u * 0.34, -u * 0.34], [0, -u * 0.34]], shade(c, 0.82));
+          [-0.17, 0.17].forEach(function (fx) { ln(ctx, 0, -u * 0.68, fx * u, -u * 0.34, u * 0.012, shade(c, 0.75)); });
+          ln(ctx, 0, -u * 0.34, 0, u * 0.02, u * 0.022, "#6b4a2a");
+          ctx.beginPath(); ctx.arc(u * 0.045, u * 0.02, u * 0.045, 0, Math.PI); ctx.strokeStyle = "#6b4a2a"; ctx.lineWidth = u * 0.022; ctx.stroke();
+        },
+        book: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.30, -u * 0.04], [0, -u * 0.12], [0, -u * 0.30], [-u * 0.30, -u * 0.22]], "#fdfaf2");
+          poly(ctx, [[u * 0.30, -u * 0.04], [0, -u * 0.12], [0, -u * 0.30], [u * 0.30, -u * 0.22]], "#f3ecd9");
+          poly(ctx, [[-u * 0.30, -u * 0.04], [0, -u * 0.12], [u * 0.30, -u * 0.04], [u * 0.30, 0], [0, -u * 0.08], [-u * 0.30, 0]], "#a03c30");
+          [-0.20, -0.13].forEach(function (fx) { ln(ctx, fx * u, -u * 0.19, fx * u + u * 0.13, -u * 0.235, u * 0.012, "#b9ac8e"); });
+          [0.08, 0.15].forEach(function (fx) { ln(ctx, fx * u, -u * 0.235, fx * u + u * 0.12, -u * 0.19, u * 0.012, "#b9ac8e"); });
+        },
+        gift: function (ctx, u, s) {
+          boxAt(ctx, u, -0.24, -0.15, 0, 0.48, 0.30, 0.30, s.c1 || "#d43d5f");
+          boxAt(ctx, u, -0.27, -0.17, 0.30, 0.54, 0.34, 0.08, shade(s.c1 || "#d43d5f", 1.1));
+          var tp = isoPt(0, 0, 0.38, u);
+          ell(ctx, tp[0] - u * 0.06, tp[1] - u * 0.05, u * 0.055, u * 0.03, "#f2c21b");
+          ell(ctx, tp[0] + u * 0.06, tp[1] - u * 0.05, u * 0.055, u * 0.03, "#f2c21b");
+          var fp = isoPt(0, 0.15, 0.15, u);
+          rect(ctx, fp[0] - u * 0.02, fp[1] - u * 0.13, u * 0.04, u * 0.26, "#f2c21b");
+        },
+        ball: function (ctx, u, s) {
+          var o = s.o || {};
+          circ(ctx, 0, -u * 0.24, u * 0.24, o.c || "#f7f5f0");
+          if (o.pattern === "basket") {
+            ctx.beginPath(); ctx.arc(0, -u * 0.24, u * 0.24, 0, Math.PI * 2); ctx.strokeStyle = "#8a4b26"; ctx.lineWidth = u * 0.018; ctx.stroke();
+            ln(ctx, -u * 0.24, -u * 0.24, u * 0.24, -u * 0.24, u * 0.016, "#8a4b26");
+            ctx.beginPath(); ctx.arc(-u * 0.3, -u * 0.24, u * 0.17, -0.9, 0.9); ctx.stroke();
+            ctx.beginPath(); ctx.arc(u * 0.3, -u * 0.24, u * 0.17, Math.PI - 0.9, Math.PI + 0.9); ctx.stroke();
+          } else {
+            [[0, -0.24], [-0.13, -0.33], [0.13, -0.33], [-0.11, -0.13], [0.12, -0.14]].forEach(function (p) { circ(ctx, p[0] * u, p[1] * u, u * 0.045, "#2e2e35"); });
+            circ(ctx, -u * 0.08, -u * 0.33, u * 0.05, "rgba(255,255,255,0.6)");
+          }
+        },
+        racket: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(0.45);
+          ctx.beginPath(); ctx.ellipse(0, -u * 0.42, u * 0.17, u * 0.22, 0, 0, Math.PI * 2);
+          ctx.strokeStyle = "#4a6b8a"; ctx.lineWidth = u * 0.028; ctx.stroke();
+          [-0.08, 0, 0.08].forEach(function (fx) { ln(ctx, fx * u, -u * 0.62, fx * u, -u * 0.22, u * 0.008, "#cfd4d9"); });
+          ln(ctx, -u * 0.15, -u * 0.42, u * 0.15, -u * 0.42, u * 0.008, "#cfd4d9");
+          rect(ctx, -u * 0.025, -u * 0.20, u * 0.05, u * 0.24, "#8a5a33");
+          ctx.restore();
+          circ(ctx, u * 0.26, -u * 0.10, u * 0.045, "#f7f5f0");
+          ln(ctx, u * 0.26, -u * 0.06, u * 0.26, 0, u * 0.014, "#d9d2c0");
+        },
+        drum: function (ctx, u, s) {
+          var c = s.c1 || "#c0392b";
+          rect(ctx, -u * 0.20, -u * 0.40, u * 0.40, u * 0.40, c);
+          poly(ctx, [[u * 0.08, -u * 0.40], [u * 0.20, -u * 0.40], [u * 0.20, 0], [u * 0.08, 0]], shade(c, 0.8));
+          ell(ctx, 0, -u * 0.40, u * 0.20, u * 0.07, "#f2e6cf");
+          ell(ctx, 0, 0, u * 0.20, u * 0.06, shade(c, 0.85));
+          [-0.12, 0, 0.12].forEach(function (fx) { ln(ctx, fx * u, -u * 0.38, fx * u * 0.8, -u * 0.04, u * 0.012, "#e8d9b0"); });
+          ln(ctx, -u * 0.3, -u * 0.62, -u * 0.05, -u * 0.42, u * 0.02, "#8a5a33");
+          ln(ctx, u * 0.32, -u * 0.66, u * 0.08, -u * 0.43, u * 0.02, "#8a5a33");
+          circ(ctx, -u * 0.32, -u * 0.64, u * 0.028, "#e8d9b0");
+          circ(ctx, u * 0.34, -u * 0.68, u * 0.028, "#e8d9b0");
+        },
+        telescope: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(-0.42);
+          rect(ctx, -u * 0.34, -u * 0.09, u * 0.52, u * 0.15, "#b08954");
+          rect(ctx, u * 0.18, -u * 0.115, u * 0.14, u * 0.20, "#8a6d3b");
+          rect(ctx, -u * 0.40, -u * 0.07, u * 0.07, u * 0.11, "#6b5322");
+          ctx.restore();
+          ln(ctx, 0, -u * 0.28, -u * 0.16, 0, u * 0.025, "#5b4a33");
+          ln(ctx, 0, -u * 0.28, u * 0.16, 0, u * 0.025, "#5b4a33");
+          ln(ctx, 0, -u * 0.28, 0, 0, u * 0.025, "#5b4a33");
+        },
+        camera: function (ctx, u, s) {
+          boxAt(ctx, u, -0.26, -0.13, 0.06, 0.52, 0.26, 0.30, "#3c4048");
+          rect(ctx, -u * 0.10, -u * 0.42, u * 0.14, u * 0.06, "#2c2f36");
+          var lp = isoPt(0, 0.13, 0.21, u);
+          circ(ctx, lp[0], lp[1], u * 0.105, "#23262c");
+          circ(ctx, lp[0], lp[1], u * 0.07, "#4a6b8a");
+          circ(ctx, lp[0] - u * 0.025, lp[1] - u * 0.025, u * 0.022, "#bcd9ea");
+          circ(ctx, lp[0] + u * 0.15, lp[1] - u * 0.10, u * 0.028, "#e74c3c");
+        },
+        key: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(0.6);
+          ctx.beginPath(); ctx.arc(-u * 0.14, -u * 0.30, u * 0.11, 0, Math.PI * 2);
+          ctx.strokeStyle = "#d9a441"; ctx.lineWidth = u * 0.045; ctx.stroke();
+          ln(ctx, -u * 0.05, -u * 0.24, u * 0.26, -u * 0.02, u * 0.045, "#d9a441");
+          ln(ctx, u * 0.16, -u * 0.075, u * 0.20, -u * 0.005, u * 0.04, "#d9a441");
+          ln(ctx, u * 0.24, -u * 0.035, u * 0.28, u * 0.035, u * 0.04, "#d9a441");
+          ctx.restore();
+        },
+        balloonI: function (ctx, u, s) {
+          var c = s.c1 || "#d43d5f";
+          ell(ctx, 0, -u * 0.52, u * 0.20, u * 0.24, c);
+          ell(ctx, u * 0.07, -u * 0.48, u * 0.13, u * 0.18, shade(c, 0.85));
+          ell(ctx, -u * 0.07, -u * 0.60, u * 0.055, u * 0.08, shade(c, 1.25));
+          poly(ctx, [[-u * 0.03, -u * 0.28], [u * 0.03, -u * 0.28], [0, -u * 0.235]], shade(c, 0.8));
+          ctx.beginPath(); ctx.moveTo(0, -u * 0.23); ctx.quadraticCurveTo(u * 0.06, -u * 0.1, 0, 0);
+          ctx.strokeStyle = "#8a8f98"; ctx.lineWidth = u * 0.014; ctx.stroke();
+        },
+        kite: function (ctx, u, s) {
+          var c = s.c1 || "#f2994a";
+          poly(ctx, [[0, -u * 0.78], [u * 0.22, -u * 0.48], [0, -u * 0.14], [-u * 0.22, -u * 0.48]], c);
+          poly(ctx, [[0, -u * 0.78], [u * 0.22, -u * 0.48], [0, -u * 0.14]], shade(c, 0.85));
+          ln(ctx, 0, -u * 0.78, 0, -u * 0.14, u * 0.012, shade(c, 0.7));
+          ln(ctx, -u * 0.22, -u * 0.48, u * 0.22, -u * 0.48, u * 0.012, shade(c, 0.7));
+          ctx.beginPath(); ctx.moveTo(0, -u * 0.14); ctx.quadraticCurveTo(u * 0.10, -u * 0.02, u * 0.03, u * 0.06);
+          ctx.strokeStyle = "#8a8f98"; ctx.lineWidth = u * 0.012; ctx.stroke();
+          circ(ctx, u * 0.07, -u * 0.05, u * 0.02, "#d43d5f");
+          circ(ctx, u * 0.02, u * 0.03, u * 0.018, "#4a90d9");
+        },
+        candle: function (ctx, u, s) {
+          ell(ctx, 0, 0, u * 0.16, u * 0.05, "#b08954");
+          rect(ctx, -u * 0.065, -u * 0.36, u * 0.13, u * 0.36, "#f7f2e2");
+          rect(ctx, u * 0.02, -u * 0.36, u * 0.045, u * 0.36, "#e8e0cc");
+          ell(ctx, 0, -u * 0.36, u * 0.065, u * 0.02, "#fff");
+          ell(ctx, 0, -u * 0.50, u * 0.045, u * 0.085, "#f2994a");
+          ell(ctx, 0, -u * 0.485, u * 0.022, u * 0.045, "#ffd66e");
+        },
+        clock: function (ctx, u, s) {
+          ln(ctx, -u * 0.12, 0, 0, -u * 0.10, u * 0.028, "#8a6d3b");
+          ln(ctx, u * 0.12, 0, 0, -u * 0.10, u * 0.028, "#8a6d3b");
+          circ(ctx, 0, -u * 0.42, u * 0.27, "#8a6d3b");
+          circ(ctx, 0, -u * 0.42, u * 0.235, "#fdfaf2");
+          ln(ctx, 0, -u * 0.42, 0, -u * 0.58, u * 0.022, "#3a3f4a");
+          ln(ctx, 0, -u * 0.42, u * 0.13, -u * 0.34, u * 0.02, "#3a3f4a");
+          circ(ctx, 0, -u * 0.42, u * 0.025, "#d43d3d");
+        },
+        cup: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.16, -u * 0.30], [u * 0.16, -u * 0.30], [u * 0.12, -u * 0.04], [-u * 0.12, -u * 0.04]], "#7fb3d5");
+          poly(ctx, [[0, -u * 0.30], [u * 0.16, -u * 0.30], [u * 0.12, -u * 0.04], [0, -u * 0.04]], "#6799bd");
+          ell(ctx, 0, -u * 0.30, u * 0.16, u * 0.045, "#a06a3a");
+          ctx.beginPath(); ctx.arc(u * 0.20, -u * 0.18, u * 0.07, -1.1, 1.1); ctx.strokeStyle = "#6799bd"; ctx.lineWidth = u * 0.03; ctx.stroke();
+          ctx.beginPath(); ctx.moveTo(-u * 0.05, -u * 0.40); ctx.quadraticCurveTo(0, -u * 0.48, u * 0.02, -u * 0.55);
+          ctx.strokeStyle = "rgba(180,190,200,0.7)"; ctx.lineWidth = u * 0.016; ctx.stroke();
+          ell(ctx, 0, 0, u * 0.22, u * 0.05, "#e8eef4");
+        },
+        teapot: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.20, u * 0.21, u * 0.17, "#c96f8a");
+          ell(ctx, u * 0.06, -u * 0.17, u * 0.14, u * 0.12, "#b85a76");
+          poly(ctx, [[-u * 0.18, -u * 0.26], [-u * 0.32, -u * 0.36], [-u * 0.17, -u * 0.15]], "#c96f8a");
+          ctx.beginPath(); ctx.arc(u * 0.235, -u * 0.22, u * 0.075, -1.2, 1.2); ctx.strokeStyle = "#b85a76"; ctx.lineWidth = u * 0.032; ctx.stroke();
+          ell(ctx, 0, -u * 0.36, u * 0.09, u * 0.03, "#a04a64");
+          circ(ctx, 0, -u * 0.39, u * 0.028, "#8a3a54");
+        },
+        scissors: function (ctx, u, s) {
+          ln(ctx, -u * 0.05, -u * 0.10, u * 0.20, -u * 0.52, u * 0.028, "#b9c2cc");
+          ln(ctx, u * 0.05, -u * 0.10, -u * 0.16, -u * 0.50, u * 0.028, "#a7b1bc");
+          ctx.beginPath(); ctx.arc(-u * 0.10, -u * 0.05, u * 0.055, 0, Math.PI * 2); ctx.strokeStyle = "#d43d3d"; ctx.lineWidth = u * 0.026; ctx.stroke();
+          ctx.beginPath(); ctx.arc(u * 0.10, -u * 0.05, u * 0.055, 0, Math.PI * 2); ctx.strokeStyle = "#d43d3d"; ctx.lineWidth = u * 0.026; ctx.stroke();
+          circ(ctx, 0, -u * 0.13, u * 0.02, "#6b7280");
+        },
+        towel: function (ctx, u, s) {
+          var cols = ["#f2b8c6", "#f7f2e2", "#a8d0e6"];
+          cols.forEach(function (c, i) {
+            var y = -i * u * 0.11;
+            poly(ctx, [[-u * 0.24, y], [u * 0.24, y], [u * 0.24, y - u * 0.10], [-u * 0.24, y - u * 0.10]], c);
+            poly(ctx, [[u * 0.10, y], [u * 0.24, y], [u * 0.24, y - u * 0.10], [u * 0.10, y - u * 0.10]], shade(c, 0.9));
+          });
+        },
+        sofa: function (ctx, u, s) {
+          var c = s.c1 || "#7fb3d5";
+          boxAt(ctx, u, -0.44, -0.20, 0.16, 0.88, 0.40, 0.20, c);
+          boxAt(ctx, u, -0.44, -0.26, 0.36, 0.88, 0.14, 0.26, shade(c, 1.05));
+          boxAt(ctx, u, -0.50, -0.20, 0.10, 0.13, 0.42, 0.30, shade(c, 0.94));
+          boxAt(ctx, u, 0.37, -0.20, 0.10, 0.13, 0.42, 0.30, shade(c, 0.88));
+          var sp = isoPt(0, 0.20, 0.36, u);
+          ln(ctx, sp[0], sp[1] - u * 0.10, sp[0], sp[1] + u * 0.06, u * 0.014, shade(c, 0.8));
+        },
+        table: function (ctx, u, s) {
+          boxAt(ctx, u, -0.46, -0.24, 0.34, 0.92, 0.48, 0.06, "#a0764a");
+          [[-0.38, -0.16], [0.30, -0.16], [-0.38, 0.14], [0.30, 0.14]].forEach(function (p) {
+            var lp = isoPt(p[0], p[1], 0, u), tp2 = isoPt(p[0], p[1], 0.34, u);
+            ln(ctx, lp[0], lp[1], tp2[0], tp2[1], u * 0.035, "#8a6238");
+          });
+          var cp = isoPt(0, 0, 0.40, u);
+          circ(ctx, cp[0], cp[1] - u * 0.02, u * 0.05, "#e8eef4");
+        },
+        chair: function (ctx, u, s) {
+          boxAt(ctx, u, -0.20, -0.16, 0.26, 0.40, 0.32, 0.05, "#8a9a5b");
+          boxAt(ctx, u, -0.20, -0.20, 0.31, 0.40, 0.07, 0.34, "#7a8a4d");
+          [[-0.15, -0.10], [0.11, -0.10], [-0.15, 0.10], [0.11, 0.10]].forEach(function (p) {
+            var lp = isoPt(p[0], p[1], 0, u), tp2 = isoPt(p[0], p[1], 0.26, u);
+            ln(ctx, lp[0], lp[1], tp2[0], tp2[1], u * 0.03, "#6b7a3e");
+          });
+        },
+        bed: function (ctx, u, s) {
+          boxAt(ctx, u, -0.48, -0.22, 0.08, 0.96, 0.44, 0.14, "#e8eef4");
+          boxAt(ctx, u, -0.10, -0.22, 0.22, 0.58, 0.44, 0.10, "#7fb3d5");
+          boxAt(ctx, u, -0.48, -0.22, 0.08, 0.10, 0.44, 0.30, "#8a6238");
+          var pp = isoPt(-0.36, 0, 0.22, u);
+          ell(ctx, pp[0], pp[1], u * 0.10, u * 0.05, "#fdfaf2");
+        },
+        tv: function (ctx, u, s) {
+          boxAt(ctx, u, -0.34, -0.05, 0.16, 0.68, 0.10, 0.42, "#2c313a");
+          var sp = isoPt(0, 0.05, 0.37, u);
+          poly(ctx, [[sp[0] - u * 0.24, sp[1] - u * 0.15], [sp[0] + u * 0.10, sp[1] - u * 0.15], [sp[0] - u * 0.05, sp[1] + u * 0.13], [sp[0] - u * 0.24, sp[1] + u * 0.13]], "#5b84ad");
+          rect(ctx, -u * 0.05, -u * 0.16, u * 0.10, u * 0.05, "#23262c");
+          ell(ctx, 0, 0, u * 0.20, u * 0.045, "#3c4048");
+        },
+        desklamp: function (ctx, u, s) {
+          ell(ctx, -u * 0.14, 0, u * 0.13, u * 0.04, "#4a6b8a");
+          ln(ctx, -u * 0.14, 0, -u * 0.02, -u * 0.34, u * 0.028, "#4a6b8a");
+          ln(ctx, -u * 0.02, -u * 0.34, u * 0.16, -u * 0.46, u * 0.028, "#4a6b8a");
+          poly(ctx, [[u * 0.08, -u * 0.52], [u * 0.26, -u * 0.40], [u * 0.17, -u * 0.33], [u * 0.03, -u * 0.43]], "#f2b21b");
+          circ(ctx, u * 0.13, -u * 0.40, u * 0.035, "#ffd66e");
+        },
+        lantern: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.34, u * 0.20, u * 0.24, "#d43d3d");
+          ell(ctx, u * 0.06, -u * 0.32, u * 0.13, u * 0.19, "#c22f2f");
+          [-0.10, 0, 0.10].forEach(function (fx) { ctx.beginPath(); ctx.arc(fx * u, -u * 0.34, u * 0.10, -1.2, 1.2); ctx.strokeStyle = "rgba(150,30,30,0.5)"; ctx.lineWidth = u * 0.012; ctx.stroke(); });
+          rect(ctx, -u * 0.09, -u * 0.615, u * 0.18, u * 0.045, "#d9a441");
+          rect(ctx, -u * 0.09, -u * 0.115, u * 0.18, u * 0.045, "#d9a441");
+          ln(ctx, 0, -u * 0.66, 0, -u * 0.74, u * 0.016, "#8a6d3b");
+          ln(ctx, 0, -u * 0.07, 0, 0, u * 0.016, "#d9a441");
+          circ(ctx, 0, -u * 0.34, u * 0.045, "#ffd66e");
+        },
+        abacus: function (ctx, u, s) {
+          rect(ctx, -u * 0.30, -u * 0.44, u * 0.60, u * 0.44, "#8a5a33");
+          rect(ctx, -u * 0.26, -u * 0.40, u * 0.52, u * 0.36, "#a06a3a");
+          rect(ctx, -u * 0.26, -u * 0.245, u * 0.52, u * 0.03, "#6b4226");
+          [-0.18, -0.06, 0.06, 0.18].forEach(function (fx, i) {
+            ln(ctx, fx * u, -u * 0.40, fx * u, -u * 0.06, u * 0.010, "#e8e0cc");
+            ell(ctx, fx * u, -u * (0.30 - (i % 2) * 0.05), u * 0.038, u * 0.026, "#d9a441");
+            ell(ctx, fx * u, -u * (0.19 - (i % 2) * 0.04), u * 0.038, u * 0.026, "#b57f27");
+            ell(ctx, fx * u, -u * 0.10, u * 0.038, u * 0.026, "#d9a441");
+          });
+        },
+        fan: function (ctx, u, s) {
+          var c = s.c1 || "#e88bb0";
+          ctx.beginPath(); ctx.moveTo(0, -u * 0.06);
+          ctx.arc(0, -u * 0.06, u * 0.36, Math.PI * 1.15, Math.PI * 1.85); ctx.closePath();
+          ctx.fillStyle = c; ctx.fill();
+          [-0.24, -0.12, 0, 0.12, 0.24].forEach(function (fx) { ln(ctx, 0, -u * 0.06, fx * u * 1.3, -u * 0.38, u * 0.012, shade(c, 0.8)); });
+          ln(ctx, 0, -u * 0.06, 0, u * 0.03, u * 0.03, "#8a5a33");
+        },
+        brushpen: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(0.35);
+          rect(ctx, -u * 0.022, -u * 0.78, u * 0.044, u * 0.52, "#7a3b2e");
+          poly(ctx, [[-u * 0.035, -u * 0.26], [u * 0.035, -u * 0.26], [0, -u * 0.05]], "#2e2e35");
+          rect(ctx, -u * 0.036, -u * 0.30, u * 0.072, u * 0.045, "#d9d2c0");
+          ctx.restore();
+          ell(ctx, u * 0.16, -u * 0.02, u * 0.10, u * 0.035, "rgba(40,40,50,0.5)");
+        },
+        vase: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.07, -u * 0.52], [u * 0.07, -u * 0.52], [u * 0.10, -u * 0.42], [u * 0.19, -u * 0.20], [u * 0.15, -u * 0.03], [-u * 0.15, -u * 0.03], [-u * 0.19, -u * 0.20], [-u * 0.10, -u * 0.42]], "#eef3f8");
+          poly(ctx, [[0, -u * 0.52], [u * 0.07, -u * 0.52], [u * 0.10, -u * 0.42], [u * 0.19, -u * 0.20], [u * 0.15, -u * 0.03], [0, -u * 0.03]], "#d8e4ee");
+          ell(ctx, 0, -u * 0.52, u * 0.07, u * 0.02, "#bcd2e4");
+          circ(ctx, -u * 0.05, -u * 0.28, u * 0.035, "#4a6b8a");
+          circ(ctx, u * 0.07, -u * 0.18, u * 0.028, "#4a6b8a");
+          circ(ctx, 0, -u * 0.36, u * 0.022, "#7fb3d5");
+        },
+        crate: function (ctx, u, s) {
+          boxAt(ctx, u, -0.24, -0.16, 0, 0.48, 0.32, 0.34, s.c1 || "#b08954");
+        },
+        car: function (ctx, u, s) {
+          var o = s.o || {}, c = s.c1 || "#4a90d9";
+          var bodyH = o.bus || o.tram ? 0.52 : o.suv ? 0.40 : 0.30;
+          var cabH = o.bus || o.tram ? 0.0 : o.suv ? 0.20 : 0.17;
+          if (o.truck) {
+            boxAt(ctx, u, -0.52, -0.20, 0.14, 0.56, 0.40, 0.42, "#e8e4da");
+            boxAt(ctx, u, 0.06, -0.19, 0.14, 0.34, 0.38, 0.34, c);
+            var wp0 = isoPt(0.36, 0.19, 0.40, u);
+            rect(ctx, wp0[0] - u * 0.09, wp0[1] - u * 0.08, u * 0.13, u * 0.11, "#bcd9ea");
+          } else {
+            boxAt(ctx, u, -0.50, -0.20, 0.13, 1.0, 0.40, bodyH, c);
+            if (cabH) {
+              boxAt(ctx, u, -0.28, -0.17, 0.13 + bodyH, 0.52, 0.34, cabH, shade(c, 1.06));
+              var wp = isoPt(0.0, 0.17, 0.13 + bodyH + cabH * 0.45, u);
+              rect(ctx, wp[0] - u * 0.20, wp[1] - u * 0.05, u * 0.17, u * 0.09, "#bcd9ea");
+              rect(ctx, wp[0] + u * 0.05, wp[1] - u * 0.05, u * 0.15, u * 0.09, "#bcd9ea");
+            } else {
+              [-0.30, -0.10, 0.10, 0.30].forEach(function (fx) {
+                var wp2 = isoPt(fx, 0.20, 0.42, u);
+                rect(ctx, wp2[0] - u * 0.07, wp2[1] - u * 0.07, u * 0.13, u * 0.12, "#bcd9ea");
+              });
+            }
+          }
+          if (o.band) { var bp = isoPt(0, 0.20, 0.30, u); rect(ctx, bp[0] - u * 0.34, bp[1] - u * 0.045, u * 0.68, u * 0.09, o.band); }
+          if (o.cross) { var xp = isoPt(-0.05, 0.20, 0.42, u); rect(ctx, xp[0] - u * 0.016, xp[1] - u * 0.07, u * 0.032, u * 0.14, "#d43d3d"); rect(ctx, xp[0] - u * 0.055, xp[1] - u * 0.03, u * 0.11, u * 0.032, "#d43d3d"); }
+          if (o.lightbar) { var lp = isoPt(0, 0, 0.13 + bodyH + cabH, u); rect(ctx, lp[0] - u * 0.10, lp[1] - u * 0.03, u * 0.09, u * 0.045, "#e74c3c"); rect(ctx, lp[0] + u * 0.01, lp[1] - u * 0.03, u * 0.09, u * 0.045, "#4a90d9"); }
+          if (o.taxisign) { var tp3 = isoPt(0, 0, 0.13 + bodyH + cabH, u); rect(ctx, tp3[0] - u * 0.06, tp3[1] - u * 0.045, u * 0.12, u * 0.05, "#ffd66e"); }
+          if (o.ladder) { var ld = isoPt(0.05, 0.20, 0.52, u); ln(ctx, ld[0] - u * 0.22, ld[1], ld[0] + u * 0.22, ld[1] - u * 0.05, u * 0.02, "#e8eef4"); ln(ctx, ld[0] - u * 0.22, ld[1] - u * 0.06, ld[0] + u * 0.22, ld[1] - u * 0.11, u * 0.02, "#e8eef4"); }
+          [-0.30, 0.30].forEach(function (fx) {
+            var wp3 = isoPt(fx, 0.20, 0.13, u);
+            circ(ctx, wp3[0], wp3[1], u * 0.085, "#2c2f36");
+            circ(ctx, wp3[0], wp3[1], u * 0.04, "#9aa3ad");
+          });
+          var bp2 = isoPt(0.44, 0.20, 0.26, u);
+          circ(ctx, bp2[0], bp2[1], u * 0.028, "#ffe9a8");
+        },
+        train: function (ctx, u, s) {
+          boxAt(ctx, u, -0.55, -0.19, 0.14, 0.72, 0.38, 0.34, "#3d6b8a");
+          boxAt(ctx, u, 0.17, -0.19, 0.14, 0.30, 0.38, 0.46, "#33586f");
+          boxAt(ctx, u, -0.50, -0.10, 0.48, 0.16, 0.20, 0.16, "#2c2f36");
+          var wp = isoPt(0.32, 0.19, 0.48, u);
+          rect(ctx, wp[0] - u * 0.07, wp[1] - u * 0.07, u * 0.13, u * 0.12, "#bcd9ea");
+          var bp = isoPt(0.47, 0.19, 0.28, u);
+          circ(ctx, bp[0], bp[1], u * 0.035, "#ffe9a8");
+          poly(ctx, [[u * 0.40, -u * 0.10], [u * 0.56, -u * 0.02], [u * 0.40, -u * 0.02]], "#c0392b");
+          [-0.38, -0.08, 0.28].forEach(function (fx) {
+            var wp3 = isoPt(fx, 0.19, 0.12, u);
+            circ(ctx, wp3[0], wp3[1], u * 0.07, "#2c2f36");
+          });
+          ln(ctx, -u * 0.6, u * 0.02, u * 0.62, u * 0.02, u * 0.02, "#6b7280");
+        },
+        sailboat: function (ctx, u, s) {
+          ell(ctx, 0, u * 0.02, u * 0.48, u * 0.09, "rgba(64,138,219,0.35)");
+          poly(ctx, [[-u * 0.40, -u * 0.10], [u * 0.40, -u * 0.10], [u * 0.26, u * 0.02], [-u * 0.26, u * 0.02]], "#a0522d");
+          poly(ctx, [[0, -u * 0.10], [u * 0.40, -u * 0.10], [u * 0.26, u * 0.02], [0, u * 0.02]], "#8a4526");
+          ln(ctx, 0, -u * 0.10, 0, -u * 0.78, u * 0.025, "#6b4a2a");
+          poly(ctx, [[u * 0.03, -u * 0.74], [u * 0.03, -u * 0.16], [u * 0.32, -u * 0.16]], "#f7f5f0");
+          poly(ctx, [[-u * 0.03, -u * 0.66], [-u * 0.03, -u * 0.16], [-u * 0.26, -u * 0.16]], "#e8eef4");
+        },
+        plane: function (ctx, u, s) {
+          var o = s.o || {};
+          ell(ctx, 0, -u * 0.34, u * 0.42, u * 0.105, o.jet ? "#8b98a5" : "#eef1f4");
+          ell(ctx, u * 0.30, -u * 0.36, u * 0.14, u * 0.085, o.jet ? "#7d8894" : "#dde4ea");
+          poly(ctx, [[-u * 0.02, -u * 0.30], [u * 0.16, -u * 0.10], [-u * 0.14, -u * 0.12]], o.jet ? "#69737e" : "#4a90d9");
+          poly(ctx, [[-u * 0.36, -u * 0.40], [-u * 0.46, -u * 0.56], [-u * 0.28, -u * 0.44]], o.jet ? "#69737e" : "#d43d3d");
+          poly(ctx, [[-u * 0.38, -u * 0.30], [-u * 0.47, -u * 0.24], [-u * 0.33, -u * 0.26]], o.jet ? "#69737e" : "#d43d3d");
+          [-0.12, 0.0, 0.12, 0.24].forEach(function (fx) { circ(ctx, fx * u, -u * 0.38, u * 0.02, "#4a6b8a"); });
+        },
+        bicycle: function (ctx, u, s) {
+          [-0.26, 0.26].forEach(function (fx) {
+            ctx.beginPath(); ctx.arc(fx * u, -u * 0.13, u * 0.13, 0, Math.PI * 2);
+            ctx.strokeStyle = "#3a3f4a"; ctx.lineWidth = u * 0.022; ctx.stroke();
+          });
+          ln(ctx, -u * 0.26, -u * 0.13, 0, -u * 0.13, u * 0.022, "#c0392b");
+          ln(ctx, 0, -u * 0.13, u * 0.26, -u * 0.13, u * 0.022, "#c0392b");
+          ln(ctx, -u * 0.26, -u * 0.13, -u * 0.05, -u * 0.36, u * 0.022, "#c0392b");
+          ln(ctx, u * 0.26, -u * 0.13, u * 0.14, -u * 0.38, u * 0.022, "#c0392b");
+          ln(ctx, -u * 0.05, -u * 0.36, u * 0.14, -u * 0.38, u * 0.022, "#c0392b");
+          rect(ctx, -u * 0.13, -u * 0.40, u * 0.15, u * 0.03, "#3a3f4a");
+          ln(ctx, u * 0.14, -u * 0.38, u * 0.20, -u * 0.44, u * 0.022, "#3a3f4a");
+        },
+        hotballoon: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.62, u * 0.30, u * 0.33, "#e74c3c");
+          poly(ctx, [[-u * 0.30, -u * 0.62], [u * 0.30, -u * 0.62], [u * 0.10, -u * 0.28], [-u * 0.10, -u * 0.28]], "#e67e22");
+          ell(ctx, u * 0.10, -u * 0.58, u * 0.16, u * 0.28, "#d43d3d");
+          ell(ctx, -u * 0.10, -u * 0.66, u * 0.07, u * 0.20, "#f2994a");
+          ln(ctx, -u * 0.09, -u * 0.30, -u * 0.07, -u * 0.16, u * 0.014, "#6b4a2a");
+          ln(ctx, u * 0.09, -u * 0.30, u * 0.07, -u * 0.16, u * 0.014, "#6b4a2a");
+          boxAt(ctx, u, -0.09, -0.06, -0.02, 0.18, 0.12, 0.15, "#a0764a");
+        },
+        motorcycle: function (ctx, u, s) {
+          [-0.28, 0.28].forEach(function (fx) {
+            ctx.beginPath(); ctx.arc(fx * u, -u * 0.12, u * 0.12, 0, Math.PI * 2);
+            ctx.strokeStyle = "#2c2f36"; ctx.lineWidth = u * 0.035; ctx.stroke();
+          });
+          ctx.beginPath(); ctx.moveTo(-u * 0.28, -u * 0.12); ctx.quadraticCurveTo(-u * 0.05, -u * 0.38, u * 0.16, -u * 0.34);
+          ctx.strokeStyle = "#c0392b"; ctx.lineWidth = u * 0.05; ctx.stroke();
+          ln(ctx, u * 0.16, -u * 0.34, u * 0.28, -u * 0.12, u * 0.03, "#5b636e");
+          ln(ctx, u * 0.16, -u * 0.34, u * 0.24, -u * 0.46, u * 0.025, "#3a3f4a");
+          rect(ctx, -u * 0.20, -u * 0.40, u * 0.20, u * 0.045, "#2c2f36");
+          circ(ctx, u * 0.26, -u * 0.36, u * 0.028, "#ffe9a8");
+        },
+        tractor: function (ctx, u, s) {
+          circ(ctx, -u * 0.24, -u * 0.20, u * 0.20, "#2c2f36");
+          circ(ctx, -u * 0.24, -u * 0.20, u * 0.09, "#9aa3ad");
+          circ(ctx, u * 0.30, -u * 0.11, u * 0.11, "#2c2f36");
+          circ(ctx, u * 0.30, -u * 0.11, u * 0.05, "#9aa3ad");
+          boxAt(ctx, u, -0.42, -0.16, 0.22, 0.55, 0.32, 0.22, "#c0392b");
+          boxAt(ctx, u, 0.10, -0.15, 0.18, 0.30, 0.30, 0.36, "#a93226");
+          var wp = isoPt(0.36, 0.15, 0.44, u);
+          rect(ctx, wp[0] - u * 0.07, wp[1] - u * 0.07, u * 0.12, u * 0.11, "#bcd9ea");
+          rect(ctx, -u * 0.36, -u * 0.62, u * 0.05, u * 0.18, "#5b636e");
+        },
+        ship: function (ctx, u, s) {
+          var o = s.o || {}, hull = o.war ? "#7d8894" : "#a0522d";
+          ell(ctx, 0, u * 0.03, u * 0.55, u * 0.09, "rgba(64,138,219,0.35)");
+          poly(ctx, [[-u * 0.52, -u * 0.14], [u * 0.42, -u * 0.14], [u * 0.54, -u * 0.02], [u * 0.30, u * 0.03], [-u * 0.38, u * 0.03]], hull);
+          poly(ctx, [[0, -u * 0.14], [u * 0.42, -u * 0.14], [u * 0.54, -u * 0.02], [u * 0.30, u * 0.03], [0, u * 0.03]], shade(hull, 0.82));
+          boxAt(ctx, u, -0.30, -0.10, 0.14, 0.44, 0.20, 0.16, o.war ? "#69737e" : "#f2ede2");
+          boxAt(ctx, u, -0.22, -0.08, 0.30, 0.24, 0.16, 0.16, o.war ? "#5b636e" : "#e8e0cc");
+          if (o.war) {
+            boxAt(ctx, u, 0.16, -0.07, 0.14, 0.20, 0.14, 0.10, "#5b636e");
+            var gp = isoPt(0.36, 0, 0.24, u);
+            ln(ctx, gp[0], gp[1], gp[0] + u * 0.20, gp[1] - u * 0.03, u * 0.028, "#454d57");
+          } else {
+            boxAt(ctx, u, 0.02, -0.06, 0.14, 0.12, 0.12, 0.22, "#d9534f");
+            [-0.2, -0.08, 0.04].forEach(function (fx) { var wp = isoPt(fx, 0.10, 0.22, u); rect(ctx, wp[0] - u * 0.03, wp[1] - u * 0.035, u * 0.055, u * 0.06, "#ffe9a8"); });
+          }
+        },
+        speedboat: function (ctx, u, s) {
+          ell(ctx, 0, u * 0.02, u * 0.50, u * 0.09, "rgba(64,138,219,0.35)");
+          poly(ctx, [[-u * 0.44, -u * 0.12], [u * 0.30, -u * 0.12], [u * 0.50, -u * 0.02], [u * 0.26, u * 0.03], [-u * 0.32, u * 0.03]], "#eef1f4");
+          poly(ctx, [[0, -u * 0.12], [u * 0.30, -u * 0.12], [u * 0.50, -u * 0.02], [u * 0.26, u * 0.03], [0, u * 0.03]], "#d5dce3");
+          poly(ctx, [[-u * 0.05, -u * 0.13], [u * 0.16, -u * 0.13], [u * 0.10, -u * 0.24], [-u * 0.01, -u * 0.24]], "#7fb3d5");
+          rect(ctx, -u * 0.40, -u * 0.20, u * 0.09, u * 0.14, "#3c4048");
+        },
+        submarine: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.04, u * 0.50, u * 0.10, "rgba(64,138,219,0.4)");
+          ell(ctx, 0, -u * 0.22, u * 0.44, u * 0.13, "#5b7fa6");
+          ell(ctx, u * 0.08, -u * 0.19, u * 0.32, u * 0.09, "#4a6b8f");
+          boxAt(ctx, u, -0.10, -0.07, 0.30, 0.22, 0.14, 0.14, "#4a6b8f");
+          ln(ctx, u * 0.02, -u * 0.44, u * 0.02, -u * 0.56, u * 0.02, "#3c5878");
+          ln(ctx, u * 0.02, -u * 0.56, u * 0.10, -u * 0.56, u * 0.02, "#3c5878");
+          [-0.16, 0.0, 0.16].forEach(function (fx) { circ(ctx, fx * u, -u * 0.22, u * 0.026, "#ffe9a8"); });
+          poly(ctx, [[-u * 0.42, -u * 0.26], [-u * 0.52, -u * 0.34], [-u * 0.50, -u * 0.16]], "#3c5878");
+        },
+        helicopter: function (ctx, u, s) {
+          ell(ctx, -u * 0.02, -u * 0.30, u * 0.24, u * 0.17, "#d9534f");
+          ell(ctx, u * 0.06, -u * 0.27, u * 0.15, u * 0.12, "#c0443c");
+          poly(ctx, [[u * 0.06, -u * 0.38], [u * 0.20, -u * 0.38], [u * 0.16, -u * 0.24], [u * 0.04, -u * 0.24]], "#bcd9ea");
+          ln(ctx, -u * 0.22, -u * 0.32, -u * 0.48, -u * 0.40, u * 0.045, "#a93226");
+          poly(ctx, [[-u * 0.48, -u * 0.40], [-u * 0.56, -u * 0.50], [-u * 0.42, -u * 0.46]], "#a93226");
+          ln(ctx, 0, -u * 0.47, 0, -u * 0.55, u * 0.025, "#5b636e");
+          ln(ctx, -u * 0.46, -u * 0.56, u * 0.46, -u * 0.56, u * 0.028, "#3a3f4a");
+          ln(ctx, -u * 0.20, -u * 0.10, u * 0.20, -u * 0.10, u * 0.022, "#5b636e");
+          ln(ctx, -u * 0.12, -u * 0.16, -u * 0.12, -u * 0.10, u * 0.02, "#5b636e");
+          ln(ctx, u * 0.12, -u * 0.16, u * 0.12, -u * 0.10, u * 0.02, "#5b636e");
+        },
+        blimp: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.52, u * 0.44, u * 0.17, "#e8b4a0");
+          ell(ctx, u * 0.08, -u * 0.48, u * 0.32, u * 0.12, "#dd9d83");
+          ell(ctx, -u * 0.12, -u * 0.58, u * 0.14, u * 0.06, "#f5cdbb");
+          poly(ctx, [[-u * 0.38, -u * 0.56], [-u * 0.52, -u * 0.66], [-u * 0.50, -u * 0.48]], "#c96f8a");
+          poly(ctx, [[-u * 0.38, -u * 0.46], [-u * 0.52, -u * 0.38], [-u * 0.50, -u * 0.52]], "#c96f8a");
+          boxAt(ctx, u, -0.10, -0.05, -0.38, 0.22, 0.10, 0.09, "#8a6d3b");
+        },
+        sword: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(0.5);
+          poly(ctx, [[-u * 0.035, -u * 0.30], [u * 0.035, -u * 0.30], [0, -u * 0.78]], "#cfd6dd");
+          poly(ctx, [[0, -u * 0.78], [u * 0.035, -u * 0.30], [0, -u * 0.30]], "#aeb8c2");
+          rect(ctx, -u * 0.11, -u * 0.29, u * 0.22, u * 0.04, "#d9a441");
+          rect(ctx, -u * 0.028, -u * 0.25, u * 0.056, u * 0.16, "#6b4a2a");
+          ell(ctx, 0, -u * 0.06, u * 0.045, u * 0.03, "#d9a441");
+          ctx.restore();
+        },
+        spear: function (ctx, u, s) {
+          ctx.save(); ctx.rotate(0.42);
+          ln(ctx, 0, 0, 0, -u * 0.72, u * 0.028, "#8a5a33");
+          poly(ctx, [[-u * 0.045, -u * 0.70], [u * 0.045, -u * 0.70], [0, -u * 0.94]], "#cfd6dd");
+          poly(ctx, [[0, -u * 0.94], [u * 0.045, -u * 0.70], [0, -u * 0.70]], "#aeb8c2");
+          poly(ctx, [[0, -u * 0.66], [u * 0.07, -u * 0.56], [0, -u * 0.52]], "#d43d3d");
+          ctx.restore();
+        },
+        bow: function (ctx, u, s) {
+          ctx.beginPath(); ctx.arc(-u * 0.06, -u * 0.40, u * 0.34, -1.15, 1.15);
+          ctx.strokeStyle = "#8a5a33"; ctx.lineWidth = u * 0.035; ctx.stroke();
+          var x1 = -u * 0.06 + Math.cos(-1.15) * u * 0.34, y1 = -u * 0.40 + Math.sin(-1.15) * u * 0.34;
+          var x2 = -u * 0.06 + Math.cos(1.15) * u * 0.34, y2 = -u * 0.40 + Math.sin(1.15) * u * 0.34;
+          ln(ctx, x1, y1, x2, y2, u * 0.012, "#e8e0cc");
+          ln(ctx, -u * 0.02, -u * 0.40, u * 0.34, -u * 0.40, u * 0.02, "#a06a3a");
+          poly(ctx, [[u * 0.34, -u * 0.40], [u * 0.24, -u * 0.45], [u * 0.24, -u * 0.35]], "#cfd6dd");
+          poly(ctx, [[-u * 0.02, -u * 0.40], [-u * 0.12, -u * 0.46], [-u * 0.10, -u * 0.34]], "#4a90d9");
+        },
+        shield: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.22, -u * 0.62], [u * 0.22, -u * 0.62], [u * 0.22, -u * 0.28], [0, -u * 0.02], [-u * 0.22, -u * 0.28]], "#7a4a8a");
+          poly(ctx, [[0, -u * 0.62], [u * 0.22, -u * 0.62], [u * 0.22, -u * 0.28], [0, -u * 0.02]], "#65407a");
+          rect(ctx, -u * 0.035, -u * 0.56, u * 0.07, u * 0.36, "#f2c21b");
+          rect(ctx, -u * 0.13, -u * 0.47, u * 0.26, u * 0.07, "#f2c21b");
+          circ(ctx, 0, -u * 0.435, u * 0.045, "#e8e0cc");
+        },
+        armor: function (ctx, u, s) {
+          ln(ctx, 0, 0, 0, -u * 0.12, u * 0.03, "#6b5a43");
+          ln(ctx, -u * 0.16, 0, u * 0.16, 0, u * 0.03, "#6b5a43");
+          poly(ctx, [[-u * 0.20, -u * 0.58], [u * 0.20, -u * 0.58], [u * 0.24, -u * 0.30], [u * 0.13, -u * 0.12], [-u * 0.13, -u * 0.12], [-u * 0.24, -u * 0.30]], "#aeb8c2");
+          poly(ctx, [[0, -u * 0.58], [u * 0.20, -u * 0.58], [u * 0.24, -u * 0.30], [u * 0.13, -u * 0.12], [0, -u * 0.12]], "#8f9aa6");
+          rect(ctx, -u * 0.20, -u * 0.60, u * 0.40, u * 0.035, "#d9a441");
+          ctx.beginPath(); ctx.arc(0, -u * 0.68, u * 0.11, Math.PI, 0); ctx.closePath(); ctx.fillStyle = "#b9c2cc"; ctx.fill();
+          rect(ctx, -u * 0.115, -u * 0.685, u * 0.23, u * 0.025, "#98a2ad");
+          poly(ctx, [[0, -u * 0.79], [u * 0.02, -u * 0.88], [-u * 0.02, -u * 0.88]], "#d43d3d");
+        },
+        cannon: function (ctx, u, s) {
+          circ(ctx, -u * 0.16, -u * 0.14, u * 0.14, "#6b4a2a");
+          circ(ctx, -u * 0.16, -u * 0.14, u * 0.06, "#8a6238");
+          circ(ctx, u * 0.20, -u * 0.11, u * 0.11, "#6b4a2a");
+          ctx.save(); ctx.translate(u * 0.02, -u * 0.30); ctx.rotate(-0.38);
+          rect(ctx, -u * 0.10, -u * 0.07, u * 0.52, u * 0.14, "#3c4048");
+          rect(ctx, u * 0.36, -u * 0.09, u * 0.08, u * 0.18, "#2c2f36");
+          ctx.restore();
+          poly(ctx, [[-u * 0.10, -u * 0.18], [u * 0.10, -u * 0.22], [u * 0.16, 0], [-u * 0.04, 0]], "#5b4a33");
+        },
+        rocketpod: function (ctx, u, s) {
+          ln(ctx, -u * 0.14, 0, -u * 0.04, -u * 0.22, u * 0.035, "#5b636e");
+          ln(ctx, u * 0.14, 0, u * 0.04, -u * 0.22, u * 0.035, "#5b636e");
+          ctx.save(); ctx.translate(0, -u * 0.38); ctx.rotate(-0.5);
+          rect(ctx, -u * 0.24, -u * 0.11, u * 0.48, u * 0.22, "#5f7052");
+          [-0.15, 0, 0.15].forEach(function (fx) { circ(ctx, fx * u + u * 0.22, 0, u * 0.05, "#2e352a"); });
+          ctx.restore();
+        },
+        tank: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.42, -u * 0.02], [u * 0.42, -u * 0.02], [u * 0.46, -u * 0.16], [-u * 0.46, -u * 0.16]], "#3f4a3a");
+          ell(ctx, 0, -u * 0.16, u * 0.46, u * 0.045, "#333d30");
+          [-0.30, -0.10, 0.10, 0.30].forEach(function (fx) { circ(ctx, fx * u, -u * 0.09, u * 0.045, "#59654f"); });
+          boxAt(ctx, u, -0.36, -0.17, 0.18, 0.72, 0.34, 0.13, "#5f7052");
+          boxAt(ctx, u, -0.16, -0.12, 0.31, 0.36, 0.24, 0.13, "#556647");
+          var gp = isoPt(0.20, 0, 0.38, u);
+          ln(ctx, gp[0], gp[1], gp[0] + u * 0.34, gp[1] - u * 0.04, u * 0.035, "#454f3d");
+        },
+        grenade: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.24, u * 0.16, u * 0.21, "#5f7052");
+          ell(ctx, u * 0.05, -u * 0.20, u * 0.10, u * 0.15, "#4c5a42");
+          rect(ctx, -u * 0.05, -u * 0.52, u * 0.10, u * 0.09, "#8b98a5");
+          ctx.beginPath(); ctx.arc(u * 0.13, -u * 0.52, u * 0.06, 0, Math.PI * 2);
+          ctx.strokeStyle = "#b9c2cc"; ctx.lineWidth = u * 0.018; ctx.stroke();
+          [-0.08, 0.06].forEach(function (fx) { ln(ctx, fx * u, -u * 0.42, fx * u, -u * 0.08, u * 0.012, "rgba(0,0,0,0.18)"); });
+        },
+        missile: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.09, -u * 0.22], [u * 0.09, -u * 0.22], [u * 0.09, -u * 0.62], [0, -u * 0.82], [-u * 0.09, -u * 0.62]], "#eef1f4");
+          poly(ctx, [[0, -u * 0.82], [u * 0.09, -u * 0.62], [u * 0.09, -u * 0.22], [0, -u * 0.22]], "#d5dce3");
+          poly(ctx, [[-u * 0.09, -u * 0.62], [u * 0.09, -u * 0.62], [0, -u * 0.82]], "#e74c3c");
+          rect(ctx, -u * 0.09, -u * 0.40, u * 0.18, u * 0.05, "#e74c3c");
+          poly(ctx, [[-u * 0.09, -u * 0.24], [-u * 0.20, -u * 0.10], [-u * 0.09, -u * 0.10]], "#c0392b");
+          poly(ctx, [[u * 0.09, -u * 0.24], [u * 0.20, -u * 0.10], [u * 0.09, -u * 0.10]], "#c0392b");
+          poly(ctx, [[-u * 0.045, -u * 0.08], [u * 0.045, -u * 0.08], [0, u * 0.06]], "#f2994a");
+          poly(ctx, [[-u * 0.02, -u * 0.08], [u * 0.02, -u * 0.08], [0, u * 0.02]], "#ffd66e");
+        },
+        fortress: function (ctx, u, s) {
+          boxAt(ctx, u, -0.55, -0.20, 0, 1.10, 0.40, 0.34, "#8b8f96");
+          boxAt(ctx, u, -0.55, -0.24, 0, 0.24, 0.48, 0.52, "#7d8187");
+          boxAt(ctx, u, 0.31, -0.24, 0, 0.24, 0.48, 0.52, "#767a80");
+          roofPyr(ctx, u, -0.57, -0.26, 0, 0.28, 0.52, 0.52, 0.12, "#5b5f66");
+          roofPyr(ctx, u, 0.29, -0.26, 0, 0.28, 0.52, 0.52, 0.12, "#53575e");
+          var gp = isoPt(0, 0.20, 0, u);
+          poly(ctx, [[gp[0] - u * 0.07, gp[1]], [gp[0] - u * 0.07, gp[1] - u * 0.16], [gp[0], gp[1] - u * 0.21], [gp[0] + u * 0.07, gp[1] - u * 0.16], [gp[0] + u * 0.07, gp[1]]], "#4a3a28");
+        },
+        tent: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.40, 0], [0, -u * 0.46], [0, 0]], "#5f7052");
+          poly(ctx, [[u * 0.40, 0], [0, -u * 0.46], [0, 0]], "#4c5a42");
+          poly(ctx, [[-u * 0.11, 0], [0, -u * 0.20], [u * 0.11, 0]], "#33402c");
+          ln(ctx, -u * 0.40, 0, -u * 0.48, u * 0.03, u * 0.014, "#8a8f98");
+          ln(ctx, u * 0.40, 0, u * 0.48, u * 0.03, u * 0.014, "#8a8f98");
+        },
+        cavalry: function (ctx, u, s) {
+          ctx.save(); ctx.translate(-u * 0.04, 0);
+          PAINTERS.quad(ctx, u, { k: "quad", c1: "#8a5a33", o: { mane: "horse" } });
+          ctx.restore();
+          ctx.save(); ctx.translate(u * 0.02, -u * 0.52); ctx.scale(0.55, 0.55);
+          PAINTERS.person(ctx, u, { k: "person", c1: "#7a4a2a", o: { hat: "helmet", hatC: "#b9c2cc" } });
+          ctx.restore();
+        },
+        horn: function (ctx, u, s) {
+          ctx.beginPath(); ctx.moveTo(-u * 0.30, -u * 0.10);
+          ctx.quadraticCurveTo(-u * 0.05, -u * 0.52, u * 0.28, -u * 0.50);
+          ctx.strokeStyle = "#d9a441"; ctx.lineWidth = u * 0.05; ctx.lineCap = "round"; ctx.stroke();
+          ell(ctx, u * 0.31, -u * 0.50, u * 0.075, u * 0.11, "#e8bc55");
+          ell(ctx, u * 0.31, -u * 0.50, u * 0.04, u * 0.065, "#b57f27");
+          circ(ctx, -u * 0.30, -u * 0.10, u * 0.035, "#b57f27");
+          circ(ctx, -u * 0.12, -u * 0.34, u * 0.022, "#f2c21b");
+          circ(ctx, u * 0.10, -u * 0.44, u * 0.022, "#f2c21b");
+        },
+        volcano: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.44, 0], [-u * 0.14, -u * 0.52], [u * 0.14, -u * 0.52], [u * 0.44, 0]], "#7a6a5e");
+          poly(ctx, [[0, 0], [u * 0.14, -u * 0.52], [u * 0.44, 0]], "#66584c");
+          ell(ctx, 0, -u * 0.52, u * 0.15, u * 0.055, "#e74c3c");
+          ell(ctx, 0, -u * 0.52, u * 0.09, u * 0.032, "#f2994a");
+          poly(ctx, [[-u * 0.03, -u * 0.50], [u * 0.02, -u * 0.50], [u * 0.05, -u * 0.28], [u * 0.0, -u * 0.26]], "#e74c3c");
+          poly(ctx, [[u * 0.09, -u * 0.49], [u * 0.13, -u * 0.49], [u * 0.18, -u * 0.33], [u * 0.13, -u * 0.32]], "#e67e22");
+          circ(ctx, -u * 0.06, -u * 0.66, u * 0.05, "rgba(200,200,200,0.75)");
+          circ(ctx, u * 0.05, -u * 0.74, u * 0.065, "rgba(210,210,210,0.6)");
+          circ(ctx, u * 0.16, -u * 0.68, u * 0.04, "rgba(200,200,200,0.5)");
+        },
+        bolt: function (ctx, u, s) {
+          poly(ctx, [[u * 0.10, -u * 0.88], [-u * 0.16, -u * 0.40], [-u * 0.02, -u * 0.40], [-u * 0.12, -u * 0.02], [u * 0.18, -u * 0.48], [u * 0.04, -u * 0.48]], "#f7c948");
+          poly(ctx, [[u * 0.10, -u * 0.88], [u * 0.04, -u * 0.48], [u * 0.18, -u * 0.48], [-u * 0.12, -u * 0.02], [u * 0.02, -u * 0.46], [-u * 0.02, -u * 0.40]], "#e8ae15");
+          ell(ctx, -u * 0.2, -u * 0.86, u * 0.16, u * 0.07, "#aeb8c2");
+          ell(ctx, u * 0.16, -u * 0.88, u * 0.13, u * 0.06, "#98a2ad");
+        },
+        cloud: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.34, u * 0.34, u * 0.13, "#eef1f4");
+          circ(ctx, -u * 0.16, -u * 0.42, u * 0.13, "#f7f9fb");
+          circ(ctx, u * 0.10, -u * 0.46, u * 0.15, "#f7f9fb");
+          circ(ctx, u * 0.05, -u * 0.40, u * 0.12, "#e2e8ee");
+          ell(ctx, 0, -u * 0.26, u * 0.30, u * 0.08, "#dde4ea");
+        },
+        sun: function (ctx, u, s) {
+          for (var i = 0; i < 8; i++) {
+            var a = i * Math.PI / 4;
+            poly(ctx, [[Math.cos(a) * u * 0.24, -u * 0.44 + Math.sin(a) * u * 0.24], [Math.cos(a + 0.3) * u * 0.24, -u * 0.44 + Math.sin(a + 0.3) * u * 0.24], [Math.cos(a + 0.15) * u * 0.38, -u * 0.44 + Math.sin(a + 0.15) * u * 0.38]], "#f2994a");
+          }
+          circ(ctx, 0, -u * 0.44, u * 0.21, "#f7c948");
+          circ(ctx, u * 0.05, -u * 0.40, u * 0.16, "#f2b21b");
+          ell(ctx, -u * 0.06, -u * 0.50, u * 0.05, u * 0.035, "#ffe9a8");
+        },
+        meteor: function (ctx, u, s) {
+          ln(ctx, u * 0.30, -u * 0.78, u * 0.02, -u * 0.42, u * 0.05, "rgba(242,201,107,0.55)");
+          ln(ctx, u * 0.38, -u * 0.68, u * 0.06, -u * 0.40, u * 0.03, "rgba(180,200,240,0.6)");
+          ln(ctx, u * 0.22, -u * 0.84, u * 0.0, -u * 0.46, u * 0.025, "rgba(255,255,255,0.5)");
+          circ(ctx, 0, -u * 0.38, u * 0.075, "#fdf6d8");
+          circ(ctx, 0, -u * 0.38, u * 0.045, "#f7c948");
+          circ(ctx, -u * 0.3, -u * 0.7, u * 0.018, "#ffd66e");
+          circ(ctx, u * 0.34, -u * 0.3, u * 0.015, "#ffd66e");
+        },
+        aurora: function (ctx, u, s) {
+          [["rgba(80,220,160,0.55)", -0.72, 0.16], ["rgba(120,160,255,0.45)", -0.60, 0.13], ["rgba(190,120,255,0.35)", -0.50, 0.10]].forEach(function (b) {
+            ctx.beginPath();
+            ctx.moveTo(-u * 0.44, b[1] * u);
+            ctx.bezierCurveTo(-u * 0.15, (b[1] - 0.14) * u, u * 0.12, (b[1] + 0.10) * u, u * 0.44, (b[1] - 0.06) * u);
+            ctx.strokeStyle = b[0]; ctx.lineWidth = u * b[2]; ctx.lineCap = "round"; ctx.stroke();
+          });
+          poly(ctx, [[-u * 0.46, 0], [-u * 0.2, -u * 0.16], [-u * 0.05, 0]], "#3a4a5a");
+          poly(ctx, [[-u * 0.02, 0], [u * 0.22, -u * 0.20], [u * 0.46, 0]], "#33424f");
+          circ(ctx, -u * 0.3, -u * 0.82, u * 0.014, "#fff");
+          circ(ctx, u * 0.28, -u * 0.88, u * 0.012, "#fff");
+          circ(ctx, u * 0.05, -u * 0.94, u * 0.01, "#fff");
+        },
+        waterfall: function (ctx, u, s) {
+          poly(ctx, [[-u * 0.42, 0], [-u * 0.42, -u * 0.62], [-u * 0.16, -u * 0.62], [-u * 0.10, 0]], "#8a8378");
+          poly(ctx, [[u * 0.42, 0], [u * 0.42, -u * 0.62], [u * 0.16, -u * 0.62], [u * 0.10, 0]], "#79736a");
+          rect(ctx, -u * 0.16, -u * 0.62, u * 0.32, u * 0.06, "#6b8a5b");
+          poly(ctx, [[-u * 0.13, -u * 0.58], [u * 0.13, -u * 0.58], [u * 0.10, -u * 0.06], [-u * 0.10, -u * 0.06]], "#a8d4f0");
+          poly(ctx, [[0, -u * 0.58], [u * 0.13, -u * 0.58], [u * 0.10, -u * 0.06], [0, -u * 0.06]], "#8fc3ea");
+          [-0.06, 0.05].forEach(function (fx) { ln(ctx, fx * u, -u * 0.56, fx * u, -u * 0.10, u * 0.014, "rgba(255,255,255,0.65)"); });
+          ell(ctx, 0, -u * 0.03, u * 0.30, u * 0.07, "rgba(140,195,235,0.6)");
+          circ(ctx, -u * 0.12, -u * 0.08, u * 0.03, "rgba(255,255,255,0.8)");
+          circ(ctx, u * 0.13, -u * 0.07, u * 0.025, "rgba(255,255,255,0.8)");
+        },
+        iceberg: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.02, u * 0.46, u * 0.09, "rgba(64,138,219,0.45)");
+          poly(ctx, [[-u * 0.38, -u * 0.06], [-u * 0.22, -u * 0.38], [-u * 0.02, -u * 0.55], [u * 0.20, -u * 0.34], [u * 0.38, -u * 0.06]], "#eef6fb");
+          poly(ctx, [[-u * 0.02, -u * 0.55], [u * 0.20, -u * 0.34], [u * 0.38, -u * 0.06], [u * 0.05, -u * 0.06]], "#d4e8f5");
+          poly(ctx, [[-u * 0.22, -u * 0.38], [-u * 0.02, -u * 0.55], [-u * 0.02, -u * 0.20]], "#ffffff");
+        },
+        mountains: function (ctx, u, s) {
+          var o = s.o || {};
+          poly(ctx, [[-u * 0.46, 0], [-u * 0.20, -u * 0.42], [u * 0.02, 0]], "#7a8a99");
+          poly(ctx, [[-u * 0.20, -u * 0.42], [u * 0.02, 0], [-u * 0.14, 0]], "#66788a");
+          poly(ctx, [[-u * 0.08, 0], [u * 0.22, -u * 0.58], [u * 0.48, 0]], "#8a99a8");
+          poly(ctx, [[u * 0.22, -u * 0.58], [u * 0.48, 0], [u * 0.20, 0]], "#75879a");
+          if (o.snow) {
+            poly(ctx, [[u * 0.155, -u * 0.475], [u * 0.22, -u * 0.58], [u * 0.285, -u * 0.475], [u * 0.245, -u * 0.42], [u * 0.22, -u * 0.475], [u * 0.19, -u * 0.42]], "#f7fafc");
+            poly(ctx, [[-u * 0.245, -u * 0.345], [-u * 0.20, -u * 0.42], [-u * 0.155, -u * 0.345], [-u * 0.20, -u * 0.30]], "#eef4f8");
+          }
+        },
+        wave: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.02, u * 0.46, u * 0.09, "rgba(64,138,219,0.4)");
+          ctx.beginPath(); ctx.arc(-u * 0.02, -u * 0.10, u * 0.30, Math.PI * 0.95, Math.PI * 1.95);
+          ctx.strokeStyle = "#3d7ab8"; ctx.lineWidth = u * 0.13; ctx.lineCap = "round"; ctx.stroke();
+          ctx.beginPath(); ctx.arc(-u * 0.02, -u * 0.10, u * 0.30, Math.PI * 1.2, Math.PI * 1.95);
+          ctx.strokeStyle = "#5b97d4"; ctx.lineWidth = u * 0.07; ctx.stroke();
+          circ(ctx, -u * 0.30, -u * 0.36, u * 0.05, "#eaf4fc");
+          circ(ctx, -u * 0.20, -u * 0.42, u * 0.04, "#f7fbfe");
+          circ(ctx, u * 0.24, -u * 0.14, u * 0.035, "#dceefb");
+          circ(ctx, u * 0.34, -u * 0.08, u * 0.028, "#dceefb");
+        },
+        fountain: function (ctx, u, s) {
+          ell(ctx, 0, -u * 0.03, u * 0.36, u * 0.10, "#b9c9d6");
+          ell(ctx, 0, -u * 0.05, u * 0.30, u * 0.075, "#8fc3ea");
+          rect(ctx, -u * 0.035, -u * 0.34, u * 0.07, u * 0.30, "#9db2c4");
+          ell(ctx, 0, -u * 0.36, u * 0.13, u * 0.045, "#b9c9d6");
+          [-0.20, -0.10, 0, 0.10, 0.20].forEach(function (fx) {
+            ctx.beginPath(); ctx.moveTo(0, -u * 0.40);
+            ctx.quadraticCurveTo(fx * u * 1.4, -u * 0.62, fx * u * 1.7, -u * 0.10);
+            ctx.strokeStyle = "rgba(140,195,235,0.85)"; ctx.lineWidth = u * 0.018; ctx.stroke();
+            circ(ctx, fx * u * 1.7, -u * 0.09, u * 0.014, "#a8d4f0");
+          });
+          circ(ctx, 0, -u * 0.44, u * 0.025, "#cfe8fa");
+        },
+      };
+
+      // 每件沙具的模型规格：[画法, 主色, 辅色, 附加参数]
+      var MODEL_SPEC = {
+        "小木屋": ["house", "#b07a45", "#8a4b2a", {}], "城堡": ["castle", "#cfc8bd", "#c0392b", {}],
+        "学校": ["house", "#e8e0cc", "#b08954", { roof: "flat", band: "#d9534f", w: 1.15, h: 0.5 }],
+        "医院": ["house", "#f2f2f2", "#b9c2cc", { roof: "flat", cross: true }],
+        "图书馆": ["house", "#d9c9a8", "#a68a5b", { roof: "flat", cols: true, steps: true, w: 1.1 }],
+        "灯塔": ["lighthouse", "#e74c3c", "#f7f2e2", {}], "桥": ["bridge", "#a0764a", "#c49a68", {}],
+        "银行": ["house", "#e6ddc8", "#b08954", { roof: "flat", cols: true, w: 1.05 }],
+        "体育馆": ["house", "#cfd8dc", "#7fb3d5", { roof: "dome", w: 1.25, h: 0.42 }],
+        "百货商场": ["house", "#f0e2c8", "#b08954", { roof: "flat", band: "#7fb3d5", w: 1.1 }],
+        "饭店": ["house", "#f5e6d0", "#b08954", { roof: "flat", band: "#e67e22" }],
+        "公园": ["park", "#3e8e4f", "#a0764a", {}], "游乐园": ["ferris", "#5b7fa6", "#e74c3c", {}],
+        "邮局": ["house", "#e8f0e4", "#b08954", { roof: "flat", band: "#3d9970" }],
+        "警察局": ["house", "#dfe9f5", "#b08954", { roof: "flat", band: "#2e5f8a" }],
+        "消防局": ["house", "#f6e3e0", "#b08954", { roof: "flat", band: "#c0392b" }],
+        "博物馆": ["house", "#e9e2d0", "#b08954", { roof: "flat", cols: true, w: 1.1 }],
+        "电影院": ["house", "#e8dff0", "#b08954", { roof: "flat", band: "#6c3483" }],
+        "剧院": ["house", "#efe0e6", "#b08954", { roof: "flat", band: "#943126" }],
+        "公寓楼": ["house", "#d8cfc0", "#a89a83", { roof: "flat", h: 0.95, w: 0.7 }],
+        "别墅": ["house", "#e8b4a0", "#a0522d", { w: 1.05, h: 0.6 }],
+        "四合院": ["house", "#b8b0a4", "#6b6f76", { w: 1.3, h: 0.42 }],
+        "高楼": ["house", "#aebfd0", "#8fa5ba", { roof: "flat", h: 1.15, w: 0.62 }],
+        "红绿灯": ["traffic", "#2e2e35", "#e74c3c", {}], "路灯": ["lamp", "#4a4a52", "#ffd66e", {}],
+        "车站": ["house", "#e2d8c4", "#b08954", { roof: "flat", band: "#8a6d3b" }],
+        "加油站": ["gas", "#e74c3c", "#f2f2f2", {}], "庙宇": ["temple", "#b03a2e", "#8a2a20", {}],
+        "教堂": ["house", "#f4f1ea", "#7a6a8a", { roof: "pyr", h: 0.7, cross: true }],
+        "长城": ["wall", "#a89a83", "#6b5a43", {}], "塔": ["pagoda", "#a0522d", "#4a4a52", {}],
+        "大树": ["tree", "#3e8e4f", "#7a4a2a", {}], "松树": ["pine", "#2e6b3e", "#7a4a2a", {}],
+        "玫瑰花": ["flower", "#d43d5f", "#f2b21b", {}], "草地": ["grass", "#6aa84f", "#57a773", {}],
+        "竹子": ["bamboo", "#3e8e4f", "#57a773", {}],
+        "向日葵": ["flower", "#f2b21b", "#7a4a21", { big: true, center: "#7a4a21" }],
+        "莲花": ["lotus", "#e88bb0", "#f2b21b", {}], "银杏树": ["tree", "#d9a441", "#7a4a2a", {}],
+        "果树": ["tree", "#4d9a4d", "#7a4a2a", { fruit: "#e67e22" }], "棕榈树": ["palm", "#3e8e4f", "#96622f", {}],
+        "苹果树": ["tree", "#4d9a4d", "#7a4a2a", { fruit: "#d43d3d" }],
+        "圣诞树": ["pine", "#2e7d4f", "#7a4a2a", { orn: true }], "柳树": ["willow", "#6aa84f", "#7a4a2a", {}],
+        "枫树": ["tree", "#d4692a", "#7a4a2a", {}], "樱花树": ["tree", "#e8a0bf", "#7a4a2a", { canopy: "blossom" }],
+        "灌木丛": ["bush", "#3f7d3a", "#57a773", {}], "蒲公英": ["flower", "#f5f2ea", "#d9d9d9", { puff: true }],
+        "郁金香": ["flower", "#d43d7f", "#f2b21b", { tulip: true }], "菊花": ["flower", "#f2c21b", "#e67e22", {}],
+        "荷花": ["lotus", "#e88bb0", "#f2b21b", {}], "仙人掌": ["cactus", "#3e8e4f", "#57a773", {}],
+        "薰衣草": ["lavender", "#8e6cc8", "#57a773", {}], "蘑菇": ["mushroom", "#c0392b", "#f2e6cf", {}],
+        "葡萄藤": ["vine", "#3e8e4f", "#7d3c98", {}],
+        "小孩": ["person", "#f2b21b", "", { small: true }], "老人": ["person", "#8a8f98", "", { hair: "#d9d9d9", beard: "#d9d9d9", cane: true }],
+        "母亲": ["person", "#c96f8a", "", { dress: true }], "父亲": ["person", "#4a6b8a", "", {}],
+        "战士": ["person", "#7a4a2a", "", { hat: "helmet", hatC: "#b9c2cc" }],
+        "医生": ["person", "#f0f0f0", "", { cross: true, hair: "#3a3f4a" }],
+        "机器人": ["robot", "#aeb9c4", "#69737e", {}], "老师": ["person", "#5b7fa6", "", {}],
+        "交警": ["person", "#2e5f8a", "", { hat: "cap", hatC: "#f2f2f2" }],
+        "记者": ["person", "#6b8a5b", "", { hat: "cap", hatC: "#8a6d3b" }],
+        "画家": ["person", "#8a5ba6", "", { hat: "beret" }], "护士": ["person", "#eef2f6", "", { cross: true, hair: "#5b4632" }],
+        "消防员": ["person", "#c0392b", "", { hat: "helmet", hatC: "#f2b21b" }],
+        "警察": ["person", "#2e4a6b", "", { hat: "cap", hatC: "#2e4a6b" }],
+        "厨师": ["person", "#f5f5f5", "", { hat: "chef" }], "农民": ["person", "#7a9a4d", "", { hat: "straw" }],
+        "科学家": ["person", "#eef0f2", "", { hair: "#8a8f98" }], "运动员": ["person", "#d9534f", "", {}],
+        "歌手": ["person", "#943126", "", {}], "男孩": ["person", "#4a90d9", "", { small: true }],
+        "女孩": ["person", "#e88bb0", "", { small: true, dress: true }], "青年": ["person", "#3d9970", "", {}],
+        "商人": ["person", "#3a3f4a", "", { tie: true }], "学生": ["person", "#f2994a", "", { small: true, backpack: true }],
+        "圣诞老人": ["person", "#c0392b", "", { hat: "santa", beard: "#f7f5f0" }],
+        "超人": ["person", "#2e5f8a", "", { cape: "#d43d3d" }], "王子": ["person", "#6c3483", "", { crown: true }],
+        "公主": ["person", "#e88bb0", "", { dress: true, crown: true }],
+        "孙悟空": ["person", "#d9a441", "", { hat: "band", monkey: true, tail: true }],
+        "哪吒": ["person", "#d43d3d", "", { small: true, buns: true }],
+        "嫦娥": ["person", "#b8a6d9", "", { dress: true, hair: "#2e2a33" }],
+        "关公": ["person", "#2e7d4f", "", { beard: "#2e2a28", beardLong: true }],
+        "天使": ["angel", "#f4f6f8", "#f2c21b", {}], "凤凰": ["bird", "#e67e22", "#d43d3d", { phoenix: true, crest: true }],
+        "怪兽": ["monster", "#7a5ba6", "#e8e0cc", {}], "月亮": ["moon", "#f2d06b", "", {}],
+        "星星": ["star", "#f2c21b", "", {}], "彩虹": ["rainbow", "#e74c3c", "", {}],
+        "宝箱": ["chest", "#8a5a33", "#f2c21b", {}], "精灵": ["fairy", "#7fb069", "", {}],
+        "水晶球": ["crystal", "#a5cdf0", "#7a4a2a", {}], "魔法棒": ["wand", "#f2c21b", "#8a5a33", {}],
+        "王冠": ["crown", "#f2c21b", "#d43d5f", {}], "石头": ["rock", "#9a958c", "", {}],
+        "珍珠": ["pearl", "#e8b4c4", "#fdfdf8", {}], "珊瑚": ["coral", "#e2725b", "", {}],
+        "雪人": ["snowman", "#f7fafc", "#d43d3d", {}], "稻草人": ["scarecrow", "#c96f4a", "#e8cf8a", {}],
+        "狮子": ["quad", "#d9a441", "", { mane: "lion" }], "狗": ["quad", "#b07a45", "", { tail: "up" }],
+        "鸟": ["bird", "#4a90d9", "", {}], "鱼": ["fish", "#f2994a", "", {}],
+        "蛇": ["snake", "#4d9a4d", "", {}], "龙": ["dragon", "#3d9970", "#d43d3d", {}],
+        "狼": ["quad", "#8a8f98", "", {}], "猫": ["quad", "#d9d2c4", "", { tail: "up", small: true }],
+        "老虎": ["quad", "#e67e22", "", { stripes: true }], "狐狸": ["quad", "#e67e22", "", { tail: "bushy" }],
+        "松鼠": ["quad", "#a05a2c", "", { tail: "bushy", small: true }],
+        "大象": ["quad", "#9aa3ad", "", { trunk: true, big: true }],
+        "马": ["quad", "#8a5a33", "", { mane: "horse" }], "白马": ["quad", "#f2f0eb", "", { mane: "horse", maneC: "#d9d9d9" }],
+        "海豚": ["dolphin", "#7fa8c9", "", {}], "熊猫": ["quad", "#f5f5f5", "", { panda: true }],
+        "兔子": ["quad", "#e8e0cc", "", { longEars: true, small: true }], "鹿": ["quad", "#b07a45", "", { antlers: true }],
+        "熊": ["quad", "#7a4a2a", "", { big: true }], "猴子": ["quad", "#a0764a", "", { tail: "curl", face: true, small: true }],
+        "羊": ["quad", "#f0ead8", "", { wool: true }], "鹰": ["bird", "#7a6a55", "", { spread: true }],
+        "鸽子": ["bird", "#cfd4d9", "", {}], "孔雀": ["bird", "#2e8a7a", "", { fan: true }],
+        "企鹅": ["penguin", "#2e3440", "", {}], "天鹅": ["bird", "#f5f5f5", "", { neck: true }],
+        "凤": ["bird", "#e67e22", "#d43d3d", { phoenix: true }], "麒麟": ["quad", "#3d9970", "", { horn: true, mane: "horse", maneC: "#2e7d4f" }],
+        "独角兽": ["quad", "#f5f5f5", "", { horn: true, mane: "horse", maneC: "#e8a0bf" }],
+        "鲲": ["whale", "#5b84ad", "", {}], "龟": ["turtle", "#6b8a3d", "", {}],
+        "锦鲤": ["fish", "#e67e22", "", { spots: true }], "海螺": ["shell", "#e8a58b", "", {}],
+        "蝴蝶": ["butterfly", "#b07fd4", "", {}], "蜜蜂": ["bee", "#f2c21b", "", {}],
+        "蜘蛛": ["spider", "#4a4038", "", {}],
+        "灯": ["lampI", "#ffd66e", "#8a6d3b", {}], "镜子": ["mirror", "#bcd9ea", "#c9a86a", {}],
+        "乐器": ["guitar", "#a05a2c", "", {}], "伞": ["umbrella", "#d43d5f", "", {}],
+        "书": ["book", "#a03c30", "#fdfaf2", {}], "贝壳": ["shell", "#e8b4a0", "", { pearl: false }],
+        "礼物盒": ["gift", "#d43d5f", "#f2c21b", {}], "钢琴": ["piano", "#2e2e35", "", {}],
+        "古筝": ["zither", "#8a4b26", "", {}], "吉他": ["guitar", "#c98a4b", "", {}],
+        "大提琴": ["cello", "#8a4b26", "", {}], "足球": ["ball", "#f7f5f0", "", { pattern: "soccer" }],
+        "篮球": ["ball", "#e67e22", "", { pattern: "basket", c: "#e67e22" }], "羽毛球拍": ["racket", "#4a6b8a", "", {}],
+        "鼓": ["drum", "#c0392b", "", {}], "望远镜": ["telescope", "#b08954", "", {}],
+        "相机": ["camera", "#3c4048", "", {}], "钥匙": ["key", "#d9a441", "", {}],
+        "气球": ["balloonI", "#d43d5f", "", {}], "风筝": ["kite", "#f2994a", "", {}],
+        "蜡烛": ["candle", "#f7f2e2", "#f2994a", {}], "时钟": ["clock", "#8a6d3b", "", {}],
+        "茶杯": ["cup", "#7fb3d5", "", {}], "水壶": ["teapot", "#c96f8a", "", {}],
+        "剪刀": ["scissors", "#b9c2cc", "#d43d3d", {}], "毛巾": ["towel", "#f2b8c6", "", {}],
+        "沙发": ["sofa", "#7fb3d5", "", {}], "桌子": ["table", "#a0764a", "", {}],
+        "椅子": ["chair", "#8a9a5b", "", {}], "床": ["bed", "#7fb3d5", "#8a6238", {}],
+        "电视": ["tv", "#2c313a", "#5b84ad", {}], "台灯": ["desklamp", "#4a6b8a", "#f2b21b", {}],
+        "红灯笼": ["lantern", "#d43d3d", "#d9a441", {}], "算盘": ["abacus", "#8a5a33", "#d9a441", {}],
+        "扇子": ["fan", "#e88bb0", "", {}], "毛笔": ["brushpen", "#7a3b2e", "", {}],
+        "瓷器": ["vase", "#eef3f8", "#4a6b8a", {}],
+        "汽车": ["car", "#4a90d9", "", {}], "火车": ["train", "#3d6b8a", "", {}],
+        "帆船": ["sailboat", "#a0522d", "#f7f5f0", {}], "飞机": ["plane", "#eef1f4", "#4a90d9", {}],
+        "自行车": ["bicycle", "#c0392b", "", {}], "热气球": ["hotballoon", "#e74c3c", "#a0764a", {}],
+        "公交车": ["car", "#3d9970", "", { bus: true }], "小轿车": ["car", "#d43d5f", "", {}],
+        "警车": ["car", "#eef1f4", "", { band: "#2e5f8a", lightbar: true }],
+        "卡车": ["car", "#e67e22", "", { truck: true }], "SUV": ["car", "#5b7fa6", "", { suv: true }],
+        "救护车": ["car", "#f2f2f2", "", { cross: true }], "消防车": ["car", "#c0392b", "", { ladder: true }],
+        "出租车": ["car", "#f2b21b", "", { taxisign: true }], "摩托车": ["motorcycle", "#c0392b", "", {}],
+        "电车": ["car", "#8a6d3b", "", { tram: true }], "拖拉机": ["tractor", "#c0392b", "", {}],
+        "游轮": ["ship", "#a0522d", "", {}], "快艇": ["speedboat", "#eef1f4", "#7fb3d5", {}],
+        "潜水艇": ["submarine", "#5b7fa6", "", {}], "直升机": ["helicopter", "#d9534f", "", {}],
+        "飞艇": ["blimp", "#e8b4a0", "#8a6d3b", {}],
+        "宝剑": ["sword", "#cfd6dd", "#d9a441", {}], "长枪": ["spear", "#cfd6dd", "#8a5a33", {}],
+        "弓箭": ["bow", "#8a5a33", "", {}], "盾牌": ["shield", "#7a4a8a", "#f2c21b", {}],
+        "盔甲": ["armor", "#aeb8c2", "#d9a441", {}], "战鼓": ["drum", "#8a4b2a", "", {}],
+        "大炮": ["cannon", "#3c4048", "#6b4a2a", {}], "火箭炮": ["rocketpod", "#5f7052", "", {}],
+        "坦克": ["tank", "#5f7052", "", {}], "战斗机": ["plane", "#8b98a5", "", { jet: true }],
+        "手雷": ["grenade", "#5f7052", "", {}], "导弹": ["missile", "#eef1f4", "#e74c3c", {}],
+        "军舰": ["ship", "#7d8894", "", { war: true }], "堡垒": ["fortress", "#8b8f96", "", {}],
+        "军营": ["tent", "#5f7052", "", {}], "骑兵": ["cavalry", "#8a5a33", "", {}],
+        "号角": ["horn", "#d9a441", "", {}],
+        "火山": ["volcano", "#7a6a5e", "#e74c3c", {}], "闪电": ["bolt", "#f7c948", "", {}],
+        "云": ["cloud", "#eef1f4", "", {}], "太阳": ["sun", "#f7c948", "#f2994a", {}],
+        "流星": ["meteor", "#f7c948", "", {}], "极光": ["aurora", "#50dca0", "", {}],
+        "瀑布": ["waterfall", "#8a8378", "#a8d4f0", {}], "冰山": ["iceberg", "#eef6fb", "", {}],
+        "群山": ["mountains", "#7a8a99", "", {}], "海浪": ["wave", "#3d7ab8", "", {}],
+        "雪山": ["mountains", "#8a99a8", "", { snow: true }], "喷泉": ["fountain", "#b9c9d6", "#8fc3ea", {}],
+      };
+      function specOf(def) {
+        var raw = MODEL_SPEC[def.name];
+        if (raw) return { k: raw[0], c1: raw[1], c2: raw[2], o: raw[3] || {} };
+        var byCat = { "建筑物": "house", "植物": "tree", "人物": "person", "其他": "star", "动物": "quad", "物品": "crate", "交通工具": "car", "战争": "sword", "自然现象": "mountains" };
+        return { k: byCat[def.category] || "crate", c1: "#b08954", c2: "#8a6d3b", o: {} };
+      }
+      function drawItemModel(ctx, def, u) {
+        var s = specOf(def);
+        ell(ctx, 0, u * 0.03, u * 0.46, u * 0.15, "rgba(96,64,24,0.22)");
+        var fn = PAINTERS[s.k] || PAINTERS.crate;
+        fn(ctx, u, s);
+      }
+      // ==================================================================
+      // 声音系统（WebAudio 现场合成，无外部音频文件）
+      // ==================================================================
+      var AudioSys = {
+        ctx: null, master: null, noiseBuf: null, muted: false,
+        weather: null, wNodes: null, birdTimer: null, musicTimer: null, musicIdx: 4, started: false,
+        init: function () {
+          try { this.muted = window.localStorage.getItem("sha-pan-xin-shi-jie-final-muted") === "1"; } catch (e) { this.muted = false; }
+        },
+        ensure: function () {
+          if (!this.ctx) {
+            var AC = window.AudioContext || window.webkitAudioContext;
+            if (!AC) return false;
+            try { this.ctx = new AC(); } catch (e) { return false; }
+            this.master = this.ctx.createGain();
+            this.master.gain.value = this.muted ? 0 : 1;
+            this.master.connect(this.ctx.destination);
+            var len = Math.floor(this.ctx.sampleRate * 2);
+            this.noiseBuf = this.ctx.createBuffer(1, len, this.ctx.sampleRate);
+            var data = this.noiseBuf.getChannelData(0);
+            for (var i = 0; i < len; i++) data[i] = Math.random() * 2 - 1;
+          }
+          if (this.ctx.state === "suspended") { try { var p = this.ctx.resume(); if (p && p.catch) p.catch(function () {}); } catch (e) {} }
+          if (!this.started) { this.started = true; this.setWeather(S.weather); this.scheduleMusic(); }
+          return true;
+        },
+        stopWeather: function () {
+          if (this.birdTimer) { window.clearTimeout(this.birdTimer); this.birdTimer = null; }
+          if (this.wNodes) {
+            this.wNodes.nodes.forEach(function (n) { try { n.stop(); } catch (e) {} try { n.disconnect(); } catch (e) {} });
+            if (this.wNodes.gain) { try { this.wNodes.gain.disconnect(); } catch (e) {} }
+            this.wNodes = null;
+          }
+        },
+        setWeather: function (name) {
+          this.weather = name;
+          this.stopWeather();
+          if (!this.ctx) return;
+          var ctx = this.ctx;
+          if (name === "雨天") {
+            var src = ctx.createBufferSource(); src.buffer = this.noiseBuf; src.loop = true;
+            var f = ctx.createBiquadFilter(); f.type = "lowpass"; f.frequency.value = 850;
+            var g = ctx.createGain(); g.gain.value = 0.11;
+            var lfo = ctx.createOscillator(); lfo.frequency.value = 0.4;
+            var lg = ctx.createGain(); lg.gain.value = 0.035;
+            lfo.connect(lg); lg.connect(g.gain);
+            src.connect(f); f.connect(g); g.connect(this.master);
+            src.start(); lfo.start();
+            this.wNodes = { type: "rain", nodes: [src, lfo], gain: g, active: true };
+          } else if (name === "雪天") {
+            var s2 = ctx.createBufferSource(); s2.buffer = this.noiseBuf; s2.loop = true;
+            var bp = ctx.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 480; bp.Q.value = 0.5;
+            var g2 = ctx.createGain(); g2.gain.value = 0.04;
+            var lfo2 = ctx.createOscillator(); lfo2.frequency.value = 0.08;
+            var lg2 = ctx.createGain(); lg2.gain.value = 140;
+            lfo2.connect(lg2); lg2.connect(bp.frequency);
+            s2.connect(bp); bp.connect(g2); g2.connect(this.master);
+            s2.start(); lfo2.start();
+            this.wNodes = { type: "wind", nodes: [s2, lfo2], gain: g2, active: true };
+          } else {
+            this.wNodes = { type: "birds", nodes: [], gain: null, active: true };
+            this.scheduleBirds();
+          }
+        },
+        scheduleBirds: function () {
+          var self = this;
+          if (this.birdTimer) window.clearTimeout(this.birdTimer);
+          var tick = function () {
+            if (!self.ctx || self.weather !== "晴天") return;
+            self.chirp();
+            self.birdTimer = window.setTimeout(tick, 2000 + Math.random() * 5000);
+          };
+          this.birdTimer = window.setTimeout(tick, 700);
+        },
+        chirp: function () {
+          if (!this.ctx || this.muted) return;
+          var ctx = this.ctx, t = ctx.currentTime;
+          var o = ctx.createOscillator(); o.type = "sine";
+          var g = ctx.createGain();
+          var f0 = 2400 + Math.random() * 300;
+          o.frequency.setValueAtTime(f0, t);
+          o.frequency.exponentialRampToValueAtTime(3600 + Math.random() * 500, t + 0.09);
+          o.frequency.exponentialRampToValueAtTime(Math.max(400, f0 * 0.9), t + 0.2);
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.linearRampToValueAtTime(0.05, t + 0.03);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.24);
+          o.connect(g); g.connect(this.master);
+          o.start(t); o.stop(t + 0.26);
+        },
+        scheduleMusic: function () {
+          var self = this;
+          if (this.musicTimer) return;
+          var scale = [261.63, 293.66, 329.63, 392.0, 440.0, 523.25, 587.33];
+          var tick = function () {
+            self.musicTimer = window.setTimeout(tick, 850 + Math.random() * 900);
+            if (!self.ctx || self.muted) return;
+            if (Math.random() < 0.18) return;
+            self.musicIdx += Math.random() < 0.5 ? 1 : -1;
+            if (Math.random() < 0.25) self.musicIdx += Math.random() < 0.5 ? 2 : -2;
+            self.musicIdx = Math.max(0, Math.min(scale.length - 1, self.musicIdx));
+            self.pluck(scale[self.musicIdx]);
+          };
+          this.musicTimer = window.setTimeout(tick, 600);
+        },
+        pluck: function (freq) {
+          var ctx = this.ctx, t = ctx.currentTime;
+          var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = freq;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.0001, t);
+          g.gain.exponentialRampToValueAtTime(0.045, t + 0.02);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+          o.connect(g); g.connect(this.master);
+          o.start(t); o.stop(t + 1.15);
+        },
+        place: function () {
+          if (!this.ensure()) return;
+          var ctx = this.ctx, t = ctx.currentTime;
+          var o = ctx.createOscillator(); o.type = "sine";
+          o.frequency.setValueAtTime(300, t);
+          o.frequency.exponentialRampToValueAtTime(150, t + 0.1);
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.16, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.13);
+          o.connect(g); g.connect(this.master);
+          o.start(t); o.stop(t + 0.14);
+        },
+        click: function () {
+          if (!this.ctx || this.muted) return;
+          var ctx = this.ctx, t = ctx.currentTime;
+          var o = ctx.createOscillator(); o.type = "sine"; o.frequency.value = 840;
+          var g = ctx.createGain();
+          g.gain.setValueAtTime(0.03, t);
+          g.gain.exponentialRampToValueAtTime(0.0001, t + 0.05);
+          o.connect(g); g.connect(this.master);
+          o.start(t); o.stop(t + 0.06);
+        },
+        report: function () {
+          if (!this.ensure()) return;
+          var self = this;
+          [523.25, 659.25, 783.99].forEach(function (freq, i) {
+            window.setTimeout(function () {
+              if (!self.ctx || self.muted) return;
+              var ctx = self.ctx, t = ctx.currentTime;
+              var o = ctx.createOscillator(); o.type = "triangle"; o.frequency.value = freq;
+              var g = ctx.createGain();
+              g.gain.setValueAtTime(0.0001, t);
+              g.gain.exponentialRampToValueAtTime(0.07, t + 0.02);
+              g.gain.exponentialRampToValueAtTime(0.0001, t + 0.5);
+              o.connect(g); g.connect(self.master);
+              o.start(t); o.stop(t + 0.55);
+            }, i * 110);
+          });
+        },
+        toggleMute: function () {
+          this.muted = !this.muted;
+          try { window.localStorage.setItem("sha-pan-xin-shi-jie-final-muted", this.muted ? "1" : "0"); } catch (e) {}
+          if (this.master && this.ctx) this.master.gain.setTargetAtTime(this.muted ? 0 : 1, this.ctx.currentTime, 0.03);
+          return this.muted;
+        },
+        debugState: function () {
+          return {
+            hasCtx: !!this.ctx, ctxState: this.ctx ? this.ctx.state : "none",
+            weather: this.weather, weatherActive: !!(this.wNodes && this.wNodes.active),
+            weatherType: this.wNodes ? this.wNodes.type : "none", muted: this.muted,
+          };
+        },
+      };
+      AudioSys.init();
+
+      // ==================================================================
+      // 等距投影与沙盘渲染（菱形立体沙台＋画家算法遮挡）
+      // ==================================================================
+      function viewAngle(view) { return view.angle !== undefined ? view.angle : (view.rot || 0) * Math.PI / 2; }
+      function rotUV(x, y, a) {
+        var dx = x - 0.5, dy = y - 0.5, c = Math.cos(a), s = Math.sin(a);
+        return [0.5 + dx * c - dy * s, 0.5 + dx * s + dy * c];
+      }
+      function projectPt(x, y, view, W, H) {
+        var a = viewAngle(view);
+        var r = rotUV(x, y, a);
+        var c = rotUV(view.cx !== undefined ? view.cx : 0.5, view.cy !== undefined ? view.cy : 0.5, a);
+        var halfW = W * 0.46 * (view.zoom || 1);
+        var oy = H * (view.oy !== undefined ? view.oy : 0.46);
+        return [
+          W / 2 + ((r[0] - r[1]) - (c[0] - c[1])) * halfW,
+          oy + ((r[0] + r[1] - 1) - (c[0] + c[1] - 1)) * halfW / 2,
+          r[0] + r[1],
+        ];
+      }
+      function unprojectPt(px, py, view, W, H) {
+        var a = viewAngle(view);
+        var c = rotUV(view.cx !== undefined ? view.cx : 0.5, view.cy !== undefined ? view.cy : 0.5, a);
+        var halfW = W * 0.46 * (view.zoom || 1);
+        var oy = H * (view.oy !== undefined ? view.oy : 0.46);
+        var A = (px - W / 2) / halfW + (c[0] - c[1]);
+        var B = (py - oy) / (halfW / 2) + (c[0] + c[1] - 1);
+        var u = (A + B + 1) / 2, v = (B + 1 - A) / 2;
+        return rotUV(u, v, -a);
+      }
+      function fracPart(x) { return x - Math.floor(x); }
+      function diamondCorners(view, W, H, k) {
+        var v2 = { rot: view.rot, angle: view.angle, zoom: (view.zoom || 1) * k, cx: view.cx, cy: view.cy, oy: view.oy };
+        return [projectPt(0, 0, v2, W, H), projectPt(1, 0, v2, W, H), projectPt(1, 1, v2, W, H), projectPt(0, 1, v2, W, H)];
+      }
+      function drawDiamond(ctx, view, W, H, k, cTop, cLeft, cRight, thick) {
+        var cs = diamondCorners(view, W, H, k);
+        var oy = H * (view.oy !== undefined ? view.oy : 0.46);
+        for (var i = 0; i < 4; i++) {
+          var p1 = cs[i], p2 = cs[(i + 1) % 4];
+          if ((p1[1] + p2[1]) / 2 > oy + 1) {
+            var isLeft = (p1[0] + p2[0]) / 2 < W / 2;
+            poly(ctx, [p1, p2, [p2[0], p2[1] + thick], [p1[0], p1[1] + thick]], isLeft ? cLeft : cRight);
+          }
+        }
+        poly(ctx, cs, cTop);
+      }
+      function drawPaintCells(ctx, view, W, H, paint) {
+        var n = PAINT_N;
+        for (var idx = 0; idx < paint.length; idx++) {
+          var val = paint[idx];
+          if (!val) continue;
+          var color = PAINT_COLORS[val];
+          if (!color) continue;
+          var cx = idx % n, cy = Math.floor(idx / n);
+          var u0 = cx / n, v0 = cy / n, u1 = (cx + 1) / n, v1 = (cy + 1) / n;
+          poly(ctx, [projectPt(u0, v0, view, W, H), projectPt(u1, v0, view, W, H), projectPt(u1, v1, view, W, H), projectPt(u0, v1, view, W, H)], color);
+        }
+      }
+      function drawTrayBase(ctx, view, W, H, paint) {
+        drawDiamond(ctx, view, W, H, 1.055, "#b0824a", "#8a5f30", "#9c7238", H * 0.105);
+        drawDiamond(ctx, view, W, H, 1.0, "#efdfba", "#d3b57e", "#dec491", H * 0.082);
+        if (paint) drawPaintCells(ctx, view, W, H, paint);
+        for (var i = 0; i < 130; i++) {
+          var uu = fracPart(Math.sin(i * 12.9898) * 43758.5453);
+          var vv = fracPart(Math.sin(i * 78.233) * 12543.123);
+          var p = projectPt(0.03 + uu * 0.94, 0.03 + vv * 0.94, view, W, H);
+          ctx.fillStyle = i % 3 ? "rgba(180,150,90,0.10)" : "rgba(255,255,255,0.14)";
+          ctx.beginPath(); ctx.arc(p[0], p[1], Math.max(0.8, W * 0.0022), 0, Math.PI * 2); ctx.fill();
+        }
+        var cs = diamondCorners(view, W, H, 1.0);
+        ctx.beginPath();
+        ctx.moveTo(cs[0][0], cs[0][1]);
+        for (var j = 1; j < 4; j++) ctx.lineTo(cs[j][0], cs[j][1]);
+        ctx.closePath();
+        ctx.strokeStyle = "rgba(146,110,54,0.45)";
+        ctx.lineWidth = Math.max(1, W * 0.004);
+        ctx.stroke();
+      }
+      function drawNamePill(ctx, x, y, text, fs) {
+        ctx.save();
+        ctx.font = "600 " + fs + "px sans-serif";
+        var w = ctx.measureText(text).width + fs * 0.95;
+        var x0 = x - w / 2, y0 = y - fs * 0.62, hh = fs * 1.24, r = fs * 0.55;
+        ctx.beginPath();
+        ctx.moveTo(x0 + r, y0);
+        ctx.arcTo(x0 + w, y0, x0 + w, y0 + hh, r);
+        ctx.arcTo(x0 + w, y0 + hh, x0, y0 + hh, r);
+        ctx.arcTo(x0, y0 + hh, x0, y0, r);
+        ctx.arcTo(x0, y0, x0 + w, y0, r);
+        ctx.closePath();
+        ctx.fillStyle = "rgba(255,255,255,0.80)";
+        ctx.fill();
+        ctx.fillStyle = "#6b4e2a";
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+        ctx.fillText(text, x, y0 + hh * 0.54);
+        ctx.restore();
+      }
+      function drawScene(canvas, opts) {
+        var dpr = Math.min(2, window.devicePixelRatio || 1);
+        var W = canvas.clientWidth, H = canvas.clientHeight;
+        if (!W || !H) return;
+        var pw = Math.round(W * dpr), ph = Math.round(H * dpr);
+        if (canvas.width !== pw || canvas.height !== ph) { canvas.width = pw; canvas.height = ph; }
+        var ctx = canvas.getContext("2d");
+        if (!ctx) return;
+        ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+        ctx.clearRect(0, 0, W, H);
+        var view = opts.view || { rot: 0, zoom: 1 };
+        drawTrayBase(ctx, view, W, H, opts.paint);
+        var deco = (opts.items || []).map(function (it) {
+          var p = projectPt(it.x, it.y, view, W, H);
+          return { it: it, x: p[0], y: p[1], depth: p[2] };
+        });
+        deco.sort(function (a, b) { return a.depth - b.depth; });
+        deco.forEach(function (d) {
+          var boost = 1;
+          if (view.cx !== undefined) {
+            var dist = Math.hypot(d.it.x - view.cx, d.it.y - (view.cy !== undefined ? view.cy : 0.5));
+            boost = Math.max(0.7, Math.min(1.85, 1.5 - dist * 1.05));
+          }
+          var size = W * 0.16 * (d.it.scale || 1) * (view.zoom || 1) * boost;
+          if (opts.selectedUid && d.it.uid === opts.selectedUid) {
+            ell(ctx, d.x, d.y + size * 0.03, size * 0.55, size * 0.20, "rgba(232,131,58,0.35)");
+          }
+          ctx.save();
+          ctx.translate(d.x, d.y);
+          var rad = ((d.it.rotation || 0) % 360) * Math.PI / 180;
+          var sx = Math.cos(rad);
+          if (Math.abs(sx) < 0.32) sx = sx < 0 ? -0.32 : 0.32;
+          ctx.scale(sx, 1);
+          var def = ITEM_BY_NAME[d.it.name];
+          if (def) drawItemModel(ctx, def, size);
+          ctx.restore();
+          if (opts.labels) drawNamePill(ctx, d.x, d.y + size * 0.17, d.it.name, Math.max(9, W * 0.03));
+        });
+      }
+
+      // ---------------- 沙盘结构（画布＋圆形菜单） ----------------
+      function sandboxView() { return { rot: S.viewRot || 0, zoom: S.viewZoom || 1 }; }
+
       function trayHTML(items, opts) {
         opts = opts || {};
         var editable = !!opts.editable;
-        var painting = !!opts.painting;
-        var h = '<div class="tray tray-bg" data-tray role="' + (editable ? "application" : "img") + '" aria-label="' + (editable ? "沙盘" : "沙盘缩略图") + '">';
-        h += '<canvas class="paint-layer" width="360" height="360" aria-hidden="true"></canvas>';
-        h += '<div class="zone-ring centre" aria-hidden="true"></div><div class="zone-ring edge" aria-hidden="true"></div>';
-        items.forEach(function (item) {
-          var isSel = editable && S.selectedUid === item.uid;
-          h += '<div class="tray-item' + (isSel ? " selected" : "") + '" data-uid="' + esc(item.uid) + '"' +
-            (editable ? ' role="button" tabindex="0" aria-label="沙具 ' + esc(item.name) + '"' : "") +
-            ' style="left:' + (item.x * 100) + "%;top:" + (item.y * 100) + "%;z-index:" + (isSel ? 30 : 10) + (painting ? ";pointer-events:none" : "") + '">';
-          h += '<span class="disc" aria-hidden="true"><span style="display:inline-block;font-size:' + (34 * item.scale) + "px;transform:rotate(" + item.rotation + 'deg)">' + esc(item.emoji) + "</span></span>";
-          h += '<span class="nm">' + esc(item.name) + "</span>";
-          if (isSel) {
-            h += '<div class="menu-anchor">';
+        var h = '<div class="tray' + (opts.fill ? " fill" : "") + '" data-tray role="' + (editable ? "application" : "img") + '" aria-label="' + (editable ? "沙盘" : "沙盘缩略图") + '">';
+        h += '<canvas class="tray-canvas" width="720" height="540" aria-hidden="true"></canvas>';
+        if (editable) {
+          var sel = null;
+          items.forEach(function (it) { if (it.uid === S.selectedUid) sel = it; });
+          if (sel) {
+            var pt = projectPt(sel.x, sel.y, sandboxView(), 1000, 750);
+            h += '<div class="menu-anchor" style="left:' + (pt[0] / 10) + "%;top:" + (pt[1] / 7.5) + '%">';
             MENU_ACTIONS.forEach(function (m) {
-              h += '<button type="button" class="menu-btn" data-menu="' + m.action + '" data-uid="' + esc(item.uid) + '" aria-label="' + m.label + " " + esc(item.name) + '" style="transform:rotate(' + m.angle + "deg) translate(56px) rotate(" + (-m.angle) + 'deg)"><span aria-hidden="true">' + m.icon + "</span></button>";
+              h += '<button type="button" class="menu-btn" data-menu="' + m.action + '" data-uid="' + esc(sel.uid) + '" aria-label="' + m.label + " " + esc(sel.name) + '" style="transform:rotate(' + m.angle + "deg) translate(56px) rotate(" + (-m.angle) + 'deg)"><span aria-hidden="true">' + m.icon + "</span></button>";
             });
             h += "</div>";
           }
-          h += "</div>";
-        });
+          h += '<div class="sr-only">' + items.map(function (it) {
+            return '<button type="button" data-select="' + esc(it.uid) + '">选择沙具 ' + esc(it.name) + "</button>";
+          }).join("") + "</div>";
+        }
         if (opts.brush) h += '<div class="paint-hint"><span>涂抹模式：在沙盘上按住拖动</span></div>';
         h += "</div>";
         return h;
       }
 
-      function drawPaint(trayEl, paint) {
+      function setupTray(trayEl, opts) {
         if (!trayEl) return;
-        var canvas = trayEl.querySelector("canvas.paint-layer");
+        opts = opts || {};
+        var canvas = trayEl.querySelector("canvas.tray-canvas");
         if (!canvas) return;
-        var ctx = canvas.getContext("2d");
-        if (!ctx) return;
-        ctx.clearRect(0, 0, canvas.width, canvas.height);
-        if (!paint) return;
-        var cell = canvas.width / PAINT_N;
-        for (var i = 0; i < paint.length; i++) {
-          var v = paint[i];
-          if (!v) continue;
-          var color = PAINT_COLORS[v];
-          if (!color) continue;
-          ctx.fillStyle = color;
-          ctx.fillRect((i % PAINT_N) * cell, Math.floor(i / PAINT_N) * cell, cell + 0.5, cell + 0.5);
-        }
+        var view = opts.view || { rot: 0, zoom: 1 };
+        var draw = function () {
+          drawScene(canvas, {
+            items: opts.live ? S.placed : (opts.items || []),
+            paint: opts.live ? S.paint : opts.paint,
+            view: view,
+            selectedUid: opts.editable ? S.selectedUid : null,
+            labels: opts.labels !== false,
+          });
+        };
+        canvas._redraw = draw;
+        draw();
+        if (opts.editable) bindTrayCanvas(trayEl, canvas, view);
       }
 
-      // 给一个沙盘元素绑定涂抹 / 拖动 / 选中 / 菜单交互
-      function bindTray(trayEl, opts) {
-        opts = opts || {};
-        drawPaint(trayEl, opts.paint);
-        if (!opts.editable) return;
-        var canvas = trayEl.querySelector("canvas.paint-layer");
-        var paintingStroke = false;
+      function hitItem(px, py, view, W, H) {
+        var cands = [];
+        S.placed.forEach(function (it) {
+          var p = projectPt(it.x, it.y, view, W, H);
+          var r = Math.max(26, W * 0.088 * (it.scale || 1));
+          var d = Math.hypot(px - p[0], py - (p[1] - W * 0.05 * (it.scale || 1)));
+          if (d < r) cands.push({ uid: it.uid, x: it.x, y: it.y, depth: p[2], d: d });
+        });
+        cands.sort(function (a, b) { return (b.depth - a.depth) || (a.d - b.d); });
+        return cands[0] || null;
+      }
 
-        function paintEvent(e) {
-          var rect = trayEl.getBoundingClientRect();
-          var cx = Math.floor(((e.clientX - rect.left) / rect.width) * PAINT_N);
-          var cy = Math.floor(((e.clientY - rect.top) / rect.height) * PAINT_N);
-          paintAtCell(cx, cy);
+      // 给沙盘画布绑定涂抹 / 拖动 / 选中 / 菜单交互（Pointer Events，触摸可用）
+      function bindTrayCanvas(trayEl, canvas, view) {
+        if (canvas._bound) return;
+        canvas._bound = true;
+        var paintingStroke = false;
+        var drag = null;
+        function posOf(e) {
+          var r = canvas.getBoundingClientRect();
+          return [e.clientX - r.left, e.clientY - r.top, r];
         }
-        if (canvas) {
-          canvas.style.pointerEvents = opts.painting ? "auto" : "none";
-          canvas.style.touchAction = "none";
-          canvas.addEventListener("pointerdown", function (e) {
-            if (!S.brush) return;
+        function paintEvent(e) {
+          var p = posOf(e);
+          var uv = unprojectPt(p[0], p[1], view, p[2].width, p[2].height);
+          paintAtCell(Math.floor(uv[0] * PAINT_N), Math.floor(uv[1] * PAINT_N));
+        }
+        canvas.addEventListener("pointerdown", function (e) {
+          AudioSys.ensure();
+          if (S.brush) {
             paintingStroke = true;
             try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
             paintEvent(e);
-          });
-          canvas.addEventListener("pointermove", function (e) { if (paintingStroke && S.brush) paintEvent(e); });
-          canvas.addEventListener("pointerup", function () { paintingStroke = false; refreshSandboxChrome(); });
-          canvas.addEventListener("pointercancel", function () { paintingStroke = false; });
-        }
-
-        trayEl.querySelectorAll(".tray-item").forEach(function (el) {
-          var uid = el.getAttribute("data-uid");
-          var drag = null;
-          el.addEventListener("pointerdown", function (e) {
-            if (S.brush) return;
-            if (e.target.closest && e.target.closest(".menu-btn")) return;
-            e.preventDefault();
-            try { el.setPointerCapture(e.pointerId); } catch (err) {}
-            drag = { startX: e.clientX, startY: e.clientY, moved: false };
-          });
-          el.addEventListener("pointermove", function (e) {
-            if (!drag || S.brush) return;
-            if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true;
-            if (drag.moved) {
-              var rect = trayEl.getBoundingClientRect();
-              var x = Math.min(0.96, Math.max(0.04, (e.clientX - rect.left) / rect.width));
-              var y = Math.min(0.96, Math.max(0.04, (e.clientY - rect.top) / rect.height));
-              S.placed = movePlaced(S.placed, uid, x, y);
-              el.style.left = (x * 100) + "%";
-              el.style.top = (y * 100) + "%";
-            }
-          });
-          function endDrag() {
-            if (!drag) return;
-            var wasDrag = drag.moved;
-            drag = null;
-            if (wasDrag) { S.selectedUid = null; renderSandbox(); }
-            else {
-              S.selectedUid = S.selectedUid === uid ? null : uid;
-              renderSandbox();
-            }
+            return;
           }
-          el.addEventListener("pointerup", endDrag);
-          el.addEventListener("pointercancel", function () { drag = null; });
-          el.addEventListener("keydown", function (e) {
-            if (e.key === "Enter" || e.key === " ") {
-              e.preventDefault();
-              S.selectedUid = S.selectedUid === uid ? null : uid;
-              renderSandbox();
-            }
-          });
+          var p = posOf(e);
+          var hit = hitItem(p[0], p[1], view, p[2].width, p[2].height);
+          if (!hit) {
+            if (S.selectedUid) { S.selectedUid = null; renderSandbox(); }
+            return;
+          }
+          e.preventDefault();
+          try { canvas.setPointerCapture(e.pointerId); } catch (err) {}
+          var uv = unprojectPt(p[0], p[1], view, p[2].width, p[2].height);
+          drag = { uid: hit.uid, startX: e.clientX, startY: e.clientY, moved: false, offX: hit.x - uv[0], offY: hit.y - uv[1] };
         });
-
+        canvas.addEventListener("pointermove", function (e) {
+          if (paintingStroke && S.brush) { paintEvent(e); return; }
+          if (!drag) return;
+          if (Math.hypot(e.clientX - drag.startX, e.clientY - drag.startY) > 6) drag.moved = true;
+          if (drag.moved) {
+            var p = posOf(e);
+            var uv = unprojectPt(p[0], p[1], view, p[2].width, p[2].height);
+            var x = Math.min(0.96, Math.max(0.04, uv[0] + drag.offX));
+            var y = Math.min(0.96, Math.max(0.04, uv[1] + drag.offY));
+            S.placed = movePlaced(S.placed, drag.uid, x, y);
+            if (canvas._redraw) canvas._redraw();
+          }
+        });
+        function endDrag() {
+          if (paintingStroke) { paintingStroke = false; refreshSandboxChrome(); return; }
+          if (!drag) return;
+          var wasDrag = drag.moved, uid = drag.uid;
+          drag = null;
+          if (wasDrag) { S.selectedUid = null; renderSandbox(); }
+          else { S.selectedUid = S.selectedUid === uid ? null : uid; renderSandbox(); }
+        }
+        canvas.addEventListener("pointerup", endDrag);
+        canvas.addEventListener("pointercancel", function () { paintingStroke = false; drag = null; });
         trayEl.querySelectorAll(".menu-btn").forEach(function (btn) {
           btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
           btn.addEventListener("click", function (e) {
             e.stopPropagation();
             menuAction(btn.getAttribute("data-uid"), btn.getAttribute("data-menu"));
           });
+        });
+        trayEl.querySelectorAll("[data-select]").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var uid = btn.getAttribute("data-select");
+            S.selectedUid = S.selectedUid === uid ? null : uid;
+            renderSandbox();
+          });
+        });
+      }
+
+      // 沙具库缩略图：用同一套模型画法绘制到小画布
+      function drawItemThumbs(root) {
+        if (!root) return;
+        root.querySelectorAll("canvas.thumb[data-model]").forEach(function (cv) {
+          var draw = function () {
+            var dpr = Math.min(2, window.devicePixelRatio || 1);
+            var w = cv.clientWidth || 56, hgt = cv.clientHeight || 56;
+            var pw = Math.round(w * dpr), ph = Math.round(hgt * dpr);
+            if (cv.width !== pw || cv.height !== ph) { cv.width = pw; cv.height = ph; }
+            var ctx = cv.getContext("2d");
+            if (!ctx) return;
+            ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            ctx.clearRect(0, 0, w, hgt);
+            var def = ITEM_BY_NAME[cv.getAttribute("data-model")];
+            if (!def) return;
+            ctx.save();
+            ctx.translate(w / 2, hgt * 0.84);
+            drawItemModel(ctx, def, w * 0.68);
+            ctx.restore();
+          };
+          cv._redraw = draw;
+          draw();
         });
       }
 
@@ -1239,13 +3196,13 @@
         }
         if (changed) {
           S.paint = next;
-          var trayEl = app.querySelector("[data-tray]");
-          drawPaint(trayEl, S.paint);
+          var cv = app.querySelector("[data-tray] canvas.tray-canvas");
+          if (cv && cv._redraw) cv._redraw();
         }
       }
 
       function menuAction(uid, action) {
-        if (action === "copy") S.placed = duplicatePlaced(S.placed, uid, nextUid());
+        if (action === "copy") { S.placed = duplicatePlaced(S.placed, uid, nextUid()); AudioSys.place(); }
         else if (action === "delete") { S.placed = removePlaced(S.placed, uid); if (S.selectedUid === uid) S.selectedUid = null; }
         else if (action === "rotate") S.placed = rotatePlaced(S.placed, uid);
         else if (action === "bigger") S.placed = scalePlaced(S.placed, uid, 1);
@@ -1336,6 +3293,8 @@
         S.paint = emptyPaint();
         S.placed = [];
         S.panel = "none";
+        S.viewRot = 0;
+        S.viewZoom = 1;
         S.brush = null;
         S.selectedUid = null;
         S.tourOpen = false;
@@ -1385,6 +3344,7 @@
         h += '<div class="sandbox-stage"><div class="tray-wrap" id="sb-traywrap">';
         h += trayHTML(S.placed, { editable: true, painting: !!S.brush, paint: S.paint, brush: S.brush });
         h += weatherOverlayHTML(S.weather);
+        h += '<div class="view-controls"><button type="button" id="vc-rot" aria-label="旋转视角">⟳</button><button type="button" id="vc-zout" aria-label="缩小视图">－</button><button type="button" id="vc-zin" aria-label="放大视图">＋</button></div>';
         h += "</div>";
         h += '<div class="toolbar">' +
           '<button type="button" class="tool-btn" id="tb-weather" aria-label="选择天气"><span class="ic" aria-hidden="true">' + weatherDef(S.weather).emoji + "</span>天气</button>" +
@@ -1404,7 +3364,7 @@
         }
 
         if (selectedItem && selectedDef && selectedZone && !S.brush) {
-          h += '<div class="detail-card" id="sb-detail"><p style="margin:0;font-size:16px;font-weight:700">' + esc(selectedItem.emoji) + " " + esc(selectedItem.name) +
+          h += '<div class="detail-card" id="sb-detail"><p style="margin:0;font-size:16px;font-weight:700">' + esc(selectedItem.name) +
             '<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--accent)">' + ZONE_LABEL[selectedZone] + "（权重 ×" + ZONE_MULTIPLIER[selectedZone].toFixed(1) + "）</span></p>" +
             '<p style="margin:4px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(selectedDef.association) + "</p>" +
             '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">点沙具周围的圆按钮可以复制、删除、放大、缩小、旋转；按住拖动可以换位置。</p></div>';
@@ -1419,8 +3379,11 @@
         app.innerHTML = h;
 
         var trayEl = app.querySelector("[data-tray]");
-        bindTray(trayEl, { editable: true, painting: !!S.brush, paint: S.paint });
+        setupTray(trayEl, { editable: true, paint: S.paint, items: S.placed, live: true, view: sandboxView() });
 
+        document.getElementById("vc-rot").addEventListener("click", function () { S.viewRot = ((S.viewRot || 0) + 1) % 4; renderSandbox(); });
+        document.getElementById("vc-zin").addEventListener("click", function () { S.viewZoom = Math.min(1.5, (S.viewZoom || 1) + 0.15); renderSandbox(); });
+        document.getElementById("vc-zout").addEventListener("click", function () { S.viewZoom = Math.max(0.7, (S.viewZoom || 1) - 0.15); renderSandbox(); });
         document.getElementById("sb-home").addEventListener("click", function () { go("intro"); });
         document.getElementById("sb-generate").addEventListener("click", generate);
         document.getElementById("tb-weather").addEventListener("click", function () { P.pendingWeather = S.weather; S.panel = "weather"; renderPanel(); refreshSandboxChrome(); });
@@ -1465,6 +3428,7 @@
         else if (S.panel === "items") host.innerHTML = itemsPanelHTML();
         else { host.innerHTML = ""; return; }
         bindPanel();
+        if (S.panel === "items") drawItemThumbs(host);
       }
 
       function weatherModalHTML() {
@@ -1510,7 +3474,7 @@
         var list = itemsPanelList();
         var h = '<div class="sheet items" role="dialog" aria-label="沙具库"><div class="sheet-head"><h3>沙具库<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--dim)">已放 ' + S.placed.length + "／" + MAX_ITEMS + ' 件（至少 3 件）</span></h3>' +
           '<button type="button" class="btn-close" id="ip-close" aria-label="关闭沙具面板">关闭</button></div>';
-        h += '<label style="display:block;margin-top:12px"><span class="sr-only">搜索沙具</span><input type="search" class="search-input" id="ip-search" placeholder="搜索沙具名或子分类，如：桥、冷兵器" aria-label="搜索沙具" value="' + esc(P.query) + '"></label>';
+        h += '<label style="display:block;margin-top:18px"><span class="sr-only">搜索沙具</span><input type="search" class="search-input" id="ip-search" placeholder="搜索沙具名或子分类，如：桥、冷兵器" aria-label="搜索沙具" value="' + esc(P.query) + '"></label>';
         if (!P.query.trim()) {
           h += '<div class="tab-row" role="tablist" aria-label="沙具类别">' +
             '<button type="button" role="tab" data-tab="收藏" aria-selected="' + (P.tab === "收藏") + '" class="' + (P.tab === "收藏" ? "on-fav" : "") + '">⭐ 收藏</button>' +
@@ -1534,14 +3498,14 @@
           var fav = S.favorites.indexOf(item.name) >= 0;
           h += '<div class="item-card' + (count > 0 ? " placed" : "") + '">' +
             '<button type="button" class="add" data-add="' + esc(item.name) + '"' + (full ? " disabled" : "") + ' aria-label="把 ' + esc(item.name) + ' 放进沙盘">' +
-            '<span class="em" aria-hidden="true">' + item.emoji + '</span><span class="nm">' + esc(item.name) + "</span>" +
+            '<canvas class="thumb" data-model="' + esc(item.name) + '" width="112" height="112" aria-hidden="true"></canvas><span class="nm">' + esc(item.name) + "</span>" +
             (count > 0 ? '<span class="cnt">已放 ×' + count + "</span>" : "") + "</button>" +
             '<button type="button" class="fav" data-fav="' + esc(item.name) + '" aria-label="' + (fav ? "取消收藏 " : "收藏 ") + esc(item.name) + '" aria-pressed="' + fav + '"><span aria-hidden="true">' + (fav ? "⭐" : "☆") + "</span></button></div>";
         });
         h += "</div>";
         if (full) h += '<p style="margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--accent)">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
         if (P.lastAdded) {
-          h += '<p class="last-added"><span aria-hidden="true">' + P.lastAdded.emoji + '</span> <b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + "</p>";
+          h += '<p class="last-added"><b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + "</p>";
         }
         h += "</div>";
         return h;
@@ -1558,6 +3522,8 @@
           if (cf) cf.addEventListener("click", function () {
             S.weather = P.pendingWeather;
             S.panel = "none";
+            AudioSys.ensure();
+            AudioSys.setWeather(S.weather);
             renderSandbox();
           });
         } else if (S.panel === "terrain") {
@@ -1607,16 +3573,9 @@
               P.lastAdded = def;
               renderPanel();
               refreshSandboxChrome();
-              // 同步沙盘上的沙具层
+              // 同步沙盘画布
               var trayEl = app.querySelector("[data-tray]");
-              var wrap = document.getElementById("sb-traywrap");
-              if (wrap && trayEl) {
-                var fresh = document.createElement("div");
-                fresh.innerHTML = trayHTML(S.placed, { editable: true, painting: !!S.brush, paint: S.paint, brush: S.brush }) + weatherOverlayHTML(S.weather);
-                wrap.innerHTML = "";
-                while (fresh.firstChild) wrap.appendChild(fresh.firstChild);
-                bindTray(wrap.querySelector("[data-tray]"), { editable: true, painting: !!S.brush, paint: S.paint });
-              }
+              if (trayEl) setupTray(trayEl, { editable: true, paint: S.paint, items: S.placed, live: true, view: sandboxView() });
             });
           });
           app.querySelectorAll("[data-fav]").forEach(function (btn) {
@@ -1636,66 +3595,125 @@
           uid: nextUid(), name: def.name, emoji: def.emoji, category: def.category,
           x: spot[0], y: spot[1], rotation: 0, scale: 1,
         }]);
+        AudioSys.place();
       }
 
-      // ---------------- 游览模式 ----------------
-      var tour = { idx: 0, pan: { x: 0, y: 0 }, timer: null, drag: null };
-      function stopTour() { if (tour.timer) { window.clearInterval(tour.timer); tour.timer = null; } }
+      // ---------------- 游览模式（摇杆走动＋拖动环视） ----------------
+      var tour = { open: false, raf: null, cam: { x: 0.5, y: 0.5 }, angle: 0, joy: { x: 0, y: 0 }, target: null, lastT: 0 };
+      function stopTour() {
+        if (tour.raf) { window.cancelAnimationFrame(tour.raf); tour.raf = null; }
+        tour.open = false;
+      }
+      function tourView() {
+        return { angle: tour.angle, zoom: 1.55, cx: tour.cam.x, cy: tour.cam.y, oy: 0.52 };
+      }
 
       function renderTour() {
         var host = document.getElementById("sb-tour");
         if (!host) return;
         if (!S.tourOpen) { stopTour(); host.innerHTML = ""; return; }
-        tour.idx = 0; tour.pan = { x: 0, y: 0 };
-        var target = S.placed[0];
+        tour.open = true;
+        tour.cam = { x: 0.5, y: 0.5 };
+        tour.angle = (S.viewRot || 0) * Math.PI / 2;
+        tour.joy = { x: 0, y: 0 };
+        tour.target = null;
+        var first = S.placed[0];
+        if (first) tour.target = { x: first.x, y: first.y };
         var h = '<div class="tour-overlay" role="dialog" aria-modal="true" aria-label="游览沙盘">' +
           '<div class="tour-inner" style="display:flex;align-items:center;justify-content:space-between">' +
-          '<p style="margin:0;font-size:16px;font-weight:700;color:#fff" id="tour-title">游览中' + (target ? "：" + esc(target.emoji) + " " + esc(target.name) : "") + "</p>" +
+          '<p style="margin:0;font-size:16px;font-weight:700;color:#fff" id="tour-title">游览中' + (first ? "：" + esc(first.name) : "") + "</p>" +
           '<button type="button" id="tour-exit" style="border-radius:999px;background:var(--accent);padding:8px 20px;font-size:16px;font-weight:700;color:#fff">退出游览</button></div>' +
-          '<p class="tour-inner" style="margin:4px auto 0;font-size:14px;color:rgba(255,255,255,0.7)">这是缩放巡游视图：镜头会慢慢走过你放的每一件沙具，也可以按住拖动查看。</p>' +
-          '<div class="tour-stage" id="tour-stage"><div class="tour-cam" id="tour-cam">' +
-          trayHTML(S.placed, { editable: false, paint: S.paint }) +
-          "</div></div>";
+          '<p class="tour-inner" style="margin:4px auto 0;font-size:14px;color:rgba(255,255,255,0.7)">这是缩放巡游视图：用左下角摇杆在沙盘里走动，按住画面拖动可以环视四周，镜头靠近沙具时它会变大。</p>' +
+          '<div class="tour-stage" id="tour-stage">' + trayHTML(S.placed, { editable: false, fill: true }) + "</div>";
         if (S.placed.length > 1) {
           h += '<div class="tour-nav"><button type="button" id="tour-prev">上一件</button><button type="button" id="tour-next">下一件</button></div>';
         }
+        h += '<div class="joystick" id="joy" role="application" aria-label="游览摇杆"><div class="joy-knob" id="joy-knob"></div></div>';
         h += "</div>";
         host.innerHTML = h;
-        drawPaint(host.querySelector("[data-tray]"), S.paint);
-        applyTourTransform();
+        var trayEl = host.querySelector("[data-tray]");
+        var canvas = trayEl ? trayEl.querySelector("canvas.tray-canvas") : null;
+        if (!canvas) { stopTour(); return; }
+        var draw = function () {
+          drawScene(canvas, { items: S.placed, paint: S.paint, view: tourView(), labels: true });
+        };
+        canvas._redraw = draw;
+        draw();
         document.getElementById("tour-exit").addEventListener("click", function () { S.tourOpen = false; stopTour(); host.innerHTML = ""; });
+        var idx = 0;
+        function focusItem(i) {
+          var it = S.placed[i];
+          if (!it) return;
+          tour.target = { x: it.x, y: it.y };
+          var title = document.getElementById("tour-title");
+          if (title) title.textContent = "游览中：" + it.name;
+        }
         var prev = document.getElementById("tour-prev");
         var next = document.getElementById("tour-next");
-        if (prev) prev.addEventListener("click", function () { tour.idx = (tour.idx - 1 + S.placed.length) % S.placed.length; tour.pan = { x: 0, y: 0 }; applyTourTransform(); });
-        if (next) next.addEventListener("click", function () { tour.idx = (tour.idx + 1) % S.placed.length; tour.pan = { x: 0, y: 0 }; applyTourTransform(); });
+        if (prev) prev.addEventListener("click", function () { idx = (idx - 1 + S.placed.length) % S.placed.length; focusItem(idx); });
+        if (next) next.addEventListener("click", function () { idx = (idx + 1) % S.placed.length; focusItem(idx); });
         var stage = document.getElementById("tour-stage");
-        stage.addEventListener("pointerdown", function (e) { tour.drag = { sx: e.clientX, sy: e.clientY, px: tour.pan.x, py: tour.pan.y }; });
-        stage.addEventListener("pointermove", function (e) {
-          if (!tour.drag) return;
-          tour.pan = { x: tour.drag.px + (e.clientX - tour.drag.sx), y: tour.drag.py + (e.clientY - tour.drag.sy) };
-          applyTourTransform(true);
+        var look = null;
+        stage.addEventListener("pointerdown", function (e) {
+          look = { x: e.clientX, a: tour.angle };
+          try { stage.setPointerCapture(e.pointerId); } catch (err) {}
         });
-        stage.addEventListener("pointerup", function () { tour.drag = null; });
-        stage.addEventListener("pointercancel", function () { tour.drag = null; });
-        stopTour();
-        if (S.placed.length > 0) {
-          tour.timer = window.setInterval(function () {
-            tour.idx = (tour.idx + 1) % S.placed.length;
-            tour.pan = { x: 0, y: 0 };
-            applyTourTransform();
-          }, 3200);
+        stage.addEventListener("pointermove", function (e) {
+          if (!look) return;
+          tour.angle = look.a + (e.clientX - look.x) * 0.008;
+        });
+        stage.addEventListener("pointerup", function () { look = null; });
+        stage.addEventListener("pointercancel", function () { look = null; });
+        var joy = document.getElementById("joy");
+        var knob = document.getElementById("joy-knob");
+        var joyId = null;
+        function joyMove(e) {
+          var r = joy.getBoundingClientRect();
+          var dx = (e.clientX - (r.left + r.width / 2)) / (r.width / 2);
+          var dy = (e.clientY - (r.top + r.height / 2)) / (r.height / 2);
+          var m = Math.hypot(dx, dy);
+          if (m > 1) { dx /= m; dy /= m; }
+          tour.joy.x = dx; tour.joy.y = dy;
+          knob.style.transform = "translate(-50%,-50%) translate(" + (dx * 26) + "px," + (dy * 26) + "px)";
         }
-      }
-      function applyTourTransform(instant) {
-        var cam = document.getElementById("tour-cam");
-        if (!cam) return;
-        var target = S.placed[Math.min(tour.idx, Math.max(0, S.placed.length - 1))];
-        var tx = target ? (0.5 - target.x) * 100 : 0;
-        var ty = target ? (0.5 - target.y) * 100 : 0;
-        if (instant) cam.style.transition = "none"; else cam.style.transition = "";
-        cam.style.transform = "translate(" + tx + "%, " + ty + "%) translate(" + tour.pan.x + "px, " + tour.pan.y + "px) scale(2.1)";
-        var title = document.getElementById("tour-title");
-        if (title) title.textContent = "游览中" + (target ? "：" + target.emoji + " " + target.name : "");
+        joy.addEventListener("pointerdown", function (e) {
+          joyId = e.pointerId;
+          try { joy.setPointerCapture(e.pointerId); } catch (err) {}
+          joyMove(e);
+        });
+        joy.addEventListener("pointermove", function (e) { if (joyId === e.pointerId) joyMove(e); });
+        function joyEnd() {
+          joyId = null;
+          tour.joy.x = 0; tour.joy.y = 0;
+          knob.style.transform = "translate(-50%,-50%)";
+        }
+        joy.addEventListener("pointerup", joyEnd);
+        joy.addEventListener("pointercancel", joyEnd);
+        tour.lastT = performance.now();
+        var loop = function (now) {
+          if (!tour.open) return;
+          var dt = Math.min(0.05, (now - tour.lastT) / 1000);
+          tour.lastT = now;
+          if (tour.target) {
+            tour.cam.x += (tour.target.x - tour.cam.x) * Math.min(1, dt * 3.2);
+            tour.cam.y += (tour.target.y - tour.cam.y) * Math.min(1, dt * 3.2);
+            if (Math.hypot(tour.target.x - tour.cam.x, tour.target.y - tour.cam.y) < 0.004) tour.target = null;
+          }
+          if (tour.joy.x || tour.joy.y) {
+            tour.target = null;
+            var sp = 0.34 * dt;
+            var a2 = (tour.joy.x + tour.joy.y) * sp;
+            var b2 = (tour.joy.y - tour.joy.x) * sp;
+            var ca = Math.cos(-tour.angle), sa = Math.sin(-tour.angle);
+            tour.cam.x += a2 * ca - b2 * sa;
+            tour.cam.y += a2 * sa + b2 * ca;
+            tour.cam.x = Math.min(0.92, Math.max(0.08, tour.cam.x));
+            tour.cam.y = Math.min(0.92, Math.max(0.08, tour.cam.y));
+          }
+          draw();
+          tour.raf = window.requestAnimationFrame(loop);
+        };
+        tour.raf = window.requestAnimationFrame(loop);
       }
 
       // ---------------- 生成解读 ----------------
@@ -1710,6 +3728,7 @@
         S.reportTerrain = dom || NO_TERRAIN_NAME;
         S.savedId = null;
         S.saveError = null;
+        AudioSys.report();
         go("report");
       }
 
@@ -1836,7 +3855,7 @@
           '<button type="button" class="btn-back" id="rp-back" aria-label="返回沙盘修改">‹ 返回沙盘</button>' +
           '<span style="font-size:14px;color:var(--dim)">我的解读</span></div>' +
           reportBodyHTML(S.weather, S.reportTerrain, S.placed, S.paint, S.report, "rp");
-        drawPaint(app.querySelector("[data-tray]"), S.paint);
+        setupTray(app.querySelector("[data-tray]"), { items: S.placed, paint: S.paint, view: { rot: S.viewRot || 0, zoom: 0.98 } });
         document.getElementById("rp-footer").innerHTML = footerHTML;
         bindReport("rp", S.report);
         document.getElementById("rp-back").addEventListener("click", function () { go("sandbox"); });
@@ -1856,6 +3875,7 @@
           items: S.placed.map(function (p) {
             return { name: p.name, emoji: p.emoji, category: p.category, x: p.x, y: p.y, rotation: p.rotation, scale: p.scale };
           }),
+          paint: S.paint ? S.paint.slice() : null,
           report: S.report,
         };
         var list = loadReadings();
@@ -1935,9 +3955,9 @@
           var items = reading.items.map(function (it, i) {
             return { uid: "saved-" + reading.id + "-" + i, name: it.name, emoji: it.emoji, category: it.category, x: it.x, y: it.y, rotation: it.rotation, scale: it.scale };
           });
-          // 已保存报告直接用存好的报告数据渲染，不重新计分；画布为素沙面
-          app.innerHTML = h + reportBodyHTML(reading.weather, reading.terrain, items, null, reading.report, "sr");
-          drawPaint(app.querySelector("[data-tray]"), null);
+          // 已保存报告直接用存好的报告数据渲染，不重新计分；涂抹地形随报告一并保存还原（旧条目没有涂抹数据时显示素沙面）
+          app.innerHTML = h + reportBodyHTML(reading.weather, reading.terrain, items, reading.paint || null, reading.report, "sr");
+          setupTray(app.querySelector("[data-tray]"), { items: items, paint: reading.paint || null, view: { rot: 0, zoom: 0.98 } });
           document.getElementById("sr-footer").innerHTML =
             '<button type="button" class="btn-outline-accent" id="sr-listback" style="font-size:18px">返回我的沙盘</button>';
           bindReport("sr", reading.report);
@@ -1950,28 +3970,141 @@
       // ---------------- 自测页 ----------------
       function renderSelfTest() {
         var checks = runSelfTest(UI_COPY);
-        // 游览探针：离屏挂载真实游览层，检查退出按钮
+        // 游览探针：真实打开游览层，检查退出按钮与摇杆
         var probeItems = ["鸟", "小木屋", "狗"].map(function (name, i) {
           var def = ITEM_BY_NAME[name];
           return { uid: "probe-" + i, name: name, emoji: def ? def.emoji : "", category: def ? def.category : "", x: 0.3 + i * 0.2, y: 0.4 + i * 0.1, rotation: 0, scale: 1 };
         });
-        var probeHost = document.createElement("div");
-        probeHost.className = "hidden";
-        probeHost.setAttribute("aria-hidden", "true");
-        probeHost.innerHTML = '<div class="tour-overlay"><div class="tour-inner"><button type="button">退出游览</button></div></div>';
-        document.body.appendChild(probeHost);
-        var probeBtn = probeHost.querySelector("button");
-        var tourOk = !!probeBtn && (probeBtn.textContent || "").indexOf("退出游览") >= 0 && probeItems.length === 3;
-        document.body.removeChild(probeHost);
+        var tourOk = (function () {
+          var savedPlaced = S.placed;
+          try {
+            S.placed = probeItems;
+            var th = document.createElement("div");
+            th.id = "sb-tour";
+            document.body.appendChild(th);
+            S.tourOpen = true;
+            renderTour();
+            var ok = !!th.querySelector("#tour-exit") && !!th.querySelector(".joystick") && !!th.querySelector("canvas.tray-canvas");
+            S.tourOpen = false;
+            stopTour();
+            document.body.removeChild(th);
+            return ok;
+          } catch (e) { return false; }
+          finally { S.placed = savedPlaced; S.tourOpen = false; }
+        })();
 
         checks = checks.map(function (c) {
           if (c.id !== "g") return c;
           return {
             id: c.id, title: c.title, expected: c.expected,
-            actual: c.actual + "；游览模式" + (tourOk ? "可打开（退出按钮存在）" : "探针未通过"),
+            actual: c.actual + "；游览模式" + (tourOk ? "可打开（退出按钮与摇杆都在）" : "探针未通过"),
             pass: c.pass && tourOk,
           };
         });
+
+        // 分区圆探针：共用沙盘结构里不应出现分区虚线圆
+        var ringHost = document.createElement("div");
+        ringHost.innerHTML = trayHTML(probeItems, { editable: false, paint: null });
+        var noRings = ringHost.querySelectorAll(".zone-ring").length === 0 && document.querySelectorAll(".zone-ring").length === 0;
+        checks.push({
+          id: "f2",
+          title: "沙盘上不出现分区虚线圆",
+          expected: "沙盘、报告缩略图、游览共用的沙盘结构里没有分区圆元素",
+          actual: noRings ? "探针沙盘与当前页面均未找到分区圆" : "仍能找到分区圆元素",
+          pass: noRings,
+        });
+
+        // 模型覆盖探针：227 件逐件离屏绘制
+        var modelOk = 0, modelErr = "";
+        try {
+          var mc = document.createElement("canvas");
+          mc.width = 96; mc.height = 96;
+          var mctx = mc.getContext("2d");
+          ITEMS.forEach(function (def) {
+            mctx.clearRect(0, 0, 96, 96);
+            mctx.save();
+            mctx.translate(48, 80);
+            drawItemModel(mctx, def, 56);
+            mctx.restore();
+            modelOk++;
+          });
+        } catch (e) { modelErr = String((e && e.message) || e); }
+        checks.push({
+          id: "j",
+          title: "227 件沙具立体模型全部可渲染",
+          expected: "每一件沙具的模型离屏绘制都不报错，共 227 件",
+          actual: "成功绘制 " + modelOk + " 件" + (modelErr ? "；出错：" + modelErr : ""),
+          pass: modelOk === 227 && !modelErr,
+        });
+
+        // 拖动探针：用真实 pointer 事件拖动一件沙具，检查归一化坐标变化
+        var dragResult = (function () {
+          var savedPlaced = S.placed, savedSel = S.selectedUid, savedBrush = S.brush;
+          try {
+            var probe = { uid: "drag-probe", name: "小木屋", emoji: "", category: "建筑物", x: 0.3, y: 0.3, rotation: 0, scale: 1 };
+            S.placed = [probe]; S.selectedUid = null; S.brush = null;
+            var host = document.createElement("div");
+            host.style.cssText = "position:fixed;left:0;top:0;width:360px;height:270px;opacity:0.01;pointer-events:none";
+            host.innerHTML = trayHTML(S.placed, { editable: true, paint: null });
+            document.body.appendChild(host);
+            var trayEl = host.querySelector("[data-tray]");
+            setupTray(trayEl, { editable: true, paint: null, items: S.placed, live: true, view: { rot: 0, zoom: 1 } });
+            var canvas = host.querySelector("canvas.tray-canvas");
+            var rect = canvas.getBoundingClientRect();
+            var pt = projectPt(0.3, 0.3, { rot: 0, zoom: 1 }, rect.width, rect.height);
+            var sx = rect.left + pt[0], sy = rect.top + pt[1];
+            function pe(type, x, y) {
+              return new PointerEvent(type, { pointerId: 7, clientX: x, clientY: y, bubbles: true, cancelable: true });
+            }
+            canvas.dispatchEvent(pe("pointerdown", sx, sy));
+            canvas.dispatchEvent(pe("pointermove", sx + 70, sy + 26));
+            canvas.dispatchEvent(pe("pointerup", sx + 70, sy + 26));
+            var nx = S.placed[0].x, ny = S.placed[0].y;
+            var moved = Math.abs(nx - 0.3) > 0.03 || Math.abs(ny - 0.3) > 0.03;
+            document.body.removeChild(host);
+            return { ok: moved, text: "落点归一化坐标 (" + nx.toFixed(2) + ", " + ny.toFixed(2) + ")，起点 (0.30, 0.30)" };
+          } catch (e) {
+            return { ok: false, text: "探针异常：" + String((e && e.message) || e) };
+          } finally {
+            S.placed = savedPlaced; S.selectedUid = savedSel; S.brush = savedBrush;
+          }
+        })();
+        checks.push({
+          id: "g2",
+          title: "触摸拖动探针：沙具能被真实拖动",
+          expected: "用 pointer 事件按下并拖动一件沙具后，它的归一化坐标发生变化",
+          actual: dragResult.text,
+          pass: dragResult.ok,
+        });
+
+        // 音频探针：切到雨天后雨声节点处于运行态，静音开关可切换
+        var audioResult = (function () {
+          try {
+            AudioSys.ensure();
+            AudioSys.setWeather("雨天");
+            var st1 = AudioSys.debugState();
+            var before = AudioSys.muted;
+            AudioSys.toggleMute();
+            var mid = AudioSys.muted;
+            AudioSys.toggleMute();
+            var okRain = st1.weatherType === "rain" && st1.weatherActive;
+            AudioSys.setWeather(S.weather);
+            return {
+              ok: okRain && mid === !before && AudioSys.muted === before,
+              text: "雨天节点类型 " + st1.weatherType + "、运行态 " + st1.weatherActive + "；静音开关可切换（" + before + " → " + mid + " → " + AudioSys.muted + "）",
+            };
+          } catch (e) {
+            return { ok: false, text: "探针异常：" + String((e && e.message) || e) };
+          }
+        })();
+        checks.push({
+          id: "h2",
+          title: "雨声音效与静音开关探针",
+          expected: "切到雨天后雨声音频节点处于运行态；静音开关点一下静音、再点恢复",
+          actual: audioResult.text,
+          pass: audioResult.ok,
+        });
+
         var sw = document.documentElement.scrollWidth;
         var iw = window.innerWidth;
         var noOverflow = sw <= iw + 1;
@@ -1983,7 +4116,7 @@
           actual: "页面宽度 " + sw + "px，视口宽度 " + iw + "px" + (noOverflow ? "，无横向溢出" : "，存在横向溢出") + "；控制台错误 " + CONSOLE_ERRORS.length + " 条",
           pass: noOverflow && noErrors,
         });
-        var allPass = checks.length >= 8 && checks.every(function (c) { return c.pass; });
+        var allPass = checks.length >= 13 && checks.every(function (c) { return c.pass; });
         var h = '<div class="stack">' +
           '<div style="display:flex;align-items:center;justify-content:space-between"><button type="button" class="btn-back" id="st-back" aria-label="返回">‹ 返回</button><span style="font-size:14px;color:var(--dim)">计分引擎自测</span></div>' +
           '<h2 style="margin:0;font-size:24px;font-weight:700">自测结果</h2>' +
@@ -1997,6 +4130,29 @@
         app.innerHTML = h;
         document.getElementById("st-back").addEventListener("click", function () { go(SELFTEST_ENTRY ? "selftest" : "intro"); });
       }
+
+      // ---------------- 声音开关与全局手势 ----------------
+      (function initAudioUI() {
+        var btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "mute-btn";
+        btn.id = "mute-btn";
+        btn.setAttribute("aria-label", "声音开关");
+        btn.textContent = AudioSys.muted ? "🔇" : "🔊";
+        btn.addEventListener("click", function () {
+          AudioSys.ensure();
+          var m = AudioSys.toggleMute();
+          btn.textContent = m ? "🔇" : "🔊";
+        });
+        document.body.appendChild(btn);
+        document.addEventListener("pointerdown", function () { AudioSys.ensure(); }, false);
+        document.addEventListener("click", function (e) {
+          if (e.target && e.target.closest && e.target.closest("button") && !e.target.closest("#mute-btn")) AudioSys.click();
+        }, false);
+        window.addEventListener("resize", function () {
+          document.querySelectorAll("canvas.tray-canvas, canvas.thumb").forEach(function (c) { if (c._redraw) c._redraw(); });
+        });
+      })();
 
       render();
     </script>
