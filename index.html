@@ -121,7 +121,7 @@
         border: 1px solid var(--border); background: rgba(255, 249, 240, 0.95);
         font-size: 20px; box-shadow: 0 4px 10px rgba(91, 70, 50, 0.2);
       }
-      .item-card canvas.thumb { width: 56px; height: 56px; display: block; }
+      .item-card canvas.thumb { width: 68px; height: 68px; display: block; }
       .joystick {
         position: absolute; left: 18px; bottom: 18px; z-index: 5; width: 104px; height: 104px;
         border-radius: 999px; background: rgba(255, 255, 255, 0.14);
@@ -267,61 +267,108 @@
       .opt-btn.sel { border-color: var(--accent); background: var(--accent-soft); }
       .sheet-label { margin-top: 16px; font-size: 14px; font-weight: 600; color: var(--dim); }
 
-      /* ---------- items panel ---------- */
+      /* ---------- items panel（底部抽屉） ---------- */
       .sheet.items {
-        display: flex; max-height: 78vh; flex-direction: column;
-        padding: 24px 20px 28px;
+        display: flex; flex-direction: column; overflow: hidden;
+        height: 55vh; height: 55dvh;
+        padding: 4px 16px max(env(safe-area-inset-bottom, 0px), 14px);
+        transition: height 0.3s ease;
       }
-      .sheet.items .sheet-head { padding-bottom: 2px; }
+      .sheet.items.peek { height: 160px; }
+      .sheet.items.dragging { transition: none; }
+      .drawer-handle {
+        display: flex; justify-content: center; padding: 6px 0 8px;
+        cursor: grab; touch-action: none; flex-shrink: 0;
+      }
+      .drawer-handle span { display: block; width: 44px; height: 5px; border-radius: 999px; background: var(--border); }
+      .sheet.items .sheet-head { flex-shrink: 0; }
+      .sheet.items .sheet-head h3 { font-size: 17px; }
+      .btn-round-close {
+        display: flex; width: 36px; height: 36px; min-height: 36px; flex-shrink: 0;
+        align-items: center; justify-content: center; border-radius: 999px;
+        border: 1px solid var(--border); background: var(--surface); padding: 0; color: var(--dim);
+      }
+      .btn-round-close svg { width: 15px; height: 15px; display: block; }
+      .search-row { margin-top: 12px; flex-shrink: 0; }
       .search-input {
-        width: 100%; min-height: 52px; border-radius: 999px; border: 1px solid var(--border);
-        background: var(--surface-alt); padding: 14px 20px; font-size: 16px; line-height: 1.4; outline: none;
+        width: 100%; min-height: 48px; border-radius: 999px; border: 1px solid var(--border);
+        background: var(--surface-alt); padding: 12px 20px; font-size: 16px; line-height: 1.4; outline: none;
       }
       .search-input:focus { border-color: var(--accent); }
-      .tab-row, .sub-row {
-        display: flex; overflow-x: auto; overflow-y: hidden;
+      .cat-row {
+        display: flex; gap: 4px; margin-top: 10px; padding: 2px 2px 4px; flex-shrink: 0;
+        overflow-x: auto; overflow-y: hidden;
         scrollbar-width: none; -ms-overflow-style: none;
         -webkit-overflow-scrolling: touch;
-        -webkit-mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
-        mask-image: linear-gradient(to right, transparent 0, #000 18px, #000 calc(100% - 18px), transparent 100%);
       }
-      .tab-row::-webkit-scrollbar, .sub-row::-webkit-scrollbar { display: none; width: 0; height: 0; }
-      .tab-row { margin-top: 18px; gap: 10px; padding: 2px 2px 4px; }
-      .tab-row button {
-        flex-shrink: 0; min-height: 40px; border-radius: 999px; padding: 10px 20px; font-size: 17px; line-height: 1.25; font-weight: 600;
-        border: 1px solid var(--border); background: var(--surface);
+      .cat-row::-webkit-scrollbar { display: none; width: 0; height: 0; }
+      .cat-btn {
+        display: flex; flex-direction: column; align-items: center; gap: 3px; flex-shrink: 0;
+        min-height: 0; padding: 2px 4px; border-radius: 14px; color: var(--text);
       }
-      .tab-row button.on { background: var(--accent); color: #fff; border-color: var(--accent); }
-      .tab-row button.on-fav { background: var(--gold); color: #fff; border-color: var(--gold); }
-      .sub-row { margin-top: 12px; gap: 10px; padding: 2px 2px 4px; }
+      .cat-btn .ic-box {
+        display: flex; width: 48px; height: 48px; align-items: center; justify-content: center;
+        border-radius: 14px; color: #7a5c3e;
+      }
+      .cat-btn svg { width: 30px; height: 30px; display: block; }
+      .cat-btn .lb { font-size: 11.5px; line-height: 1.25; font-weight: 600; white-space: nowrap; }
+      .cat-btn.on .ic-box { background: var(--accent-soft); color: var(--accent); }
+      .cat-btn.on .lb { color: var(--accent); font-weight: 700; }
+      .sub-row {
+        display: flex; gap: 20px; margin-top: 8px; padding: 0 4px; flex-shrink: 0;
+        overflow-x: auto; overflow-y: hidden;
+        scrollbar-width: none; -ms-overflow-style: none;
+        -webkit-overflow-scrolling: touch;
+        border-bottom: 1px solid var(--border);
+      }
+      .sub-row::-webkit-scrollbar { display: none; width: 0; height: 0; }
       .sub-row button {
-        flex-shrink: 0; border-radius: 999px; padding: 9px 18px; font-size: 15px; line-height: 1.25; font-weight: 600;
-        border: 1px solid var(--border); background: var(--surface); color: var(--dim); min-height: 38px;
+        flex-shrink: 0; min-height: 0; border-radius: 0; padding: 6px 1px 9px;
+        font-size: 14.5px; line-height: 1.25; font-weight: 600; color: var(--dim);
+        border-bottom: 2px solid transparent; margin-bottom: -1px; white-space: nowrap;
       }
-      .sub-row button.on { background: var(--accent-soft); color: var(--accent); border-color: var(--accent); box-shadow: 0 0 0 1px var(--accent); }
+      .sub-row button.on { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
       .item-grid {
-        margin-top: 16px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px;
-        overflow-y: auto; flex: 1; padding-right: 2px; min-height: 0;
+        margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
+        overflow-y: auto; flex: 1; padding: 2px 2px 10px; min-height: 0; align-content: start;
       }
-      .item-card { position: relative; border-radius: 16px; border: 2px solid var(--border); background: var(--surface); }
-      .item-card.placed { border-color: var(--accent); background: var(--accent-soft); }
+      .item-card { position: relative; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); }
+      .item-card.sel { border-color: var(--accent); background: var(--accent-soft); }
       .item-card .add {
         display: flex; width: 100%; flex-direction: column; align-items: center;
-        padding: 12px 4px 8px; min-height: 0;
+        padding: 10px 2px 9px; min-height: 0; touch-action: none;
       }
       .item-card .add:disabled { opacity: 0.4; }
-      .item-card .em { font-size: 30px; line-height: 1; }
-      .item-card .nm { margin-top: 4px; font-size: 14px; font-weight: 600; line-height: 1.25; text-align: center; }
+      .item-card .nm { margin-top: 2px; font-size: 13px; font-weight: 600; line-height: 1.25; text-align: center; }
       .item-card .cnt {
-        margin-top: 2px; border-radius: 999px; background: var(--accent); padding: 0 6px;
-        font-size: 11px; font-weight: 700; color: #fff;
+        position: absolute; left: 4px; top: 4px; z-index: 2; border-radius: 999px;
+        background: var(--accent); padding: 1px 6px;
+        font-size: 10.5px; font-weight: 700; color: #fff; pointer-events: none;
       }
       .item-card .fav {
-        position: absolute; right: 2px; top: 2px; display: flex; width: 32px; height: 32px;
+        position: absolute; right: 2px; top: 2px; z-index: 2; display: flex; width: 32px; height: 32px;
         min-height: 32px; align-items: center; justify-content: center; border-radius: 999px;
-        font-size: 16px; padding: 0;
+        padding: 0; color: #c9b18c;
       }
-      .last-added { margin-top: 12px; border-radius: 12px; background: var(--surface-alt); padding: 10px 14px; font-size: 14px; line-height: 1.625; }
+      .item-card .fav svg { width: 19px; height: 19px; display: block; }
+      .item-card .fav.is-fav { color: var(--gold); }
+      .pick-hint {
+        margin: 10px 0 0; flex-shrink: 0; border-radius: 12px; background: var(--accent-soft);
+        padding: 9px 14px; font-size: 13.5px; line-height: 1.55; color: var(--text);
+      }
+      .pick-hint b { color: var(--accent); }
+      .last-added { margin-top: 10px; flex-shrink: 0; border-radius: 12px; background: var(--surface-alt); padding: 10px 14px; font-size: 14px; line-height: 1.625; }
+      .drag-ghost {
+        position: fixed; z-index: 95; width: 84px; height: 84px; pointer-events: none;
+        transform: translate(-50%, -80%);
+        filter: drop-shadow(0 10px 14px rgba(91, 70, 50, 0.35));
+      }
+      .drop-preview { position: absolute; z-index: 35; width: 72px; height: 72px; pointer-events: none; transform: translate(-50%, -84%); }
+      .drop-preview .ring {
+        position: absolute; left: 50%; bottom: 0; width: 54px; height: 19px;
+        transform: translateX(-50%); border-radius: 50%;
+        border: 2px dashed var(--accent); background: rgba(232, 131, 58, 0.20);
+      }
 
       /* ---------- tour ---------- */
       .tour-overlay {
@@ -406,7 +453,7 @@
         { name: "雪原", emoji: "🏔️", association: "这常让人联想到安静、干净，也可能带着一点孤单和冷清", weights: [2, 0, 0, 1, 0, 1] },
       ];
 
-      var CATEGORIES = ["建筑物", "植物", "人物", "其他", "动物", "物品", "交通工具", "战争", "自然现象"];
+      var CATEGORIES = ["建筑物", "植物", "人物", "其他", "动物", "物品", "交通工具", "食物", "战争", "自然现象"];
 
       // 227 件沙具：[名称, 类别, 子分类, emoji, 联想句, 权重向量, 是否方案原有]
       var RAW_ITEMS = [["小木屋","建筑物","住宅","🏠","这常让人联想到家、归宿，一个想回去的地方",[1,0,1,0,3,2],1],["城堡","建筑物","标志性建筑","🏰","这常让人联想到想要被保护，也可能是在和外界保持一点距离",[1,1,0,0,2,1],1],["学校","建筑物","功能建筑","🏫","这常让人联想到正在学的东西，或一段正在经历的成长",[1,0,2,3,1,0],1],["医院","建筑物","功能建筑","🏥","这常让人联想到想要被照顾、被修好，也可能是在担心谁的身体",[0,0,2,2,1,1],1],["图书馆","建筑物","功能建筑","📚","这常让人联想到想安静下来、想弄明白点什么",[3,1,0,2,0,0],1],["灯塔","建筑物","标志性建筑","🗼","这常让人联想到正在找方向，或想成为别人的方向",[2,1,0,1,0,1],1],["桥","建筑物","道路及设施","🌉","这常让人联想到正在连接两边，或正在从一个阶段走向下一个阶段",[1,0,3,0,1,2],1],["银行","建筑物","功能建筑","🏦","这常让人联想到钱和安全感，也可能是在想怎么把手里的东西守住",[1,1,0,0,2,1],0],["体育馆","建筑物","功能建筑","🏟️","这常让人联想到挥洒力气、和人一起较劲的热闹场面",[1,0,2,3,1,0],0],["百货商场","建筑物","功能建筑","🏬","这常让人联想到热闹和选择，也可能是在想给自己买点什么",[1,0,3,0,1,2],0],["饭店","建筑物","功能建筑","🍜","这常让人联想到一顿热乎的饭，和人围坐在一起的感觉",[1,0,1,0,3,2],0],["公园","建筑物","功能建筑","🏞️","这常让人联想到能歇脚、能透气的一片地方",[1,1,2,0,1,1],0],["游乐园","建筑物","功能建筑","🎡","这常让人联想到想痛快玩一次、把烦恼先放一放",[1,2,1,0,0,1],0],["邮局","建筑物","功能建筑","📮","这常让人联想到想把心里的话寄给谁，或在等一封回信",[1,0,3,0,1,2],0],["警察局","建筑物","功能建筑","🚔","这常让人联想到想要有人管管秩序、让人安心",[1,1,0,0,2,1],0],["消防局","建筑物","功能建筑","🚨","这常让人联想到有人能在危急时赶来帮忙",[0,0,2,2,1,1],0],["博物馆","建筑物","功能建筑","🏛️","这常让人联想到想留住过去的东西、慢慢看、慢慢想",[3,1,0,2,0,0],0],["电影院","建筑物","功能建筑","🎬","这常让人联想到想躲进别人的故事里歇一会儿",[2,2,0,0,0,0],0],["剧院","建筑物","功能建筑","🎭","这常让人联想到想看看别人的悲欢，也想想自己的",[2,2,0,0,0,0],0],["公寓楼","建筑物","住宅","🏢","这常让人联想到很多人住在一起、各自过各自的日子",[1,0,1,0,3,2],0],["别墅","建筑物","住宅","🏡","这常让人联想到一个宽敞、安静、属于自己的家",[1,0,1,0,3,2],0],["四合院","建筑物","住宅","🏘️","这常让人联想到一大家子住在一起、互相照应",[1,0,1,0,3,2],0],["高楼","建筑物","住宅","🌆","这常让人联想到往高处走，也可能带着一点距离感",[1,1,0,0,2,1],0],["红绿灯","建筑物","道路及设施","🚦","这常让人联想到该停就停、该走就走的规则感",[2,1,0,1,0,1],0],["路灯","建筑物","道路及设施","🔦","这常让人联想到黑的地方有一盏亮着的灯",[2,1,0,0,0,1],0],["车站","建筑物","道路及设施","🚉","这常让人联想到出发或到达，人生正在换一站",[1,1,0,2,0,0],0],["加油站","建筑物","道路及设施","⛽","这常让人联想到想给自己充充电、再往前开",[1,0,1,2,0,0],0],["庙宇","建筑物","标志性建筑","⛩️","这常让人联想到想安静下来、求个心安",[2,1,0,1,0,1],0],["教堂","建筑物","标志性建筑","⛪","这常让人联想到想找个地方，把心里的话好好说出来",[1,2,0,0,0,1],0],["长城","建筑物","标志性建筑","🧱","这常让人联想到一道很长的防线，也可能是在想怎么守住自己在乎的东西",[1,1,0,0,2,1],0],["塔","建筑物","标志性建筑","🛕","这常让人联想到站在高处看远方，或想成为别人的方向",[2,1,0,1,0,1],0],["大树","植物","树木","🌳","这常让人联想到生命力和成长，树长得怎么样，可能和你觉得自己最近的状态有点像",[2,0,0,1,2,0],1],["松树","植物","树木","🌲","这常让人联想到忍耐和撑住，越是难的时候越不倒",[2,0,0,2,1,0],1],["玫瑰花","植物","花草","🌹","这常让人联想到美和喜欢，也可能带着一点冲动和想要靠近的心情",[0,2,1,0,0,2],1],["草地","植物","花草","🌱","这常让人联想到生机，一片能躺下来休息的地方",[1,1,2,0,1,1],1],["竹子","植物","特色植物","🎋","这常让人联想到有弹性、能弯但不断，也可能和修养、耐性有关",[2,1,0,1,0,0],1],["向日葵","植物","特色植物","🌻","这常让人联想到朝着亮的地方看，心里有个明确的方向",[2,2,1,0,0,1],1],["莲花","植物","特色植物","🪷","这常让人联想到干净和重新开始，从泥里长出来、但不沾泥",[3,1,0,0,0,0],1],["银杏树","植物","树木","🍂","这常让人联想到时间慢慢过去、但根一直都在",[2,0,0,1,2,0],0],["果树","植物","树木","🍎","这常让人联想到付出了力气、终于等到了结果",[2,0,0,1,2,0],0],["棕榈树","植物","树木","🌴","这常让人联想到阳光、海边，和一段想放松的日子",[2,0,0,1,2,0],0],["苹果树","植物","树木","🍏","这常让人联想到结了果子、等到了收获",[2,0,0,1,2,0],0],["圣诞树","植物","树木","🎄","这常让人联想到节日、礼物，和一年里最暖的一段日子",[2,2,0,0,0,0],0],["柳树","植物","树木","🌿","这常让人联想到柔软和随风摆，也可能是在想念谁",[2,1,0,1,0,0],0],["枫树","植物","树木","🍁","这常让人联想到秋天、变化，和一段正在过去的日子",[2,0,0,1,2,0],0],["樱花树","植物","树木","🌸","这常让人联想到短暂但好看的东西，和想珍惜的心情",[0,2,1,0,0,2],0],["灌木丛","植物","花草","🪴","这常让人联想到一片能藏身、也能歇脚的绿意",[1,1,2,0,1,1],0],["蒲公英","植物","花草","🌼","这常让人联想到轻轻一吹就散开、想去别处看看的心情",[2,3,0,0,0,0],0],["郁金香","植物","花草","🌷","这常让人联想到体面和喜欢，也可能是在等一个表白的时机",[0,2,1,0,0,2],0],["菊花","植物","花草","🏵️","这常让人联想到安静、坚韧，和一份淡淡的思念",[3,1,0,0,0,0],0],["荷花","植物","花草","🌺","这常让人联想到干净和重新开始，从泥里长出来、但不沾泥",[3,1,0,0,0,0],0],["仙人掌","植物","花草","🌵","这常让人联想到在不容易的地方也能活下去的韧劲",[2,0,0,2,1,0],0],["薰衣草","植物","花草","💜","这常让人联想到安静、放松，和想睡个好觉的心情",[0,2,1,0,0,2],0],["蘑菇","植物","特色植物","🍄","这常让人联想到雨后悄悄冒出来的小惊喜",[1,1,2,0,1,1],0],["葡萄藤","植物","特色植物","🍇","这常让人联想到慢慢爬、慢慢结，一点点攒起来的成果",[2,0,0,1,2,0],0],["小孩","人物","一般人物","🧒","这常让人联想到心里那个小小的自己，或一段新的开始",[2,1,0,0,2,1],1],["老人","人物","一般人物","👴","这常让人联想到智慧和指引，也可能是在想念某位长辈",[2,0,1,0,2,0],1],["母亲","人物","一般人物","👩","这常让人联想到被照顾、被包容，也可能是在想和妈妈的关系",[0,1,1,0,3,1],1],["父亲","人物","一般人物","👨","这常让人联想到依靠和责任，也可能是在想和爸爸的关系",[0,0,1,1,3,0],1],["战士","人物","职业人物","⚔️","这常让人联想到正在为什么而战斗，也可能是在保护自己在乎的东西",[1,1,0,2,0,0],1],["医生","人物","职业人物","👨‍⚕️","这常让人联想到想要被治好，或想去照顾别人",[0,0,2,2,0,1],1],["机器人","人物","一般人物","🤖","这常让人联想到想要一个不会累的帮手，也可能是在用“机器”的方式保护自己",[2,1,0,1,0,0],1],["老师","人物","职业人物","👩‍🏫","这常让人联想到想学点东西，或想起某位对自己很好的人",[1,0,2,3,1,0],0],["交警","人物","职业人物","👮","这常让人联想到有人在路口指挥、让人安心",[2,1,0,1,0,1],0],["记者","人物","职业人物","📰","这常让人联想到想弄清楚真相、把事情说出来",[3,0,0,2,0,0],0],["画家","人物","职业人物","🎨","这常让人联想到想把心里的画面画出来给人看",[2,2,0,0,0,0],0],["护士","人物","职业人物","👩‍⚕️","这常让人联想到有人在身边细心照料、让人放心",[0,0,2,2,0,1],0],["消防员","人物","职业人物","👨‍🚒","这常让人联想到危急时冲在前面的人",[1,1,0,2,0,0],0],["警察","人物","职业人物","👮‍♂️","这常让人联想到想要安全感、想要有人保护",[1,1,0,2,0,0],0],["厨师","人物","职业人物","👨‍🍳","这常让人联想到想给在乎的人做一顿热乎的饭",[0,1,1,0,3,1],0],["农民","人物","职业人物","👨‍🌾","这常让人联想到靠双手慢慢种、慢慢收的踏实感",[2,0,0,1,2,0],0],["科学家","人物","职业人物","👨‍🔬","这常让人联想到想弄明白一件事、钻到底",[3,1,0,2,0,0],0],["运动员","人物","职业人物","🏃","这常让人联想到想跑快一点、拼一把、争一口气",[1,1,1,2,0,0],0],["歌手","人物","职业人物","🎤","这常让人联想到想把心里的感受唱出来",[1,2,1,0,0,1],0],["男孩","人物","一般人物","👦","这常让人联想到年少时的自己，或一段新的开始",[2,1,0,0,2,1],0],["女孩","人物","一般人物","👧","这常让人联想到年少时的自己，或一段新的开始",[2,1,0,0,2,1],0],["青年","人物","一般人物","🧑","这常让人联想到正在往前闯、想试试更大的事",[1,1,0,2,0,0],0],["商人","人物","一般人物","👔","这常让人联想到在算一笔账，也可能是在想怎么把事情做成",[1,0,1,2,0,0],0],["学生","人物","一般人物","🎒","这常让人联想到正在学、正在长大的自己",[1,0,2,3,1,0],0],["圣诞老人","人物","外国故事人物","🎅","这常让人联想到一份意外的惊喜，和被惦记的感觉",[1,2,0,0,0,1],0],["超人","人物","外国故事人物","🦸","这常让人联想到想变强、想保护别人",[1,1,0,2,0,0],0],["王子","人物","外国故事人物","🤴","这常让人联想到体面、被喜欢，也可能是在等一个被认出来的时刻",[1,1,1,2,0,0],0],["公主","人物","外国故事人物","👸","这常让人联想到被珍视、被好好对待",[0,2,1,0,0,2],0],["孙悟空","人物","中国故事人物","🐒","这常让人联想到不服管、想闯出自己的一条路",[3,2,0,0,0,0],0],["哪吒","人物","中国故事人物","🎇","这常让人联想到年纪小但很有主见、不怕和人较劲",[2,1,0,0,2,1],0],["嫦娥","人物","中国故事人物","🧚","这常让人联想到安静、温柔，和夜里想的事情",[2,1,0,0,1,1],0],["关公","人物","中国故事人物","🧔","这常让人联想到讲义气、守信用，和一份让人信服的分量",[1,1,0,2,0,0],0],["天使","其他","神话守护","😇","这常让人联想到想要被守护，或心里有个很干净的盼头",[1,2,0,0,0,1],1],["凤凰","其他","神话守护","🐦‍🔥","这常让人联想到从难里重新长出来，刚柔都有的那种整合",[3,2,0,0,0,0],1],["怪兽","其他","心情物件","👹","这常让人联想到心里那团不太敢看的东西，也可能只是最近压力大",[1,2,0,0,1,0],1],["月亮","其他","天象自然","🌙","这常让人联想到安静、温柔，也可能和夜里想的事情有关",[2,1,0,0,1,1],1],["星星","其他","天象自然","⭐","这常让人联想到希望和指引，黑夜里还亮着的那一点",[2,2,0,0,0,0],1],["彩虹","其他","天象自然","🌈","这常让人联想到雨过天晴，好事可能正在路上",[1,2,1,0,0,1],1],["宝箱","其他","心情物件","🎁","这常让人联想到心里藏着一件很看重的东西，或一个还没打开的愿望",[0,2,0,1,0,0],1],["精灵","其他","神话守护","🧝","这常让人联想到心里那个轻盈、自由、想飞走的部分",[1,2,0,0,0,1],0],["水晶球","其他","神话守护","🔮","这常让人联想到想看清楚未来、想知道答案",[3,0,0,0,0,0],0],["魔法棒","其他","神话守护","🪄","这常让人联想到想一下子变出想要的东西",[2,2,0,0,0,0],0],["王冠","其他","神话守护","👑","这常让人联想到想要被认可、被看见、被重视",[1,1,1,2,0,0],0],["石头","其他","天象自然","🪨","这常让人联想到一块压在心里的东西，也可能是一份稳稳的依靠",[2,0,0,2,1,0],0],["珍珠","其他","天象自然","💎","这常让人联想到藏了很久、终于被发现的好东西",[0,2,0,1,0,0],0],["珊瑚","其他","天象自然","🪸","这常让人联想到海底安静生长的美丽",[1,1,2,0,1,1],0],["雪人","其他","天象自然","⛄","这常让人联想到冬天里的开心，和一段想留住的时光",[2,1,0,0,2,1],0],["稻草人","其他","天象自然","🎃","这常让人联想到想守住一片田，也可能是在吓走心里的不安",[2,1,0,1,0,0],0],["狮子","动物","哺乳动物","🦁","这常让人联想到力量和撑场面，也可能是在保护弱小的人",[1,1,1,2,0,0],1],["狗","动物","哺乳动物","🐶","这常让人联想到忠诚和陪伴，一个一直都在的伙伴",[0,0,3,0,1,2],1],["鸟","动物","鸟类","🐦","这常让人联想到自由，想飞到别处看看",[2,3,0,0,0,0],1],["鱼","动物","其他动物","🐟","这常让人联想到顺着水流走，也可能和好运、自由有关",[1,2,0,0,0,1],1],["蛇","动物","其他动物","🐍","它可能让人联想到害怕，也可能让人联想到智慧、直觉和变化——不同文化里的说法差别很大，具体是哪一种，要看它在你沙盘里的样子",[2,2,0,0,0,1],1],["龙","动物","传说动物","🐉","在中国它常让人联想到权势、幸运和成功；但在另一些文化里，龙也可能代表威胁——两种说法都存在，具体是哪一种，要看它在你沙盘里的样子",[1,2,0,2,0,0],1],["狼","动物","哺乳动物","🐺","它可能让人联想到害怕和攻击性，也可能让人联想到孤独、野性和自由——不同人、不同场景里的意思可能完全相反",[1,1,1,1,0,0],1],["猫","动物","哺乳动物","🐱","这常让人联想到神秘和温柔，也可能带着一点不被打扰的独立",[1,1,1,0,0,2],1],["老虎","动物","哺乳动物","🐯","这常让人联想到力量和气场，也可能是在保护自己在乎的东西",[1,1,1,2,0,0],0],["狐狸","动物","哺乳动物","🦊","这常让人联想到聪明和灵活，也可能带着一点让人捉摸不透的感觉",[1,1,1,1,0,0],0],["松鼠","动物","哺乳动物","🐿️","这常让人联想到勤快地攒东西、为冬天做准备",[0,0,3,0,1,2],0],["大象","动物","哺乳动物","🐘","这常让人联想到稳重、有分量，也可能是在想念谁",[1,1,1,2,0,0],0],["马","动物","哺乳动物","🐴","这常让人联想到想跑起来、往远处去",[1,0,1,2,0,0],0],["白马","动物","哺乳动物","🐎","这常让人联想到干净、自由，和一段想奔向远方的心情",[2,3,0,0,0,0],0],["海豚","动物","哺乳动物","🐬","这常让人联想到聪明、友好，和在水里自在游动的感觉",[1,2,0,0,0,1],0],["熊猫","动物","哺乳动物","🐼","这常让人联想到憨厚、可爱，和想被人好好对待的心情",[0,0,3,0,1,2],0],["兔子","动物","哺乳动物","🐰","这常让人联想到温顺、机灵，也可能带着一点想躲起来的心情",[0,0,3,0,1,2],0],["鹿","动物","哺乳动物","🦌","这常让人联想到温柔、灵气，和一片安静的林子",[2,0,0,1,2,0],0],["熊","动物","哺乳动物","🐻","这常让人联想到有力气、能扛事，也可能是在找个地方冬眠",[1,1,1,2,0,0],0],["猴子","动物","哺乳动物","🐵","这常让人联想到机灵、好动，和一份藏不住的好奇心",[2,1,0,0,2,1],0],["羊","动物","哺乳动物","🐑","这常让人联想到温顺、合群，和想待在熟悉的人身边",[0,0,3,0,1,2],0],["鹰","动物","鸟类","🦅","这常让人联想到看得远、飞得高，和一份不服输的劲儿",[2,3,0,0,0,0],0],["鸽子","动物","鸟类","🕊️","这常让人联想到和平、安宁，和想把好消息带给谁",[2,3,0,0,0,0],0],["孔雀","动物","鸟类","🦚","这常让人联想到美、骄傲，和想被好好欣赏的心情",[0,2,1,0,0,2],0],["企鹅","动物","鸟类","🐧","这常让人联想到憨厚、可爱，和在冷的地方互相取暖",[0,0,3,0,1,2],0],["天鹅","动物","鸟类","🦢","这常让人联想到优雅、安静，和一份藏在心里的高贵",[2,1,0,0,1,1],0],["凤","动物","传说动物","🔥","这常让人联想到从难里重新长出来，和凤凰相近，都是传说中浴火重生的神鸟",[3,2,0,0,0,0],0],["麒麟","动物","传说动物","🐲","这常让人联想到祥瑞、好运，和一份想被眷顾的心情",[1,2,0,2,0,0],0],["独角兽","动物","传说动物","🦄","这常让人联想到纯净、美好，和一份不愿被现实磨掉的相信",[1,2,0,2,0,0],0],["鲲","动物","传说动物","🐋","这常让人联想到很大、很自由，和一份想变成更大样子的心",[1,2,0,0,0,1],0],["龟","动物","其他动物","🐢","这常让人联想到慢、稳、长久，和一份不着急的底气",[2,0,0,2,1,0],0],["锦鲤","动物","其他动物","🐠","这常让人联想到好运，和一份“说不定这次能成”的盼头",[1,2,0,0,0,1],0],["海螺","动物","其他动物","🦪","这常让人联想到海边的一点纪念，也可能只是觉得它好看",[1,1,0,0,0,1],0],["蝴蝶","动物","其他动物","🦋","这常让人联想到轻盈、变化，和一份想飞出原来的样子",[2,3,0,0,0,0],0],["蜜蜂","动物","其他动物","🐝","这常让人联想到勤快、忙碌，和一份想把日子过甜的心情",[0,0,3,0,1,2],0],["蜘蛛","动物","其他动物","🕷️","这常让人联想到一张悄悄织起来的网，也可能带着一点让人紧张的感觉",[1,2,0,0,1,0],0],["灯","物品","一般物品","💡","这常让人联想到希望，黑的地方有一盏亮着的灯",[2,1,0,0,0,1],1],["镜子","物品","一般物品","🪞","这常让人联想到正在照见自己，想看看自己到底是什么样子",[3,0,0,0,0,0],1],["乐器","物品","音乐体育","🎶","这常让人联想到想把心里的感受弹出来、说出来",[1,2,1,0,0,1],1],["伞","物品","生活用品","☂️","这常让人联想到想要一点保护，风雨来的时候有个遮挡",[0,0,1,0,1,2],1],["书","物品","传统物品","📖","这常让人联想到正在学的东西，或想弄明白的一个问题",[3,0,0,2,0,0],1],["贝壳","物品","传统物品","🐚","这常让人联想到海边的一点纪念，也可能只是觉得它好看",[1,1,0,0,0,1],1],["礼物盒","物品","传统物品","🎁","这常让人联想到一份心意，可能是想送出去的，也可能是想收到的",[0,1,2,0,1,2],1],["钢琴","物品","音乐体育","🎹","这常让人联想到想把心里的感受一个音一个音弹出来",[1,2,1,0,0,1],0],["古筝","物品","音乐体育","🎵","这常让人联想到安静、悠远，和一份想沉下心来的心情",[1,2,1,0,0,1],0],["吉他","物品","音乐体育","🎸","这常让人联想到想弹给谁听、唱给谁听",[1,2,1,0,0,1],0],["大提琴","物品","音乐体育","🎻","这常让人联想到低沉、深情，和一份说不出口的感受",[1,2,1,0,0,1],0],["足球","物品","音乐体育","⚽","这常让人联想到想和人一起跑、一起赢",[0,0,3,0,1,2],0],["篮球","物品","音乐体育","🏀","这常让人联想到想跳起来、投进一个漂亮的球",[0,0,3,0,1,2],0],["羽毛球拍","物品","音乐体育","🏸","这常让人联想到轻松、灵活，和一段想活动活动的日子",[0,0,3,0,1,2],0],["鼓","物品","音乐体育","🥁","这常让人联想到心里有一股劲儿，想敲出来",[1,2,1,0,0,1],0],["望远镜","物品","一般物品","🔭","这常让人联想到想看远一点、看清楚一点",[2,1,0,1,0,1],0],["相机","物品","一般物品","📷","这常让人联想到想把这一刻留下来",[3,0,0,0,0,0],0],["钥匙","物品","一般物品","🔑","这常让人联想到想打开一扇门，或解开一个心结",[0,2,0,1,0,0],0],["气球","物品","一般物品","🫧","这常让人联想到轻飘飘的开心，和想放飞的心情",[2,3,0,0,0,0],0],["风筝","物品","一般物品","🪁","这常让人联想到想飞高一点，但手里还攥着一根线",[2,3,0,0,0,0],0],["蜡烛","物品","一般物品","🕯️","这常让人联想到黑的地方有一点暖暖的光",[2,1,0,0,0,1],0],["时钟","物品","一般物品","🕐","这常让人联想到时间在走，也可能是在想该不该抓紧了",[2,1,0,1,0,1],0],["茶杯","物品","生活用品","🍵","这常让人联想到想坐下来、慢慢喝一杯、歇一会儿",[1,0,1,0,3,2],0],["水壶","物品","生活用品","🫖","这常让人联想到想给在乎的人倒一杯热的",[1,0,1,0,3,2],0],["剪刀","物品","生活用品","✂️","这常让人联想到想剪掉点什么、重新整理一下",[2,1,0,1,0,0],0],["毛巾","物品","生活用品","🧣","这常让人联想到想擦干净、收拾好，重新开始",[0,0,1,0,1,2],0],["沙发","物品","家具电器","🛋️","这常让人联想到想瘫下来、好好歇一会儿",[1,0,1,0,3,2],0],["桌子","物品","家具电器","🍽️","这常让人联想到一家人围坐在一起吃饭的样子",[1,0,1,0,3,2],0],["椅子","物品","家具电器","🪑","这常让人联想到想坐下来、喘口气",[1,0,1,0,3,2],0],["床","物品","家具电器","🛏️","这常让人联想到想好好睡一觉、什么都不想",[1,0,1,0,3,2],0],["电视","物品","家具电器","📺","这常让人联想到想看看别人的故事、换换脑子",[2,2,0,0,0,0],0],["台灯","物品","家具电器","🪔","这常让人联想到夜里的一盏灯，陪着熬夜的人",[2,1,0,0,0,1],0],["红灯笼","物品","传统物品","🏮","这常让人联想到过年、团圆，和一份热热闹闹的盼头",[2,2,0,0,0,0],0],["算盘","物品","传统物品","🧮","这常让人联想到在算一笔账，也可能是在想怎么把日子过明白",[3,0,0,2,0,0],0],["扇子","物品","传统物品","🪭","这常让人联想到想凉快一点、慢下来",[2,1,0,1,0,0],0],["毛笔","物品","传统物品","🖌️","这常让人联想到想写点什么、画点什么，留一点自己的痕迹",[3,0,0,2,0,0],0],["瓷器","物品","传统物品","🏺","这常让人联想到精致、易碎，和一份想好好珍惜的心情",[0,2,0,1,0,0],0],["汽车","交通工具","陆地","🚗","这常让人联想到正在开往某个方向，自己手握方向盘的感觉",[1,0,1,2,0,0],1],["火车","交通工具","陆地","🚂","这常让人联想到正在赶一趟重要的路，或人生正要转个弯",[1,1,0,2,0,0],1],["帆船","交通工具","水上","⛵","这常让人联想到借着风和水往前走，顺势而为的感觉",[2,1,0,0,0,1],1],["飞机","交通工具","空中","✈️","这常让人联想到想飞高一点、看远一点，也可能是在试着掌控局面",[2,2,0,1,0,0],1],["自行车","交通工具","陆地","🚲","这常让人联想到靠自己的力气慢慢走，不赶时间",[1,1,1,0,0,1],1],["热气球","交通工具","空中","🎈","这常让人联想到轻飘飘地升上去，换个高度看看世界",[2,3,0,0,0,0],1],["公交车","交通工具","陆地","🚌","这常让人联想到和一群人同路，也可能是在按部就班地走",[0,0,2,1,0,0],1],["小轿车","交通工具","陆地","🚘","这常让人联想到开着自己的车、去想去的地方",[1,0,1,2,0,0],0],["警车","交通工具","陆地","🚓","这常让人联想到想要安全感、想要有人在附近",[1,0,1,2,0,0],0],["卡车","交通工具","陆地","🚚","这常让人联想到拉着一车东西、一步步往前走",[1,0,1,2,0,0],0],["SUV","交通工具","陆地","🚙","这常让人联想到想去远一点、野一点的地方",[1,0,1,2,0,0],0],["救护车","交通工具","陆地","🚑","这常让人联想到希望有人能快点赶来帮忙",[0,0,2,2,1,1],0],["消防车","交通工具","陆地","🚒","这常让人联想到危急时冲在前面的人",[0,0,2,2,1,1],0],["出租车","交通工具","陆地","🚕","这常让人联想到想快点到、想有人送自己一程",[1,0,1,2,0,0],0],["摩托车","交通工具","陆地","🏍️","这常让人联想到想自由一点、快一点、风大一点也没关系",[1,0,1,2,0,0],0],["电车","交通工具","陆地","🚃","这常让人联想到按部就班、但稳稳当当的一段路",[1,1,0,2,0,0],0],["拖拉机","交通工具","陆地","🚜","这常让人联想到在田里慢慢干活、踏踏实实",[1,0,1,2,0,0],0],["游轮","交通工具","水上","🛳️","这常让人联想到想舒舒服服地漂一阵子、看看海",[2,1,0,0,0,1],0],["快艇","交通工具","水上","🚤","这常让人联想到想快一点、刺激一点、劈开水面往前冲",[2,1,0,0,0,1],0],["潜水艇","交通工具","水上","🛥️","这常让人联想到想潜下去看看、到别人看不到的地方",[2,1,0,0,0,1],0],["直升机","交通工具","空中","🚁","这常让人联想到想从天上看、想快点赶到",[2,2,0,1,0,0],0],["飞艇","交通工具","空中","🛸","这常让人联想到慢悠悠地飘在天上、换个高度看世界",[2,3,0,0,0,0],0],["宝剑","战争","冷兵器","🗡️","这常让人联想到想保护自己，也想为在乎的东西出头",[1,1,0,2,0,0],0],["长枪","战争","冷兵器","🔱","这常让人联想到想往前冲、想突破眼前的阻挡",[1,1,0,2,0,0],0],["弓箭","战争","冷兵器","🏹","这常让人联想到想瞄准一个目标、一击即中",[1,1,0,2,0,0],0],["盾牌","战争","冷兵器","🛡️","这常让人联想到想挡住伤害、保护自己和身边的人",[1,1,0,0,2,1],0],["盔甲","战争","冷兵器","🥋","这常让人联想到想穿上一层保护、不让人轻易伤到",[1,1,0,0,2,1],0],["战鼓","战争","冷兵器","🪘","这常让人联想到心里有一股劲儿、想敲出气势来",[1,1,1,2,0,0],0],["大炮","战争","热兵器","💣","这常让人联想到想一口气把堵在心里的东西轰开",[1,1,1,2,0,0],0],["火箭炮","战争","热兵器","🧨","这常让人联想到想来点猛的、一下子改变局面",[2,2,0,1,0,0],0],["坦克","战争","热兵器","🛞","这常让人联想到想稳稳地推进、谁也拦不住",[1,0,1,2,0,0],0],["战斗机","战争","热兵器","🛩️","这常让人联想到想飞得又高又快、抢占先机",[2,2,0,1,0,0],0],["手雷","战争","热兵器","💥","这常让人联想到一股压着的火气、想一下子爆发出来",[1,2,0,0,1,0],0],["导弹","战争","热兵器","🚀","这常让人联想到想精准地打中目标、不绕弯子",[2,2,0,1,0,0],0],["军舰","战争","热兵器","🚢","这常让人联想到想带着一群人、乘风破浪往前走",[2,1,0,0,0,1],0],["堡垒","战争","军事设施","🏯","这常让人联想到想守住一块地方、不让人进来",[1,1,0,0,2,1],0],["军营","战争","军事设施","⛺","这常让人联想到一群人住在一起、随时准备出发",[1,0,1,0,3,2],0],["骑兵","战争","古代","🏇","这常让人联想到想骑着马、快一点冲到前面去",[1,1,0,2,0,0],0],["号角","战争","古代","📯","这常让人联想到想吹响号角、让大家一起出发",[1,1,1,2,0,0],0],["火山","自然现象","天象","🌋","这常让人联想到心里压了很久的一股劲儿，也可能是在想它什么时候会爆发",[1,2,0,0,1,0],0],["闪电","自然现象","天象","⚡","这常让人联想到突然的一下、想通了，或被吓了一跳",[2,2,0,0,0,0],0],["云","自然现象","天象","☁️","这常让人联想到轻飘飘的、想飘到别处去",[2,3,0,0,0,0],0],["太阳","自然现象","天象","☀️","这常让人联想到暖和、亮堂，和一份想被照亮的心情",[2,2,0,0,0,0],0],["流星","自然现象","天象","💫","这常让人联想到一闪而过的愿望，和想抓住它的心情",[2,2,0,0,0,0],0],["极光","自然现象","天象","🌌","这常让人联想到很少见、很美的东西，和一份想亲眼看看的盼头",[1,2,1,0,0,1],0],["瀑布","自然现象","地貌水体","💧","这常让人联想到情绪一下子涌出来、拦也拦不住",[1,2,0,0,0,1],0],["冰山","自然现象","地貌水体","🧊","这常让人联想到水面上只露出一角、水下还藏着很多",[2,1,0,0,1,1],0],["群山","自然现象","地貌水体","⛰️","这常让人联想到一座接一座的挑战，也可能是在想怎么翻过去",[2,0,0,1,2,0],0],["海浪","自然现象","地貌水体","🌊","这常让人联想到情绪一阵一阵地来，有时平静、有时汹涌",[1,2,0,0,0,1],0],["雪山","自然现象","地貌水体","🏔️","这常让人联想到又冷又美、想靠近又有点不敢",[2,1,0,0,1,1],0],["喷泉","自然现象","地貌水体","⛲","这常让人联想到心里有股水、想喷出来、想让人看见",[2,2,0,0,0,0],0]];
@@ -1089,7 +1136,7 @@
       function nextUid() { return "u" + (++uidCounter); }
 
       // 沙具面板内部状态
-      var P = { tab: "建筑物", sub: "全部", query: "", lastAdded: null, pendingWeather: "晴天" };
+      var P = { tab: "建筑物", sub: "全部", query: "", lastAdded: null, pendingWeather: "晴天", drawer: "full", pick: null, searchOpen: false };
 
       var BRUSH_VALUE = { pile: SAND_PILE, water: "水域", grass: "草原", erase: null, flatten: null };
       var BRUSH_BUTTONS = [
@@ -3108,6 +3155,14 @@
           var p = posOf(e);
           var hit = hitItem(p[0], p[1], view, p[2].width, p[2].height);
           if (!hit) {
+            // 沙具库里已点选一件时，点沙盘空白处把它放到点击位置
+            if (S.panel === "items" && P.pick) {
+              var pickDef = ITEM_BY_NAME[P.pick];
+              if (pickDef) {
+                var uvPick = unprojectPt(p[0], p[1], view, p[2].width, p[2].height);
+                if (placeItemAt(pickDef, uvPick[0], uvPick[1])) return;
+              }
+            }
             if (S.selectedUid) { S.selectedUid = null; renderSandbox(); }
             return;
           }
@@ -3301,7 +3356,7 @@
         S.report = null;
         S.savedId = null;
         S.saveError = null;
-        P.tab = "建筑物"; P.sub = "全部"; P.query = ""; P.lastAdded = null;
+        P.tab = "建筑物"; P.sub = "全部"; P.query = ""; P.lastAdded = null; P.pick = null; P.searchOpen = false; P.drawer = "full";
       }
 
       // ---------------- 沙盒 ----------------
@@ -3423,12 +3478,26 @@
       function renderPanel() {
         var host = document.getElementById("sb-panel");
         if (!host) return;
+        // 沙具抽屉重渲染时保留三处滚动位置（切分类、点选、搜索输入都会重渲染）
+        var keep = null;
+        if (S.panel === "items") {
+          var g0 = host.querySelector("#ip-grid"), c0 = host.querySelector(".cat-row"), s0 = host.querySelector(".sub-row");
+          keep = { grid: g0 ? g0.scrollTop : 0, cat: c0 ? c0.scrollLeft : 0, sub: s0 ? s0.scrollLeft : 0 };
+        }
         if (S.panel === "weather") host.innerHTML = weatherModalHTML();
         else if (S.panel === "terrain") host.innerHTML = terrainPanelHTML();
         else if (S.panel === "items") host.innerHTML = itemsPanelHTML();
         else { host.innerHTML = ""; return; }
         bindPanel();
-        if (S.panel === "items") drawItemThumbs(host);
+        if (S.panel === "items") {
+          drawItemThumbs(host);
+          if (keep) {
+            var g1 = host.querySelector("#ip-grid"), c1 = host.querySelector(".cat-row"), s1 = host.querySelector(".sub-row");
+            if (g1) g1.scrollTop = keep.grid;
+            if (c1) c1.scrollLeft = keep.cat;
+            if (s1) s1.scrollLeft = keep.sub;
+          }
+        }
       }
 
       function weatherModalHTML() {
@@ -3463,48 +3532,81 @@
           '<p style="margin:12px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">草地画绿、水面画蓝、堆沙加深沙色；除草和平整会擦回沙面，复位清空全部涂抹。</p></div>';
       }
 
+      // 分类行图标：内联 SVG 线条图标（不用 Emoji）
+      function lineIcon(inner) {
+        return '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' + inner + "</svg>";
+      }
+      var ICON_SEARCH = lineIcon('<circle cx="11" cy="11" r="6.5"></circle><path d="M20.5 20.5 16 16"></path>');
+      var ICON_CLOSE = lineIcon('<path d="M5 5l14 14M19 5 5 19"></path>');
+      function starIcon(filled) {
+        return '<svg viewBox="0 0 24 24" fill="' + (filled ? "currentColor" : "none") + '" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3.8l2.45 5.15 5.65.72-4.15 3.9 1.05 5.6L12 16.45l-5 2.72 1.05-5.6-4.15-3.9 5.65-.72z"></path></svg>';
+      }
+      var CAT_ICONS = {
+        "建筑物": lineIcon('<path d="M5 20.5V5.2A1.2 1.2 0 0 1 6.2 4h7.6A1.2 1.2 0 0 1 15 5.2v15.3"></path><path d="M15 10h3.2A1.2 1.2 0 0 1 19.4 11.2v9.3"></path><path d="M3 20.5h18"></path><path d="M9.5 20.5v-3.8h2.6v3.8"></path><path d="M8 7.8h1.6M11.4 7.8h1.6M8 11.8h1.6M11.4 11.8h1.6"></path>'),
+        "植物": lineIcon('<path d="M12 21v-7.5"></path><path d="M12 13.5C12 9.8 9.2 7 4.8 7c0 4.4 2.9 6.9 7.2 6.5z"></path><path d="M12 11.5c.3-3 2.3-4.9 6-4.9 0 3.6-2.1 5.5-6 4.9z"></path><path d="M5 21h14"></path>'),
+        "人物": lineIcon('<circle cx="12" cy="8" r="3.6"></circle><path d="M5.2 20c.8-3.5 3.5-5.3 6.8-5.3s6 1.8 6.8 5.3"></path>'),
+        "其他": lineIcon('<circle cx="7.4" cy="8" r="2.9"></circle><rect x="13.6" y="5.1" width="5.8" height="5.8" rx="1"></rect><path d="M12.2 20.4 8.6 14h7.2z"></path>'),
+        "动物": lineIcon('<circle cx="6.6" cy="9.2" r="1.7"></circle><circle cx="10.4" cy="6.4" r="1.8"></circle><circle cx="14.6" cy="6.4" r="1.8"></circle><circle cx="18" cy="9.4" r="1.6"></circle><path d="M12.3 12.3c2.8 0 5.1 2.1 5.1 4.3 0 1.6-1.3 2.7-3 2.7-.9 0-1.3-.3-2.1-.3s-1.2.3-2.1.3c-1.7 0-3-1.1-3-2.7 0-2.2 2.3-4.3 5.1-4.3z"></path>'),
+        "物品": lineIcon('<path d="M4 8.2 12 4l8 4.2v7.6L12 20l-8-4.2z"></path><path d="M4 8.2 12 12.4l8-4.2"></path><path d="M12 12.4V20"></path>'),
+        "交通工具": lineIcon('<rect x="5" y="3.8" width="14" height="11.7" rx="2"></rect><path d="M5 10.5h14"></path><path d="M8.3 13h.9M14.8 13h.9"></path><circle cx="8.4" cy="18.6" r="1.7"></circle><circle cx="15.6" cy="18.6" r="1.7"></circle><path d="M8.4 15.5v1.4M15.6 15.5v1.4"></path>'),
+        "食物": lineIcon('<path d="M12 8.2c-.9-1.3-2.3-2-3.8-1.7C5.9 6.9 4.6 9 5 11.6c.4 3 2.3 6.9 4.2 6.9 1 0 1.3-.4 2.8-.4s1.8.4 2.8.4c1.9 0 3.8-3.9 4.2-6.9.4-2.6-.9-4.7-3.2-5.1-1.5-.3-2.9.4-3.8 1.7z"></path><path d="M12 8.2c0-2 .9-3.4 2.8-4"></path><path d="M12 5.4c1.6.2 3.6-.5 4.2-2.2-1.7-.3-3.6.5-4.2 2.2z"></path>'),
+        "战争": lineIcon('<path d="M12 3.2 19 5.6v6.1c0 4.4-2.9 7.5-7 9.1-4.1-1.6-7-4.7-7-9.1V5.6z"></path><path d="M12 8.2v6M9 11.2h6"></path>'),
+        "自然现象": lineIcon('<circle cx="7.6" cy="7" r="2.5"></circle><path d="M7.6 2.4v1.4M3 7h1.4M4.3 3.7l1 1"></path><path d="M8.5 20.2h9.3a3.9 3.9 0 0 0 .7-7.7 5.6 5.6 0 0 0-10.9 1.6 3.5 3.5 0 0 0 .9 6.1z"></path>'),
+      };
+
       function itemsPanelList() {
-        if (P.query.trim()) return searchItems(P.query);
+        if (P.searchOpen) return searchItems(P.query);
         if (P.tab === "收藏") return ITEMS.filter(function (i) { return S.favorites.indexOf(i.name) >= 0; });
         return ITEMS.filter(function (i) { return i.category === P.tab && (P.sub === "全部" || i.subcategory === P.sub); });
+      }
+
+      function catBtnHTML(key, icon, label, on) {
+        return '<button type="button" role="tab" class="cat-btn' + (on ? " on" : "") + '" data-cat="' + esc(key) + '" aria-selected="' + on + '"><span class="ic-box">' + icon + '</span><span class="lb">' + esc(label) + "</span></button>";
       }
 
       function itemsPanelHTML() {
         var full = S.placed.length >= MAX_ITEMS;
         var list = itemsPanelList();
-        var h = '<div class="sheet items" role="dialog" aria-label="沙具库"><div class="sheet-head"><h3>沙具库<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--dim)">已放 ' + S.placed.length + "／" + MAX_ITEMS + ' 件（至少 3 件）</span></h3>' +
-          '<button type="button" class="btn-close" id="ip-close" aria-label="关闭沙具面板">关闭</button></div>';
-        h += '<label style="display:block;margin-top:18px"><span class="sr-only">搜索沙具</span><input type="search" class="search-input" id="ip-search" placeholder="搜索沙具名或子分类，如：桥、冷兵器" aria-label="搜索沙具" value="' + esc(P.query) + '"></label>';
-        if (!P.query.trim()) {
-          h += '<div class="tab-row" role="tablist" aria-label="沙具类别">' +
-            '<button type="button" role="tab" data-tab="收藏" aria-selected="' + (P.tab === "收藏") + '" class="' + (P.tab === "收藏" ? "on-fav" : "") + '">⭐ 收藏</button>' +
-            CATEGORIES.map(function (c) {
-              return '<button type="button" role="tab" data-tab="' + esc(c) + '" aria-selected="' + (P.tab === c) + '" class="' + (P.tab === c ? "on" : "") + '">' + esc(c) + "</button>";
+        var h = '<div class="sheet items' + (P.drawer === "peek" ? " peek" : "") + '" id="ip-sheet" role="dialog" aria-label="沙具库">';
+        h += '<div class="drawer-handle" id="ip-handle" role="button" aria-label="拖动调整沙具库高度，点按可收起或展开"><span aria-hidden="true"></span></div>';
+        h += '<div class="sheet-head"><h3>沙具库<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--dim)">已放 ' + S.placed.length + "／" + MAX_ITEMS + ' 件（至少 3 件）</span></h3>' +
+          '<button type="button" class="btn-round-close" id="ip-close" aria-label="关闭沙具面板">' + ICON_CLOSE + "</button></div>";
+        if (P.searchOpen) {
+          h += '<div class="search-row"><label style="display:block"><span class="sr-only">搜索沙具</span><input type="search" class="search-input" id="ip-search" placeholder="搜索沙具名或子分类，如：桥、冷兵器" aria-label="搜索沙具" value="' + esc(P.query) + '"></label></div>';
+        }
+        h += '<div class="cat-row" role="tablist" aria-label="沙具类别">';
+        h += catBtnHTML("search", ICON_SEARCH, "搜索", P.searchOpen);
+        h += catBtnHTML("fav", starIcon(!P.searchOpen && P.tab === "收藏"), "收藏", !P.searchOpen && P.tab === "收藏");
+        h += CATEGORIES.map(function (c) {
+          return catBtnHTML(c, CAT_ICONS[c] || CAT_ICONS["其他"], c, !P.searchOpen && P.tab === c);
+        }).join("");
+        h += "</div>";
+        if (!P.searchOpen && P.tab !== "收藏") {
+          h += '<div class="sub-row" aria-label="子分类">' +
+            ["全部"].concat(SUBCATEGORIES[P.tab]).map(function (s) {
+              return '<button type="button" data-sub="' + esc(s) + '" aria-pressed="' + (P.sub === s) + '" class="' + (P.sub === s ? "on" : "") + '">' + esc(s) + "</button>";
             }).join("") + "</div>";
-          if (P.tab !== "收藏") {
-            h += '<div class="sub-row" aria-label="子分类">' +
-              ["全部"].concat(SUBCATEGORIES[P.tab]).map(function (s) {
-                return '<button type="button" data-sub="' + esc(s) + '" aria-pressed="' + (P.sub === s) + '" class="' + (P.sub === s ? "on" : "") + '">' + esc(s) + "</button>";
-              }).join("") + "</div>";
-          }
         }
         h += '<div class="item-grid" id="ip-grid">';
         if (list.length === 0) {
           h += '<p style="grid-column:span 4;padding:24px 0;text-align:center;font-size:16px;color:var(--dim)">' +
-            (P.tab === "收藏" && !P.query.trim() ? "还没有收藏的沙具，点沙具右上角的 ☆ 就能收藏。" : "没有找到符合的沙具，换个词试试。") + "</p>";
+            (!P.searchOpen && P.tab === "收藏" ? "还没有收藏的沙具，点沙具右上角的星星就能收藏。" : !P.searchOpen && P.tab === "食物" ? "这里还没有食物类沙具，之后会慢慢补上，先看看别的类别吧。" : "没有找到符合的沙具，换个词试试。") + "</p>";
         }
         list.forEach(function (item) {
           var count = S.placed.filter(function (p) { return p.name === item.name; }).length;
           var fav = S.favorites.indexOf(item.name) >= 0;
-          h += '<div class="item-card' + (count > 0 ? " placed" : "") + '">' +
-            '<button type="button" class="add" data-add="' + esc(item.name) + '"' + (full ? " disabled" : "") + ' aria-label="把 ' + esc(item.name) + ' 放进沙盘">' +
-            '<canvas class="thumb" data-model="' + esc(item.name) + '" width="112" height="112" aria-hidden="true"></canvas><span class="nm">' + esc(item.name) + "</span>" +
-            (count > 0 ? '<span class="cnt">已放 ×' + count + "</span>" : "") + "</button>" +
-            '<button type="button" class="fav" data-fav="' + esc(item.name) + '" aria-label="' + (fav ? "取消收藏 " : "收藏 ") + esc(item.name) + '" aria-pressed="' + fav + '"><span aria-hidden="true">' + (fav ? "⭐" : "☆") + "</span></button></div>";
+          h += '<div class="item-card' + (P.pick === item.name ? " sel" : "") + '">' +
+            (count > 0 ? '<span class="cnt">已放 ×' + count + "</span>" : "") +
+            '<button type="button" class="add" data-add="' + esc(item.name) + '"' + (full ? " disabled" : "") + ' aria-label="选中 ' + esc(item.name) + '，再点沙盘放下；也可以按住拖到沙盘上">' +
+            '<canvas class="thumb" data-model="' + esc(item.name) + '" width="136" height="136" aria-hidden="true"></canvas><span class="nm">' + esc(item.name) + "</span></button>" +
+            '<button type="button" class="fav' + (fav ? " is-fav" : "") + '" data-fav="' + esc(item.name) + '" aria-label="' + (fav ? "取消收藏 " : "收藏 ") + esc(item.name) + '" aria-pressed="' + fav + '">' + starIcon(fav) + "</button></div>";
         });
         h += "</div>";
-        if (full) h += '<p style="margin:8px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--accent)">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
-        if (P.lastAdded) {
+        if (P.pick) {
+          h += '<p class="pick-hint">已选中 <b>' + esc(P.pick) + "</b>：点沙盘上想放的位置就能放下，也可以按住格子直接拖到沙盘上。</p>";
+        } else if (full) {
+          h += '<p style="margin:10px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--accent)">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
+        } else if (P.lastAdded) {
           h += '<p class="last-added"><b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + "</p>";
         }
         h += "</div>";
@@ -3550,34 +3652,38 @@
           });
         } else if (S.panel === "items") {
           document.getElementById("ip-close").addEventListener("click", function () { S.panel = "none"; renderPanel(); refreshSandboxChrome(); });
+          bindDrawerHandle();
           var input = document.getElementById("ip-search");
-          input.addEventListener("input", function () {
-            P.query = input.value;
-            var pos = input.selectionStart;
-            renderPanel();
-            var ni = document.getElementById("ip-search");
-            ni.focus();
-            try { ni.setSelectionRange(pos, pos); } catch (e) {}
-          });
-          app.querySelectorAll("[data-tab]").forEach(function (btn) {
-            btn.addEventListener("click", function () { P.tab = btn.getAttribute("data-tab"); P.sub = "全部"; renderPanel(); });
+          if (input) {
+            input.addEventListener("input", function () {
+              P.query = input.value;
+              var pos = input.selectionStart;
+              renderPanel();
+              var ni = document.getElementById("ip-search");
+              if (ni) {
+                ni.focus();
+                try { ni.setSelectionRange(pos, pos); } catch (e) {}
+              }
+            });
+          }
+          app.querySelectorAll("[data-cat]").forEach(function (btn) {
+            btn.addEventListener("click", function () {
+              var key = btn.getAttribute("data-cat");
+              if (key === "search") {
+                P.searchOpen = !P.searchOpen;
+                if (P.searchOpen) { P.drawer = "full"; renderPanel(); var ni2 = document.getElementById("ip-search"); if (ni2) ni2.focus(); }
+                else { P.query = ""; renderPanel(); }
+              } else if (key === "fav") {
+                P.searchOpen = false; P.query = ""; P.tab = "收藏"; renderPanel();
+              } else {
+                P.searchOpen = false; P.query = ""; P.tab = key; P.sub = "全部"; renderPanel();
+              }
+            });
           });
           app.querySelectorAll("[data-sub]").forEach(function (btn) {
             btn.addEventListener("click", function () { P.sub = btn.getAttribute("data-sub"); renderPanel(); });
           });
-          app.querySelectorAll("[data-add]").forEach(function (btn) {
-            btn.addEventListener("click", function () {
-              var def = ITEM_BY_NAME[btn.getAttribute("data-add")];
-              if (!def) return;
-              addItem(def);
-              P.lastAdded = def;
-              renderPanel();
-              refreshSandboxChrome();
-              // 同步沙盘画布
-              var trayEl = app.querySelector("[data-tray]");
-              if (trayEl) setupTray(trayEl, { editable: true, paint: S.paint, items: S.placed, live: true, view: sandboxView() });
-            });
-          });
+          bindItemCards();
           app.querySelectorAll("[data-fav]").forEach(function (btn) {
             btn.addEventListener("click", function () {
               S.favorites = toggleFavorite(S.favorites, btn.getAttribute("data-fav"));
@@ -3588,14 +3694,195 @@
         }
       }
 
-      function addItem(def) {
-        if (S.placed.length >= MAX_ITEMS) return;
-        var spot = DEFAULT_SPOTS[S.placed.length % DEFAULT_SPOTS.length] || [0.5, 0.5];
+      function clamp01(v) { return Math.min(0.96, Math.max(0.04, v)); }
+
+      // 把沙具放到指定归一化坐标，并同步抽屉、状态行与沙盘画布
+      function placeItemAt(def, x, y) {
+        if (!def || S.placed.length >= MAX_ITEMS) return false;
         S.placed = S.placed.concat([{
           uid: nextUid(), name: def.name, emoji: def.emoji, category: def.category,
-          x: spot[0], y: spot[1], rotation: 0, scale: 1,
+          x: clamp01(x), y: clamp01(y), rotation: 0, scale: 1,
         }]);
         AudioSys.place();
+        P.lastAdded = def;
+        renderPanel();
+        refreshSandboxChrome();
+        var trayEl = app.querySelector("[data-tray]");
+        if (trayEl) setupTray(trayEl, { editable: true, paint: S.paint, items: S.placed, live: true, view: sandboxView() });
+        return true;
+      }
+
+      function addItem(def) {
+        var spot = DEFAULT_SPOTS[S.placed.length % DEFAULT_SPOTS.length] || [0.5, 0.5];
+        placeItemAt(def, spot[0], spot[1]);
+      }
+
+      function togglePick(name) {
+        if (S.placed.length >= MAX_ITEMS) return;
+        P.pick = P.pick === name ? null : name;
+        renderPanel();
+      }
+
+      // 指针是否落在沙盘可见区域上（抽屉盖住的部分不算）
+      function trayPointUV(e) {
+        var trayEl = app.querySelector("[data-tray]");
+        var canvas = trayEl ? trayEl.querySelector("canvas.tray-canvas") : null;
+        if (!canvas) return null;
+        var r = canvas.getBoundingClientRect();
+        if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) return null;
+        var sheet = document.getElementById("ip-sheet");
+        if (sheet) {
+          var sr = sheet.getBoundingClientRect();
+          if (e.clientY > sr.top - 2 && e.clientX >= sr.left && e.clientX <= sr.right) return null;
+        }
+        return unprojectPt(e.clientX - r.left, e.clientY - r.top, sandboxView(), r.width, r.height);
+      }
+
+      function makeDragGhost(name) {
+        var def = ITEM_BY_NAME[name];
+        if (!def) return null;
+        var g = document.createElement("div");
+        g.className = "drag-ghost";
+        var cv = document.createElement("canvas");
+        cv.width = 168; cv.height = 168;
+        cv.style.width = "84px"; cv.style.height = "84px";
+        g.appendChild(cv);
+        document.body.appendChild(g);
+        var ctx = cv.getContext("2d");
+        if (ctx) {
+          ctx.setTransform(2, 0, 0, 2, 0, 0);
+          ctx.translate(42, 71);
+          drawItemModel(ctx, def, 58);
+        }
+        return g;
+      }
+
+      var dropPreviewEl = null;
+      function hideDropPreview() {
+        if (dropPreviewEl && dropPreviewEl.parentNode) dropPreviewEl.parentNode.removeChild(dropPreviewEl);
+        dropPreviewEl = null;
+      }
+      function updateDropPreview(name, uv) {
+        var trayEl = app.querySelector("[data-tray]");
+        if (!trayEl || !uv) { hideDropPreview(); return; }
+        if (!dropPreviewEl || dropPreviewEl.parentNode !== trayEl) {
+          hideDropPreview();
+          var def = ITEM_BY_NAME[name];
+          dropPreviewEl = document.createElement("div");
+          dropPreviewEl.className = "drop-preview";
+          var cv = document.createElement("canvas");
+          cv.width = 144; cv.height = 144;
+          cv.style.width = "72px"; cv.style.height = "72px";
+          dropPreviewEl.appendChild(cv);
+          var ring = document.createElement("div");
+          ring.className = "ring";
+          dropPreviewEl.appendChild(ring);
+          trayEl.appendChild(dropPreviewEl);
+          var ctx = cv.getContext("2d");
+          if (ctx && def) {
+            ctx.setTransform(2, 0, 0, 2, 0, 0);
+            ctx.globalAlpha = 0.92;
+            ctx.translate(36, 61);
+            drawItemModel(ctx, def, 50);
+          }
+        }
+        var pt = projectPt(uv[0], uv[1], sandboxView(), 1000, 750);
+        dropPreviewEl.style.left = (pt[0] / 10) + "%";
+        dropPreviewEl.style.top = (pt[1] / 7.5) + "%";
+      }
+
+      // 格子交互：点按选中（再点沙盘落下）；按住上拖到沙盘松手落下；其余滑动用于滚动网格
+      function bindItemCards() {
+        var grid = document.getElementById("ip-grid");
+        app.querySelectorAll("[data-add]").forEach(function (btn) {
+          var name = btn.getAttribute("data-add");
+          var st = null;
+          var lastTapAt = 0;
+          btn.addEventListener("pointerdown", function (e) {
+            st = { x: e.clientX, y: e.clientY, mode: null, scrollTop: grid ? grid.scrollTop : 0, ghost: null };
+            try { btn.setPointerCapture(e.pointerId); } catch (err) {}
+          });
+          btn.addEventListener("pointermove", function (e) {
+            if (!st) return;
+            var uv = trayPointUV(e);
+            // 先按滚动处理；指针拖出网格上沿（朝沙盘方向）后切换为拖放模式
+            if (st.mode !== "drag") {
+              var gridTop = grid ? grid.getBoundingClientRect().top : Infinity;
+              if (uv || e.clientY < gridTop - 6) {
+                st.mode = "drag";
+                st.ghost = makeDragGhost(name);
+              } else if (Math.abs(e.clientY - st.y) > 5 || Math.abs(e.clientX - st.x) > 5) {
+                st.mode = "scroll";
+              }
+            }
+            if (st.mode === "scroll") {
+              if (grid) grid.scrollTop = st.scrollTop - (e.clientY - st.y);
+            } else if (st.mode === "drag") {
+              if (st.ghost) { st.ghost.style.left = e.clientX + "px"; st.ghost.style.top = e.clientY + "px"; }
+              updateDropPreview(name, uv);
+            }
+          });
+          function finish(e, cancelled) {
+            if (!st) return;
+            var mode = st.mode;
+            if (st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost);
+            hideDropPreview();
+            st = null;
+            if (cancelled) return;
+            if (mode === "drag") {
+              var uv = trayPointUV(e);
+              if (uv) placeItemAt(ITEM_BY_NAME[name], uv[0], uv[1]);
+            } else if (!mode) {
+              lastTapAt = performance.now();
+              togglePick(name);
+            }
+          }
+          btn.addEventListener("pointerup", function (e) { finish(e, false); });
+          btn.addEventListener("pointercancel", function (e) { finish(e, true); });
+          // 键盘操作走 click；指针点按已在 pointerup 处理，用时间戳避免重复触发
+          btn.addEventListener("click", function () {
+            if (performance.now() - lastTapAt < 800) return;
+            togglePick(name);
+          });
+        });
+      }
+
+      // 抽屉把手：上下拖动在展开／收起间切换，拖到底关闭；点按切换展开／收起
+      function bindDrawerHandle() {
+        var sheet = document.getElementById("ip-sheet");
+        var handle = document.getElementById("ip-handle");
+        if (!sheet || !handle) return;
+        var st = null;
+        handle.addEventListener("pointerdown", function (e) {
+          st = { y: e.clientY, h: sheet.getBoundingClientRect().height, moved: false };
+          try { handle.setPointerCapture(e.pointerId); } catch (err) {}
+          sheet.classList.add("dragging");
+        });
+        handle.addEventListener("pointermove", function (e) {
+          if (!st) return;
+          var dy = e.clientY - st.y;
+          if (Math.abs(dy) > 4) st.moved = true;
+          var nh = Math.min(window.innerHeight * 0.85, Math.max(110, st.h - dy));
+          sheet.style.height = nh + "px";
+        });
+        function end() {
+          if (!st) return;
+          var moved = st.moved;
+          var nh = sheet.getBoundingClientRect().height;
+          st = null;
+          sheet.classList.remove("dragging");
+          sheet.style.height = "";
+          if (!moved) {
+            P.drawer = P.drawer === "peek" ? "full" : "peek";
+            renderPanel();
+            return;
+          }
+          if (nh < 118) { S.panel = "none"; renderPanel(); refreshSandboxChrome(); }
+          else if (nh < window.innerHeight * 0.36) { P.drawer = "peek"; renderPanel(); }
+          else { P.drawer = "full"; renderPanel(); }
+        }
+        handle.addEventListener("pointerup", end);
+        handle.addEventListener("pointercancel", end);
       }
 
       // ---------------- 游览模式（摇杆走动＋拖动环视） ----------------
@@ -4075,6 +4362,75 @@
           expected: "用 pointer 事件按下并拖动一件沙具后，它的归一化坐标发生变化",
           actual: dragResult.text,
           pass: dragResult.ok,
+        });
+
+        // 沙具选择器探针：新抽屉结构（把手＋图标分类行＋子分类行＋缩略图网格）、拖放落下、点选后点沙盘落下
+        var pickerResult = (function () {
+          var savedPlaced = S.placed, savedPanel = S.panel, savedPick = P.pick, savedTab = P.tab,
+            savedSub = P.sub, savedSearch = P.searchOpen, savedQuery = P.query, savedLast = P.lastAdded;
+          var wrap = null;
+          try {
+            S.placed = []; S.panel = "items";
+            P.pick = null; P.tab = "建筑物"; P.sub = "全部"; P.searchOpen = false; P.query = ""; P.lastAdded = null; P.drawer = "full";
+            // 上一个拖动探针的 pointerup 会触发一次真实 renderSandbox，在 #app 里留下一套沙盘 DOM；
+            // 先清掉，避免同名 #sb-panel / [data-tray] 干扰本探针（自测结果页随后会整体重写 #app）
+            app.innerHTML = "";
+            wrap = document.createElement("div");
+            wrap.style.cssText = "position:fixed;left:0;top:0;width:360px;opacity:0.01;pointer-events:none";
+            wrap.innerHTML = trayHTML([], { editable: true, paint: null }) + '<div id="sb-panel"></div>';
+            app.appendChild(wrap);
+            var trayEl = wrap.querySelector("[data-tray]");
+            setupTray(trayEl, { editable: true, paint: null, items: [], live: true, view: { rot: 0, zoom: 1 } });
+            renderPanel();
+            var sheet = wrap.querySelector("#ip-sheet");
+            var catCount = wrap.querySelectorAll("[data-cat]").length;
+            var subOk = !!wrap.querySelector(".sub-row");
+            var cards = wrap.querySelectorAll("[data-add]");
+            var thumbsOk = cards.length > 0 && !!wrap.querySelector("canvas.thumb[data-model]");
+            function pe(type, x, y) {
+              return new PointerEvent(type, { pointerId: 9, clientX: x, clientY: y, bubbles: true, cancelable: true });
+            }
+            // 拖放：按住第一张卡片，移到沙盘中央松手
+            var btn = cards[0];
+            var br = btn.getBoundingClientRect();
+            var canvas = trayEl.querySelector("canvas.tray-canvas");
+            var cr = canvas.getBoundingClientRect();
+            btn.dispatchEvent(pe("pointerdown", br.left + br.width / 2, br.top + br.height / 2));
+            btn.dispatchEvent(pe("pointermove", cr.left + cr.width / 2, cr.top + cr.height / 2));
+            btn.dispatchEvent(pe("pointerup", cr.left + cr.width / 2, cr.top + cr.height / 2));
+            var dragPlaced = S.placed.length === 1;
+            var nearCenter = dragPlaced && Math.abs(S.placed[0].x - 0.5) < 0.2 && Math.abs(S.placed[0].y - 0.5) < 0.25;
+            // 点选＋点沙盘：点第二张卡片选中，再点沙盘空白处落下
+            var btn2 = wrap.querySelectorAll("[data-add]")[1];
+            var br2 = btn2.getBoundingClientRect();
+            btn2.dispatchEvent(pe("pointerdown", br2.left + 10, br2.top + 10));
+            btn2.dispatchEvent(pe("pointerup", br2.left + 10, br2.top + 10));
+            var picked = !!P.pick;
+            var cr2 = canvas.getBoundingClientRect();
+            canvas.dispatchEvent(pe("pointerdown", cr2.left + cr2.width * 0.28, cr2.top + cr2.height * 0.24));
+            var tapPlaced = S.placed.length === 2;
+            var okAll = !!sheet && catCount === 12 && subOk && thumbsOk && dragPlaced && nearCenter && picked && tapPlaced;
+            return {
+              ok: okAll,
+              text: "抽屉" + (sheet ? "在" : "缺失") + "；分类按钮 " + catCount + " 个（搜索＋收藏＋10 类）；子分类行" + (subOk ? "在" : "缺失") +
+                "；缩略图画布" + (thumbsOk ? "在" : "缺失") + "；拖放落下" + (dragPlaced ? "成功" : "失败") +
+                (dragPlaced ? "（落点 " + S.placed[0].x.toFixed(2) + ", " + S.placed[0].y.toFixed(2) + "）" : "") +
+                "；点选" + (picked ? "成功" : "失败") + "；点沙盘落下" + (tapPlaced ? "成功" : "失败"),
+            };
+          } catch (e) {
+            return { ok: false, text: "探针异常：" + String((e && e.message) || e) };
+          } finally {
+            if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
+            S.placed = savedPlaced; S.panel = savedPanel;
+            P.pick = savedPick; P.tab = savedTab; P.sub = savedSub; P.searchOpen = savedSearch; P.query = savedQuery; P.lastAdded = savedLast;
+          }
+        })();
+        checks.push({
+          id: "g3",
+          title: "沙具选择器探针：抽屉结构、拖放与点选落下",
+          expected: "抽屉带把手与关闭按钮；分类行 12 个图标按钮（搜索＋收藏＋10 类）；有子分类行与模型缩略图网格；按住格子拖到沙盘中央松手能落在附近；点选格子后再点沙盘空白处能落下",
+          actual: pickerResult.text,
+          pass: pickerResult.ok,
         });
 
         // 音频探针：切到雨天后雨声节点处于运行态，静音开关可切换
