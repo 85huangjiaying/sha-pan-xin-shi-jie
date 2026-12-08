@@ -330,7 +330,7 @@
       .sub-row button.on { color: var(--accent); font-weight: 700; border-bottom-color: var(--accent); }
       .item-grid {
         margin-top: 12px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px;
-        overflow-y: auto; flex: 1; padding: 2px 2px 10px; min-height: 0; align-content: start;
+        overflow-y: auto; flex: 1; padding: 2px 2px 84px; min-height: 0; align-content: start;
       }
       .item-card { position: relative; border-radius: 14px; border: 2px solid var(--border); background: var(--surface); }
       .item-card.sel { border-color: var(--accent); background: var(--accent-soft); }
@@ -353,11 +353,29 @@
       .item-card .fav svg { width: 19px; height: 19px; display: block; }
       .item-card .fav.is-fav { color: var(--gold); }
       .pick-hint {
-        margin: 10px 0 0; flex-shrink: 0; border-radius: 12px; background: var(--accent-soft);
+        position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom, 0px), 14px); z-index: 5; margin-top: 0;
+        border-radius: 12px; background: var(--accent-soft);
         padding: 9px 14px; font-size: 13.5px; line-height: 1.55; color: var(--text);
+        box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
       }
       .pick-hint b { color: var(--accent); }
-      .last-added { margin-top: 10px; flex-shrink: 0; border-radius: 12px; background: var(--surface-alt); padding: 10px 14px; font-size: 14px; line-height: 1.625; }
+      .last-added {
+        position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom, 0px), 14px); z-index: 5; margin-top: 0;
+        border-radius: 12px; background: var(--surface-alt); padding: 10px 38px 10px 14px; font-size: 14px; line-height: 1.625;
+        box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
+      }
+      .last-added [data-dismiss-last] {
+        position: absolute; top: 6px; right: 6px; display: flex; width: 28px; height: 28px; min-height: 28px;
+        align-items: center; justify-content: center; border-radius: 999px; padding: 0;
+        font-size: 16px; line-height: 1; color: var(--dim); background: rgba(255, 249, 240, 0.7);
+      }
+      .sheet-bottom-note {
+        position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom, 0px), 14px); z-index: 5; margin-top: 0; margin-bottom: 0;
+        text-align: center; font-size: 14px; font-weight: 600; color: var(--accent);
+        background: var(--surface); border-radius: 12px; padding: 9px 14px;
+        box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
+      }
+      .sheet.items.peek .last-added, .sheet.items.peek .pick-hint, .sheet.items.peek .sheet-bottom-note { display: none; }
       .drag-ghost {
         position: fixed; z-index: 95; width: 84px; height: 84px; pointer-events: none;
         transform: translate(-50%, -80%);
@@ -3443,7 +3461,12 @@
         document.getElementById("sb-generate").addEventListener("click", generate);
         document.getElementById("tb-weather").addEventListener("click", function () { P.pendingWeather = S.weather; S.panel = "weather"; renderPanel(); refreshSandboxChrome(); });
         document.getElementById("tb-terrain").addEventListener("click", function () { S.panel = S.panel === "terrain" ? "none" : "terrain"; renderPanel(); refreshSandboxChrome(); });
-        document.getElementById("tb-items").addEventListener("click", function () { S.panel = S.panel === "items" ? "none" : "items"; renderPanel(); refreshSandboxChrome(); });
+        document.getElementById("tb-items").addEventListener("click", function () {
+          if (S.panel === "items") {
+            if (P.drawer === "peek") { P.drawer = "full"; renderPanel(); }
+            else { S.panel = "none"; renderPanel(); refreshSandboxChrome(); }
+          } else { S.panel = "items"; P.drawer = "full"; renderPanel(); refreshSandboxChrome(); }
+        });
         document.getElementById("tb-tour").addEventListener("click", function () { S.tourOpen = true; renderTour(); });
         var pd = document.getElementById("sb-paintdone");
         if (pd) pd.addEventListener("click", function () { S.brush = null; renderSandbox(); });
@@ -3605,9 +3628,9 @@
         if (P.pick) {
           h += '<p class="pick-hint">已选中 <b>' + esc(P.pick) + "</b>：点沙盘上想放的位置就能放下，也可以按住格子直接拖到沙盘上。</p>";
         } else if (full) {
-          h += '<p style="margin:10px 0 0;text-align:center;font-size:14px;font-weight:600;color:var(--accent)">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
+          h += '<p class="sheet-bottom-note">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
         } else if (P.lastAdded) {
-          h += '<p class="last-added"><b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + "</p>";
+          h += '<p class="last-added"><b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + '<button type="button" data-dismiss-last aria-label="关闭提示">×</button></p>';
         }
         h += "</div>";
         return h;
@@ -3652,6 +3675,8 @@
           });
         } else if (S.panel === "items") {
           document.getElementById("ip-close").addEventListener("click", function () { S.panel = "none"; renderPanel(); refreshSandboxChrome(); });
+          var dismissLast = app.querySelector("[data-dismiss-last]");
+          if (dismissLast) dismissLast.addEventListener("click", function () { P.lastAdded = null; renderPanel(); });
           bindDrawerHandle();
           var input = document.getElementById("ip-search");
           if (input) {
@@ -3810,6 +3835,7 @@
               var gridTop = grid ? grid.getBoundingClientRect().top : Infinity;
               if (uv || e.clientY < gridTop - 6) {
                 st.mode = "drag";
+                if (grid) grid.scrollTop = st.scrollTop;
                 st.ghost = makeDragGhost(name);
               } else if (Math.abs(e.clientY - st.y) > 5 || Math.abs(e.clientX - st.x) > 5) {
                 st.mode = "scroll";
