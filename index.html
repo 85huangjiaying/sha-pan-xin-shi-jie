@@ -202,8 +202,38 @@
       .steps .active { border-radius: 999px; background: var(--accent-soft); padding: 2px 8px; color: var(--accent); }
       .steps .todo { color: var(--dim); }
       .steps span { white-space: nowrap; }
-      .sandbox-stage { position: relative; margin-top: 12px; }
+      .sandbox-stage { position: relative; margin-top: 12px; margin-left: auto; margin-right: auto; width: 100%; transition: width 0.3s ease, margin-top 0.3s ease; }
       .tray-wrap { position: relative; overflow: hidden; border-radius: 24px; }
+      /* 抽屉全高打开时：沙盘整体上移并缩小，完整落在抽屉上方的可见区内（与抽屉零重叠）。
+         可用高度 = 视口高 − 抽屉高(55dvh) − 顶部偏移(约110px：返回/步骤条/页边距)；
+         沙台宽高比 4:3，故宽度上限 = 可用高度 × 4/3，同时不超过内容宽的 82%。 */
+      body.drawer-full-open #sb-shasha { display: none; }
+      body.drawer-full-open .sandbox-stage {
+        margin-top: 6px;
+        width: min(82%, calc((45vh - 112px) * 1.3333));
+        width: min(82%, calc((45dvh - 112px) * 1.3333));
+        min-width: 190px;
+      }
+      /* 拖放未命中沙盘时的兜底提示（约 2 秒自动消失） */
+      .drop-toast {
+        position: fixed; left: 50%; top: calc(10px + env(safe-area-inset-top, 0px)); z-index: 97;
+        transform: translateX(-50%) translateY(-6px); width: calc(100% - 32px); max-width: 448px;
+        border-radius: 12px; background: rgba(62, 44, 28, 0.96); color: #fff;
+        padding: 10px 16px; font-size: 14.5px; line-height: 1.55; font-weight: 600; text-align: center;
+        box-shadow: 0 10px 24px rgba(91, 70, 50, 0.35); opacity: 0; pointer-events: none;
+        transition: opacity 0.18s ease, transform 0.18s ease;
+      }
+      .drop-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+      /* 拖动沙具时禁止抽屉内文本被选中出现蓝色高亮（搜索输入框除外） */
+      body.dragging-item .sheet.items,
+      body.dragging-item .sheet.items *:not(input) {
+        -webkit-user-select: none !important; user-select: none !important;
+        -webkit-touch-callout: none;
+      }
+      .sheet.items .cat-row, .sheet.items .sub-row, .sheet.items .item-grid,
+      .sheet.items .sheet-head, .sheet.items .drawer-handle {
+        -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
+      }
       .toolbar {
         position: absolute; left: 8px; top: 50%; z-index: 40; transform: translateY(-50%);
         display: flex; flex-direction: column; gap: 8px;
@@ -3286,6 +3316,7 @@
       // ---------------- 视图切换 ----------------
       function render() {
         stopTour();
+        if (S.view !== "sandbox") document.body.classList.remove("drawer-full-open");
         if (S.view === "loading") renderLoading();
         else if (S.view === "intro") renderIntro();
         else if (S.view === "sandbox") renderSandbox();
@@ -3497,10 +3528,55 @@
         if (sl) sl.innerHTML = statusLineHTML(dominantTerrain(S.paint));
       }
 
+      // 抽屉全高打开时给 body 加标记，CSS 据此把沙盘上移缩小到抽屉上方；收起/关闭时恢复原大小
+      function syncDrawerLayout() {
+        var full = S.view === "sandbox" && S.panel === "items" && P.drawer === "full";
+        var was = document.body.classList.contains("drawer-full-open");
+        document.body.classList.toggle("drawer-full-open", !!full);
+        if (was !== !!full) {
+          // 沙盘尺寸随抽屉状态变化，过渡前后各重绘一次画布，避免位图被拉伸发虚
+          var redraw = function () {
+            document.querySelectorAll("canvas.tray-canvas").forEach(function (c) { if (c._redraw) c._redraw(); });
+          };
+          if (window.requestAnimationFrame) window.requestAnimationFrame(redraw);
+          window.setTimeout(redraw, 340);
+        }
+      }
+      // 拖放未命中沙盘时的兜底提示：约 2 秒自动消失，不再静默失败
+      var dropToastTimer = null;
+      function showDropHint(msg) {
+        var el = document.getElementById("drop-toast");
+        if (!el) {
+          el = document.createElement("div");
+          el.id = "drop-toast";
+          el.className = "drop-toast";
+          el.setAttribute("role", "status");
+          el.setAttribute("aria-live", "polite");
+          document.body.appendChild(el);
+        }
+        el.textContent = msg;
+        // 强制重排后再加 show，连续触发时动画也能重播
+        void el.offsetWidth;
+        el.classList.add("show");
+        if (dropToastTimer) window.clearTimeout(dropToastTimer);
+        dropToastTimer = window.setTimeout(function () { el.classList.remove("show"); }, 2100);
+      }
+      // 判断一次落点失败的原因：被抽屉盖住，还是根本没落在沙盘上
+      function dropFailMessage(e) {
+        var sheet = document.getElementById("ip-sheet");
+        if (sheet) {
+          var sr = sheet.getBoundingClientRect();
+          if (e.clientY >= sr.top - 2 && e.clientX >= sr.left && e.clientX <= sr.right && e.clientY <= sr.bottom) {
+            return "这个位置被抽屉挡住了，拖到上面能看见的沙盘上";
+          }
+        }
+        return "没有放到沙盘上，拖到上面能看见的沙盘上再松手";
+      }
+
       // ---------------- 面板（天气弹窗 / 地形抽屉 / 沙具库） ----------------
       function renderPanel() {
         var host = document.getElementById("sb-panel");
-        if (!host) return;
+        if (!host) { syncDrawerLayout(); return; }
         // 沙具抽屉重渲染时保留三处滚动位置（切分类、点选、搜索输入都会重渲染）
         var keep = null;
         if (S.panel === "items") {
@@ -3510,7 +3586,7 @@
         if (S.panel === "weather") host.innerHTML = weatherModalHTML();
         else if (S.panel === "terrain") host.innerHTML = terrainPanelHTML();
         else if (S.panel === "items") host.innerHTML = itemsPanelHTML();
-        else { host.innerHTML = ""; return; }
+        else { host.innerHTML = ""; syncDrawerLayout(); return; }
         bindPanel();
         if (S.panel === "items") {
           drawItemThumbs(host);
@@ -3521,6 +3597,7 @@
             if (s1) s1.scrollLeft = keep.sub;
           }
         }
+        syncDrawerLayout();
       }
 
       function weatherModalHTML() {
@@ -3825,6 +3902,8 @@
           var lastTapAt = 0;
           btn.addEventListener("pointerdown", function (e) {
             st = { x: e.clientX, y: e.clientY, mode: null, scrollTop: grid ? grid.scrollTop : 0, ghost: null };
+            document.body.classList.add("dragging-item");
+            try { var sel = window.getSelection && window.getSelection(); if (sel) sel.removeAllRanges(); } catch (err) {}
             try { btn.setPointerCapture(e.pointerId); } catch (err) {}
           });
           btn.addEventListener("pointermove", function (e) {
@@ -3854,10 +3933,12 @@
             if (st.ghost && st.ghost.parentNode) st.ghost.parentNode.removeChild(st.ghost);
             hideDropPreview();
             st = null;
+            document.body.classList.remove("dragging-item");
             if (cancelled) return;
             if (mode === "drag") {
               var uv = trayPointUV(e);
               if (uv) placeItemAt(ITEM_BY_NAME[name], uv[0], uv[1]);
+              else showDropHint(dropFailMessage(e));
             } else if (!mode) {
               lastTapAt = performance.now();
               togglePick(name);
