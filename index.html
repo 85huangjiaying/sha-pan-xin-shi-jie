@@ -109,12 +109,6 @@
       .tray canvas.tray-canvas {
         position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none;
       }
-      .view-controls { position: absolute; right: 8px; bottom: 8px; z-index: 40; display: flex; gap: 6px; }
-      .view-controls button {
-        width: 40px; height: 40px; min-height: 40px; border-radius: 999px; padding: 0;
-        border: 1px solid var(--border); background: rgba(255, 249, 240, 0.95);
-        font-size: 18px; font-weight: 700; box-shadow: 0 4px 10px rgba(91, 70, 50, 0.18);
-      }
       .mute-btn {
         position: fixed; top: calc(8px + env(safe-area-inset-top)); right: 8px; z-index: 90;
         width: 44px; height: 44px; min-height: 44px; border-radius: 999px; padding: 0;
@@ -133,11 +127,11 @@
       }
       .menu-anchor { position: absolute; left: 50%; top: 50%; width: 0; height: 0; z-index: 40; pointer-events: none; }
       .menu-btn {
-        pointer-events: auto; position: absolute; display: flex; width: 40px; height: 40px;
-        min-height: 40px; align-items: center; justify-content: center; border-radius: 999px;
-        border: 1px solid var(--border); background: #fff; font-size: 18px;
+        pointer-events: auto; position: absolute; display: flex; width: 48px; height: 48px;
+        min-height: 48px; align-items: center; justify-content: center; border-radius: 999px;
+        border: 1px solid var(--border); background: #fff; font-size: 21px;
         box-shadow: 0 4px 10px rgba(91, 70, 50, 0.25); left: 50%; top: 50%;
-        margin-left: -20px; margin-top: -20px; padding: 0;
+        margin-left: -24px; margin-top: -24px; padding: 0; touch-action: none;
       }
       .paint-hint {
         pointer-events: none; position: absolute; left: 0; right: 0; top: 8px; z-index: 40; text-align: center;
@@ -389,23 +383,13 @@
         box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
       }
       .pick-hint b { color: var(--accent); }
-      .last-added {
-        position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom, 0px), 14px); z-index: 5; margin-top: 0;
-        border-radius: 12px; background: var(--surface-alt); padding: 10px 38px 10px 14px; font-size: 14px; line-height: 1.625;
-        box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
-      }
-      .last-added [data-dismiss-last] {
-        position: absolute; top: 6px; right: 6px; display: flex; width: 28px; height: 28px; min-height: 28px;
-        align-items: center; justify-content: center; border-radius: 999px; padding: 0;
-        font-size: 16px; line-height: 1; color: var(--dim); background: rgba(255, 249, 240, 0.7);
-      }
       .sheet-bottom-note {
         position: absolute; left: 16px; right: 16px; bottom: max(env(safe-area-inset-bottom, 0px), 14px); z-index: 5; margin-top: 0; margin-bottom: 0;
         text-align: center; font-size: 14px; font-weight: 600; color: var(--accent);
         background: var(--surface); border-radius: 12px; padding: 9px 14px;
         box-shadow: 0 8px 20px rgba(91, 70, 50, 0.25);
       }
-      .sheet.items.peek .last-added, .sheet.items.peek .pick-hint, .sheet.items.peek .sheet-bottom-note { display: none; }
+      .sheet.items.peek .pick-hint, .sheet.items.peek .sheet-bottom-note { display: none; }
       .drag-ghost {
         position: fixed; z-index: 95; width: 84px; height: 84px; pointer-events: none;
         transform: translate(-50%, -80%);
@@ -539,7 +523,7 @@
         welcome: "嗨，我是莎莎。跟我一起摆一个小沙盘，看看你的选择更接近哪种内心画像吧。",
         sandboxStart: "先选一个今天的心情天气吧，晴、雨、雪都可以，没有对错。选好天气，再用地形画笔涂一涂沙盘，然后挑几件一眼就想放进来的沙具。",
         sandboxPaint: "用画笔在沙盘上涂一涂：草地、水面、堆沙都可以，主地形按你涂得最多的那种算。涂好点「完成」就行。",
-        sandboxItems: "挑几件你一眼就想放进来的，不用想太多。点沙盘上的沙具，还能复制、旋转、改大小。",
+        sandboxItems: "挑几件你一眼就想放进来的，不用想太多。点一下沙盘上的沙具，会出现四个圆按钮：拖旋转钮转方向、拖缩放钮改大小，还能复制、删除；直接拖沙具可以换位置。",
         sandboxReady: "摆得差不多了？点右边的「解读」，我来帮你看看它可能在说什么。",
         report: "好啦，你的沙盘搭好了，我来帮你看看它可能在说什么。",
       };
@@ -550,10 +534,7 @@
       var POSITION_HELP = [
         { label: "中心", text: "最核心的问题／最在意的东西常放在这里" },
         { label: "边缘", text: "可能是不太想面对、或暂时放在一边的东西" },
-        { label: "聚集", text: "东西聚在一起，常让人联想到注意力比较集中" },
         { label: "分散", text: "东西散得比较开，可能是在同时照顾好几件事" },
-        { label: "人物间距近", text: "两个人挨得近，常让人联想到关系比较亲近" },
-        { label: "人物间距远", text: "两个人离得远，常让人联想到关系里有点距离" },
         { label: "无人物沙具", text: "不作负面解读，只提示“下次可以试试放一个代表自己的人物”" },
         { label: "左右位置", text: "不作解读" },
       ];
@@ -706,7 +687,7 @@
       }
 
       var MAX_ITEMS = 12;
-      var SCALE_STEPS = [0.6, 0.8, 1.0, 1.25, 1.5];
+      var SCALE_MIN = 0.6, SCALE_MAX = 1.5;
 
       function duplicatePlaced(placed, uid, newUid) {
         if (placed.length >= MAX_ITEMS) return placed;
@@ -721,20 +702,19 @@
         return placed.concat([copy]);
       }
       function removePlaced(placed, uid) { return placed.filter(function (p) { return p.uid !== uid; }); }
-      function scalePlaced(placed, uid, dir) {
+      function scalePlacedTo(placed, uid, value) {
+        var v = Math.min(SCALE_MAX, Math.max(SCALE_MIN, value));
         return placed.map(function (p) {
           if (p.uid !== uid) return p;
-          var idx = 0, bestDiff = Infinity;
-          SCALE_STEPS.forEach(function (s, i) { var df = Math.abs(s - p.scale); if (df < bestDiff) { bestDiff = df; idx = i; } });
-          var next = SCALE_STEPS[Math.min(SCALE_STEPS.length - 1, Math.max(0, idx + dir))];
-          var out = {}; for (var k in p) out[k] = p[k]; out.scale = next === undefined ? p.scale : next;
+          var out = {}; for (var k in p) out[k] = p[k]; out.scale = v;
           return out;
         });
       }
-      function rotatePlaced(placed, uid) {
+      function rotatePlacedTo(placed, uid, deg) {
+        var d = ((deg % 360) + 360) % 360;
         return placed.map(function (p) {
           if (p.uid !== uid) return p;
-          var out = {}; for (var k in p) out[k] = p[k]; out.rotation = (p.rotation + 45) % 360;
+          var out = {}; for (var k in p) out[k] = p[k]; out.rotation = d;
           return out;
         });
       }
@@ -1100,18 +1080,24 @@
         var dup = duplicatePlaced(tray1, "t1", "t1-copy");
         var dupOk = dup.length === tray1.length + 1 && dup.some(function (p) { return p.uid === "t1-copy"; });
         var removed = removePlaced(dup, "t1-copy");
-        var rot = rotatePlaced(tray1, "t1");
-        var scaledUp = scalePlaced(tray1, "t1", 1);
-        var scaledDown = scalePlaced(tray1, "t1", -1);
+        var rot30 = rotatePlacedTo(tray1, "t1", 30);
+        var rot200 = rotatePlacedTo(tray1, "t1", 200);
+        var rotWrap = rotatePlacedTo(tray1, "t1", 390);
+        var scaled12 = scalePlacedTo(tray1, "t1", 1.2);
+        var scaledHi = scalePlacedTo(tray1, "t1", 2);
+        var scaledLo = scalePlacedTo(tray1, "t1", 0.2);
         function findUid(arr, uid) { for (var i = 0; i < arr.length; i++) if (arr[i].uid === uid) return arr[i]; return null; }
         var opsOk = removed.length === tray1.length &&
-          (findUid(rot, "t1") || {}).rotation === 45 &&
-          ((findUid(scaledUp, "t1") || {}).scale || 0) > 1 &&
-          ((findUid(scaledDown, "t1") || {}).scale || 0) < 1;
+          (findUid(rot30, "t1") || {}).rotation === 30 &&
+          (findUid(rot200, "t1") || {}).rotation === 200 &&
+          (findUid(rotWrap, "t1") || {}).rotation === 30 &&
+          Math.abs(((findUid(scaled12, "t1") || {}).scale || 0) - 1.2) < 1e-9 &&
+          (findUid(scaledHi, "t1") || {}).scale === 1.5 &&
+          (findUid(scaledLo, "t1") || {}).scale === 0.6;
         checks.push({
           id: "g",
           title: "沙具库 227 件；搜索、收藏、复制/删除/缩放/旋转可用",
-          expected: "共 227 件；搜“桥”命中桥；搜子分类“冷兵器”命中 6 件；收藏可加可取消；复制 +1 件、删除可还原、旋转 45°、放大/缩小各一档",
+          expected: "共 227 件；搜“桥”命中桥；搜子分类“冷兵器”命中 6 件；收藏可加可取消；复制 +1 件、删除可还原；旋转可设任意角度（30°、200°，390° 归一化为 30°）；缩放可设任意值（1.2），超出 0.6–1.5 被夹住",
           actual: "共 " + ITEMS.length + " 件；搜“桥”" + (searchBridge ? "命中" : "未命中") + "；“冷兵器”命中 " + searchSub.length + " 件；收藏切换" + (favOk ? "正常" : "异常") + "；复制/删除/旋转/缩放" + (opsOk && dupOk ? "正常" : "异常") + "（游览模式由界面探针单独核验）",
           pass: ITEMS.length === 227 && searchBridge && searchSubOk && favOk && dupOk && opsOk,
         });
@@ -1167,8 +1153,6 @@
         paint: emptyPaint(),
         placed: [],
         panel: "none", // none | weather | terrain | items
-        viewRot: 0,
-        viewZoom: 1,
         brush: null, // pile | water | grass | erase | flatten
         selectedUid: null,
         tourOpen: false,
@@ -1184,7 +1168,7 @@
       function nextUid() { return "u" + (++uidCounter); }
 
       // 沙具面板内部状态
-      var P = { tab: "建筑物", sub: "全部", query: "", lastAdded: null, pendingWeather: "晴天", drawer: "full", pick: null, searchOpen: false };
+      var P = { tab: "建筑物", sub: "全部", query: "", pendingWeather: "晴天", drawer: "full", pick: null, searchOpen: false };
 
       var BRUSH_VALUE = { pile: SAND_PILE, water: "水域", grass: "草原", erase: null, flatten: null };
       var BRUSH_BUTTONS = [
@@ -1201,12 +1185,13 @@
       };
       PAINT_COLORS[SAND_PILE] = "rgba(186, 144, 74, 0.50)";
 
+      // 选中沙具周围的 4 个大圆手柄：离中心 64px、对角分布（角度以屏幕为准，0° 向右、顺时针为正）
+      var MENU_RADIUS = 64;
       var MENU_ACTIONS = [
-        { action: "copy", icon: "⧉", label: "复制", angle: -90 },
-        { action: "rotate", icon: "⟳", label: "旋转", angle: -18 },
-        { action: "bigger", icon: "＋", label: "放大", angle: 54 },
-        { action: "delete", icon: "🗑", label: "删除", angle: 126 },
-        { action: "smaller", icon: "－", label: "缩小", angle: 198 },
+        { action: "copy", icon: "⧉", label: "复制", angle: -135 },
+        { action: "delete", icon: "🗑", label: "删除", angle: -45 },
+        { action: "scale", icon: "↕", label: "缩放（按住拖动）", angle: 135 },
+        { action: "rotate", icon: "↻", label: "旋转（按住拖动）", angle: 45 },
       ];
 
       var DEFAULT_SPOTS = [
@@ -3118,7 +3103,7 @@
       }
 
       // ---------------- 沙盘结构（画布＋圆形菜单） ----------------
-      function sandboxView() { return { rot: S.viewRot || 0, zoom: S.viewZoom || 1 }; }
+      function sandboxView() { return { rot: 0, zoom: 1 }; }
 
       function trayHTML(items, opts) {
         opts = opts || {};
@@ -3132,7 +3117,7 @@
             var pt = projectPt(sel.x, sel.y, sandboxView(), 1000, 750);
             h += '<div class="menu-anchor" style="left:' + (pt[0] / 10) + "%;top:" + (pt[1] / 7.5) + '%">';
             MENU_ACTIONS.forEach(function (m) {
-              h += '<button type="button" class="menu-btn" data-menu="' + m.action + '" data-uid="' + esc(sel.uid) + '" aria-label="' + m.label + " " + esc(sel.name) + '" style="transform:rotate(' + m.angle + "deg) translate(56px) rotate(" + (-m.angle) + 'deg)"><span aria-hidden="true">' + m.icon + "</span></button>";
+              h += '<button type="button" class="menu-btn" data-menu="' + m.action + '" data-uid="' + esc(sel.uid) + '" aria-label="' + m.label + " " + esc(sel.name) + '" style="transform:rotate(' + m.angle + "deg) translate(" + MENU_RADIUS + "px) rotate(" + (-m.angle) + 'deg)"><span aria-hidden="true">' + m.icon + "</span></button>";
             });
             h += "</div>";
           }
@@ -3242,12 +3227,65 @@
         }
         canvas.addEventListener("pointerup", endDrag);
         canvas.addEventListener("pointercancel", function () { paintingStroke = false; drag = null; });
+        // 旋转 / 缩放手柄：按住不松手拖动，角度与大小连续变化；拖动中只重绘画布，松手后整页恢复
+        function startHandleDrag(btn, action, uid, e) {
+          AudioSys.ensure();
+          var item = null;
+          S.placed.forEach(function (p) { if (p.uid === uid) item = p; });
+          if (!item) return;
+          var rect = canvas.getBoundingClientRect();
+          var cpt = projectPt(item.x, item.y, view, rect.width, rect.height);
+          var cx = rect.left + cpt[0], cy = rect.top + cpt[1];
+          var baseAngle = (item.rotation || 0) * Math.PI / 180;
+          var startPointerAngle = Math.atan2(e.clientY - cy, e.clientX - cx);
+          var startDist = Math.max(1, Math.hypot(e.clientX - cx, e.clientY - cy));
+          var startScale = item.scale || 1;
+          var pid = e.pointerId;
+          try { btn.setPointerCapture(pid); } catch (err) {}
+          function onMove(ev) {
+            if (ev.pointerId !== pid) return;
+            var dx = ev.clientX - cx, dy = ev.clientY - cy;
+            if (action === "rotate") {
+              var pa = Math.atan2(dy, dx);
+              S.placed = rotatePlacedTo(S.placed, uid, (baseAngle + (pa - startPointerAngle)) * 180 / Math.PI);
+              var deg = pa * 180 / Math.PI;
+              btn.style.transform = "rotate(" + deg + "deg) translate(" + MENU_RADIUS + "px) rotate(" + (-deg) + "deg)";
+            } else {
+              var dist = Math.hypot(dx, dy);
+              S.placed = scalePlacedTo(S.placed, uid, startScale * dist / startDist);
+              var shown = Math.min(120, Math.max(44, dist));
+              var ang = Math.atan2(dy, dx) * 180 / Math.PI;
+              btn.style.transform = "rotate(" + ang + "deg) translate(" + shown + "px) rotate(" + (-ang) + "deg)";
+            }
+            if (canvas._redraw) canvas._redraw();
+          }
+          function onUp(ev) {
+            if (ev.pointerId !== pid) return;
+            btn.removeEventListener("pointermove", onMove);
+            btn.removeEventListener("pointerup", onUp);
+            btn.removeEventListener("pointercancel", onUp);
+            renderSandbox();
+          }
+          btn.addEventListener("pointermove", onMove);
+          btn.addEventListener("pointerup", onUp);
+          btn.addEventListener("pointercancel", onUp);
+        }
         trayEl.querySelectorAll(".menu-btn").forEach(function (btn) {
-          btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
-          btn.addEventListener("click", function (e) {
-            e.stopPropagation();
-            menuAction(btn.getAttribute("data-uid"), btn.getAttribute("data-menu"));
-          });
+          var action = btn.getAttribute("data-menu");
+          var uid = btn.getAttribute("data-uid");
+          if (action === "rotate" || action === "scale") {
+            btn.addEventListener("pointerdown", function (e) {
+              e.stopPropagation();
+              e.preventDefault();
+              startHandleDrag(btn, action, uid, e);
+            });
+          } else {
+            btn.addEventListener("pointerdown", function (e) { e.stopPropagation(); });
+            btn.addEventListener("click", function (e) {
+              e.stopPropagation();
+              menuAction(uid, action);
+            });
+          }
         });
         trayEl.querySelectorAll("[data-select]").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -3307,9 +3345,6 @@
       function menuAction(uid, action) {
         if (action === "copy") { S.placed = duplicatePlaced(S.placed, uid, nextUid()); AudioSys.place(); }
         else if (action === "delete") { S.placed = removePlaced(S.placed, uid); if (S.selectedUid === uid) S.selectedUid = null; }
-        else if (action === "rotate") S.placed = rotatePlaced(S.placed, uid);
-        else if (action === "bigger") S.placed = scalePlaced(S.placed, uid, 1);
-        else if (action === "smaller") S.placed = scalePlaced(S.placed, uid, -1);
         renderSandbox();
       }
 
@@ -3397,15 +3432,13 @@
         S.paint = emptyPaint();
         S.placed = [];
         S.panel = "none";
-        S.viewRot = 0;
-        S.viewZoom = 1;
         S.brush = null;
         S.selectedUid = null;
         S.tourOpen = false;
         S.report = null;
         S.savedId = null;
         S.saveError = null;
-        P.tab = "建筑物"; P.sub = "全部"; P.query = ""; P.lastAdded = null; P.pick = null; P.searchOpen = false; P.drawer = "full";
+        P.tab = "建筑物"; P.sub = "全部"; P.query = ""; P.pick = null; P.searchOpen = false; P.drawer = "full";
       }
 
       // ---------------- 沙盒 ----------------
@@ -3448,7 +3481,6 @@
         h += '<div class="sandbox-stage"><div class="tray-wrap" id="sb-traywrap">';
         h += trayHTML(S.placed, { editable: true, painting: !!S.brush, paint: S.paint, brush: S.brush });
         h += weatherOverlayHTML(S.weather);
-        h += '<div class="view-controls"><button type="button" id="vc-rot" aria-label="旋转视角">⟳</button><button type="button" id="vc-zout" aria-label="缩小视图">－</button><button type="button" id="vc-zin" aria-label="放大视图">＋</button></div>';
         h += "</div>";
         h += '<div class="toolbar">' +
           '<button type="button" class="tool-btn" id="tb-weather" aria-label="选择天气"><span class="ic" aria-hidden="true">' + weatherDef(S.weather).emoji + "</span>天气</button>" +
@@ -3470,8 +3502,7 @@
         if (selectedItem && selectedDef && selectedZone && !S.brush) {
           h += '<div class="detail-card" id="sb-detail"><p style="margin:0;font-size:16px;font-weight:700">' + esc(selectedItem.name) +
             '<span style="margin-left:8px;font-size:14px;font-weight:600;color:var(--accent)">' + ZONE_LABEL[selectedZone] + "（权重 ×" + ZONE_MULTIPLIER[selectedZone].toFixed(1) + "）</span></p>" +
-            '<p style="margin:4px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(selectedDef.association) + "</p>" +
-            '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">点沙具周围的圆按钮可以复制、删除、放大、缩小、旋转；按住拖动可以换位置。</p></div>';
+            '<p style="margin:4px 0 0;font-size:14px;color:var(--dim)">点一下沙具会出现四个圆按钮：按住旋转钮绕着拖转方向，按住缩放钮拖远拖近改大小；复制、删除点一下就行；直接拖沙具可以换位置。</p></div>';
         }
 
         h += '<details class="help"><summary>位置的小提示（供参考）</summary><ul>' +
@@ -3485,9 +3516,6 @@
         var trayEl = app.querySelector("[data-tray]");
         setupTray(trayEl, { editable: true, paint: S.paint, items: S.placed, live: true, view: sandboxView() });
 
-        document.getElementById("vc-rot").addEventListener("click", function () { S.viewRot = ((S.viewRot || 0) + 1) % 4; renderSandbox(); });
-        document.getElementById("vc-zin").addEventListener("click", function () { S.viewZoom = Math.min(1.5, (S.viewZoom || 1) + 0.15); renderSandbox(); });
-        document.getElementById("vc-zout").addEventListener("click", function () { S.viewZoom = Math.max(0.7, (S.viewZoom || 1) - 0.15); renderSandbox(); });
         document.getElementById("sb-home").addEventListener("click", function () { go("intro"); });
         document.getElementById("sb-generate").addEventListener("click", generate);
         document.getElementById("tb-weather").addEventListener("click", function () { P.pendingWeather = S.weather; S.panel = "weather"; renderPanel(); refreshSandboxChrome(); });
@@ -3605,12 +3633,10 @@
           var sel = P.pendingWeather === w.name;
           return '<button type="button" class="wx-row' + (sel ? " sel" : "") + '" data-wx="' + esc(w.name) + '" aria-pressed="' + sel + '"><span class="em" aria-hidden="true">' + w.emoji + '</span><span class="nm">' + esc(w.name) + "</span>" + (sel ? '<span class="ck">✓</span>' : "") + "</button>";
         }).join("");
-        var assoc = weatherDef(P.pendingWeather).association;
         return '<div class="overlay" data-overlay role="dialog" aria-modal="true" aria-label="沙盘天气"><div class="modal-card">' +
           '<h3 style="margin:0;text-align:center;font-size:20px;font-weight:700">沙盘天气</h3>' +
           '<p style="margin:4px 0 0;text-align:center;font-size:16px;color:var(--dim)">当前天气『' + esc(S.weather) + "』</p>" +
           '<div style="margin-top:8px">' + rows + "</div>" +
-          '<p style="margin:12px 0 0;font-size:14px;line-height:1.625;color:var(--dim)">' + esc(assoc) + "</p>" +
           '<button type="button" class="btn-accent" id="wx-confirm" style="margin-top:16px;font-size:18px">确定</button>' +
           "</div></div>";
       }
@@ -3706,8 +3732,6 @@
           h += '<p class="pick-hint">已选中 <b>' + esc(P.pick) + "</b>：点沙盘上想放的位置就能放下，也可以按住格子直接拖到沙盘上。</p>";
         } else if (full) {
           h += '<p class="sheet-bottom-note">沙盘最多放 ' + MAX_ITEMS + " 件，先在沙盘上删掉一件再加。</p>";
-        } else if (P.lastAdded) {
-          h += '<p class="last-added"><b>' + esc(P.lastAdded.name) + "</b>：" + esc(P.lastAdded.association) + '<button type="button" data-dismiss-last aria-label="关闭提示">×</button></p>';
         }
         h += "</div>";
         return h;
@@ -3752,8 +3776,6 @@
           });
         } else if (S.panel === "items") {
           document.getElementById("ip-close").addEventListener("click", function () { S.panel = "none"; renderPanel(); refreshSandboxChrome(); });
-          var dismissLast = app.querySelector("[data-dismiss-last]");
-          if (dismissLast) dismissLast.addEventListener("click", function () { P.lastAdded = null; renderPanel(); });
           bindDrawerHandle();
           var input = document.getElementById("ip-search");
           if (input) {
@@ -3806,7 +3828,6 @@
           x: clamp01(x), y: clamp01(y), rotation: 0, scale: 1,
         }]);
         AudioSys.place();
-        P.lastAdded = def;
         renderPanel();
         refreshSandboxChrome();
         var trayEl = app.querySelector("[data-tray]");
@@ -4008,7 +4029,7 @@
         if (!S.tourOpen) { stopTour(); host.innerHTML = ""; return; }
         tour.open = true;
         tour.cam = { x: 0.5, y: 0.5 };
-        tour.angle = (S.viewRot || 0) * Math.PI / 2;
+        tour.angle = 0;
         tour.joy = { x: 0, y: 0 };
         tour.target = null;
         var first = S.placed[0];
@@ -4249,7 +4270,7 @@
           '<button type="button" class="btn-back" id="rp-back" aria-label="返回沙盘修改">‹ 返回沙盘</button>' +
           '<span style="font-size:14px;color:var(--dim)">我的解读</span></div>' +
           reportBodyHTML(S.weather, S.reportTerrain, S.placed, S.paint, S.report, "rp");
-        setupTray(app.querySelector("[data-tray]"), { items: S.placed, paint: S.paint, view: { rot: S.viewRot || 0, zoom: 0.98 } });
+        setupTray(app.querySelector("[data-tray]"), { items: S.placed, paint: S.paint, view: { rot: 0, zoom: 0.98 } });
         document.getElementById("rp-footer").innerHTML = footerHTML;
         bindReport("rp", S.report);
         document.getElementById("rp-back").addEventListener("click", function () { go("sandbox"); });
@@ -4474,11 +4495,11 @@
         // 沙具选择器探针：新抽屉结构（把手＋图标分类行＋子分类行＋缩略图网格）、拖放落下、点选后点沙盘落下
         var pickerResult = (function () {
           var savedPlaced = S.placed, savedPanel = S.panel, savedPick = P.pick, savedTab = P.tab,
-            savedSub = P.sub, savedSearch = P.searchOpen, savedQuery = P.query, savedLast = P.lastAdded;
+            savedSub = P.sub, savedSearch = P.searchOpen, savedQuery = P.query;
           var wrap = null;
           try {
             S.placed = []; S.panel = "items";
-            P.pick = null; P.tab = "建筑物"; P.sub = "全部"; P.searchOpen = false; P.query = ""; P.lastAdded = null; P.drawer = "full";
+            P.pick = null; P.tab = "建筑物"; P.sub = "全部"; P.searchOpen = false; P.query = ""; P.drawer = "full";
             // 上一个拖动探针的 pointerup 会触发一次真实 renderSandbox，在 #app 里留下一套沙盘 DOM；
             // 先清掉，避免同名 #sb-panel / [data-tray] 干扰本探针（自测结果页随后会整体重写 #app）
             app.innerHTML = "";
@@ -4529,7 +4550,7 @@
           } finally {
             if (wrap && wrap.parentNode) wrap.parentNode.removeChild(wrap);
             S.placed = savedPlaced; S.panel = savedPanel;
-            P.pick = savedPick; P.tab = savedTab; P.sub = savedSub; P.searchOpen = savedSearch; P.query = savedQuery; P.lastAdded = savedLast;
+            P.pick = savedPick; P.tab = savedTab; P.sub = savedSub; P.searchOpen = savedSearch; P.query = savedQuery;
           }
         })();
         checks.push({
@@ -4538,6 +4559,62 @@
           expected: "抽屉带把手与关闭按钮；分类行 12 个图标按钮（搜索＋收藏＋10 类）；有子分类行与模型缩略图网格；按住格子拖到沙盘中央松手能落在附近；点选格子后再点沙盘空白处能落下",
           actual: pickerResult.text,
           pass: pickerResult.ok,
+        });
+
+        // 手柄探针：用真实 pointer 事件按住旋转钮绕着拖、按住缩放钮往外拖，核验角度与大小连续变化（不是步进）
+        var handleResult = (function () {
+          var savedPlaced = S.placed, savedSel = S.selectedUid, savedBrush = S.brush;
+          var host = null;
+          try {
+            var probe = { uid: "handle-probe", name: "小木屋", emoji: "", category: "建筑物", x: 0.5, y: 0.5, rotation: 0, scale: 1 };
+            S.placed = [probe]; S.selectedUid = "handle-probe"; S.brush = null;
+            host = document.createElement("div");
+            host.style.cssText = "position:fixed;left:0;top:0;width:360px;height:270px;opacity:0.01;pointer-events:none";
+            host.innerHTML = trayHTML(S.placed, { editable: true, paint: null });
+            document.body.appendChild(host);
+            var trayEl = host.querySelector("[data-tray]");
+            setupTray(trayEl, { editable: true, paint: null, items: S.placed, live: true, view: { rot: 0, zoom: 1 } });
+            var canvas = host.querySelector("canvas.tray-canvas");
+            var rect = canvas.getBoundingClientRect();
+            var cpt = projectPt(0.5, 0.5, { rot: 0, zoom: 1 }, rect.width, rect.height);
+            var cx = rect.left + cpt[0], cy = rect.top + cpt[1];
+            function pe(type, x, y) {
+              return new PointerEvent(type, { pointerId: 11, clientX: x, clientY: y, bubbles: true, cancelable: true });
+            }
+            var btnCount = host.querySelectorAll(".menu-btn").length;
+            // 旋转：按住旋转钮（右下，45° 方向），绕中心拖到 100° 方向 → 角度应连续转过约 55°
+            var rotBtn = host.querySelector('[data-menu="rotate"]');
+            var a0 = 45 * Math.PI / 180, a1 = 100 * Math.PI / 180;
+            rotBtn.dispatchEvent(pe("pointerdown", cx + Math.cos(a0) * MENU_RADIUS, cy + Math.sin(a0) * MENU_RADIUS));
+            rotBtn.dispatchEvent(pe("pointermove", cx + Math.cos(a1) * MENU_RADIUS, cy + Math.sin(a1) * MENU_RADIUS));
+            var rotMid = S.placed[0].rotation;
+            rotBtn.dispatchEvent(pe("pointerup", cx + Math.cos(a1) * MENU_RADIUS, cy + Math.sin(a1) * MENU_RADIUS));
+            var rotOk = Math.abs(rotMid - 55) < 3;
+            // 缩放：按住缩放钮（左下，135° 方向、64px 处），往外拖到 90px → 大小应连续变为约 1.41
+            var scBtn = host.querySelector('[data-menu="scale"]');
+            var b0 = 135 * Math.PI / 180;
+            scBtn.dispatchEvent(pe("pointerdown", cx + Math.cos(b0) * MENU_RADIUS, cy + Math.sin(b0) * MENU_RADIUS));
+            scBtn.dispatchEvent(pe("pointermove", cx + Math.cos(b0) * 90, cy + Math.sin(b0) * 90));
+            var scMid = S.placed[0].scale;
+            scBtn.dispatchEvent(pe("pointerup", cx + Math.cos(b0) * 90, cy + Math.sin(b0) * 90));
+            var scOk = Math.abs(scMid - 1.40625) < 0.05;
+            return {
+              ok: btnCount === 4 && rotOk && scOk,
+              text: "选中后出现 " + btnCount + " 个圆按钮；拖旋转钮后角度 " + rotMid.toFixed(1) + "°（期望约 55°，不是 45° 步进）；拖缩放钮后大小 " + scMid.toFixed(2) + "（期望约 1.41，连续变化）",
+            };
+          } catch (e) {
+            return { ok: false, text: "探针异常：" + String((e && e.message) || e) };
+          } finally {
+            if (host && host.parentNode) host.parentNode.removeChild(host);
+            S.placed = savedPlaced; S.selectedUid = savedSel; S.brush = savedBrush;
+          }
+        })();
+        checks.push({
+          id: "g4",
+          title: "手柄拖动探针：旋转与缩放连续变化",
+          expected: "点中沙具出现 4 个圆按钮；用 pointer 事件按住旋转钮绕中心拖动，角度连续变化（约 55°，不是 45° 步进）；按住缩放钮往外拖，大小连续变大（约 1.41）",
+          actual: handleResult.text,
+          pass: handleResult.ok,
         });
 
         // 音频探针：切到雨天后雨声节点处于运行态，静音开关可切换
